@@ -7,6 +7,9 @@ import {
   notifyHostTabSplitRefused,
   readHostPublishedSplitSourcePtyId
 } from '@/runtime/hosted-terminals/actions/web-runtime-split-source-pty'
+import { glideboxSetting } from '@/glidebox/glidebox-store'
+import { openSplit } from '@/glidebox/split-actions'
+import { useAppStore } from '@/store/index'
 import type { PtyTransport } from '../../pty-transport/pty-transport-types'
 import { resolveSplitCwd, type PaneCwdMap } from './resolve-split-cwd'
 import { recordCreatedTerminalPaneSplit } from './terminal-pane-split-completion'
@@ -31,6 +34,9 @@ type SplitArgs = {
 }
 
 export function splitTerminalPaneWithInheritedCwd(args: SplitArgs): void {
+  if (splitTerminalTab(args)) {
+    return
+  }
   const sourcePane = { worktreeId: args.worktreeId, tabId: args.tabId, leafId: args.pane.leafId }
   // Why the host's binding: a pane whose attach is still in flight has no transport id yet.
   const ptyId =
@@ -64,6 +70,33 @@ export function splitTerminalPaneWithInheritedCwd(args: SplitArgs): void {
     return
   }
   splitLocally(args, () => splitCwd(args, ptyId))
+}
+
+/** Opens a split that holds any tab type, unless the user asked for panes inside the terminal's tab. */
+function splitTerminalTab(args: SplitArgs): boolean {
+  if (glideboxSetting<boolean>('splits.terminalPanes')) {
+    return false
+  }
+  const groupId = (useAppStore.getState().unifiedTabsByWorktree[args.worktreeId] ?? []).find(
+    (tab) => tab.contentType === 'terminal' && tab.entityId === args.tabId
+  )?.groupId
+  if (!groupId) {
+    return false
+  }
+  void resolveSplitCwd({
+    paneCwdMap: args.paneCwdMap,
+    sourcePaneId: args.pane.id,
+    sourcePtyId: args.paneTransports.get(args.pane.id)?.getPtyId() ?? null,
+    fallbackCwd: args.fallbackCwd
+  }).then((startupCwd) =>
+    openSplit(
+      { worktreeId: args.worktreeId, groupId },
+      args.direction === 'vertical' ? 'right' : 'down',
+      undefined,
+      { startupCwd }
+    )
+  )
+  return true
 }
 
 /** The new pane's cwd: the source pane's when known, else resolved from its terminal. */

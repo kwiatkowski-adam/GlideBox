@@ -101,6 +101,10 @@ export function findOffscreenOpenedTabStripSlot(
 
 /** Reveal natural slot geometry instead of its sticky dock; reserve room for the active dock when both cannot fit. */
 export function revealTabStripSlot(strip: HTMLElement, slot: HTMLElement): void {
+  if (getComputedStyle(strip).flexDirection === 'column') {
+    slot.scrollIntoView({ block: 'nearest' })
+    return
+  }
   const { gap, paddingLeft, paddingRight } = readStripMetrics(strip)
   let [left, right] = getSlotNaturalSpan(strip, slot)
   const dock = getActiveTabDock(strip)

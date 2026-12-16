@@ -100,7 +100,8 @@ export type EditorFilesSlice = {
     onShown?: (result: EditorOpenResult | null) => void,
     isCurrentRequest?: () => boolean
   ) => EditorOpenResult | null | Promise<EditorOpenResult | null>
-  openNewMarkdownInActiveWorkspace: (groupId: string) => Promise<void>
+  /** False when no file was made, such as a cancelled template choice. */
+  openNewMarkdownInActiveWorkspace: (groupId: string) => Promise<boolean>
   acquireEditorFileOperationProvenance: (
     file: OpenFile,
     selected?: OpenFile['operationProvenance']

@@ -22,6 +22,7 @@ import { installOwnerNoticeSound } from './attention/owner-notice-sound'
 import { I18nProvider } from './i18n/I18nProvider'
 import { useTranslate } from './i18n/use-translate'
 import { getOrCreateRendererRoot } from './app-shell/startup/react-renderer-root'
+import { installGlidebox } from './glidebox/glidebox-install'
 import { isBotWindow } from './lib/workspace/ownership/window-ownership-client'
 import { SkillWarningPreviewLauncher } from './components/skills/installation/preview/SkillWarningPreviewLauncher'
 import { installBrowserClientPageRenderer } from './components/browser-pane/host-guest/client-pages/browser-client-page-renderer-installation'
@@ -58,6 +59,8 @@ applyDocumentTheme(cachedPluginTheme?.base ?? 'system', { disableTransitions: fa
 if (cachedPluginTheme) {
   applyCachedPluginAppTheme(cachedPluginTheme)
 }
+const disposeGlidebox = installGlidebox({ pinsOrcaSettings: true })
+import.meta.hot?.dispose(disposeGlidebox)
 registerBrowserClientPageGuestMessageHandler(handleGuestWindowCloseMessage)
 const browserClientPageRenderer = installBrowserClientPageRenderer()
 import.meta.hot?.dispose(() => browserClientPageRenderer?.dispose())

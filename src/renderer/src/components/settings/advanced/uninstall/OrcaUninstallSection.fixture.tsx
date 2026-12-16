@@ -72,7 +72,7 @@ function makePlan(
       detail: null
     },
     backgroundService: {
-      location: 'launchd · com.stablyai.orca.serve',
+      location: 'launchd · com.glidebox.desktop.serve',
       state: state('service'),
       detail: null
     },

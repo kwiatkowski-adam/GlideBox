@@ -26,9 +26,9 @@ export async function openNewTerminalTabInWorkspace(
   get: TerminalStoreGet,
   worktreeId: string,
   groupId?: string,
-  options: { split?: TabSplitTarget; shell?: string } = {}
+  options: { split?: TabSplitTarget; shell?: string; startupCwd?: string } = {}
 ): Promise<void> {
-  const { split, shell } = options
+  const { split, shell, startupCwd } = options
   const state = get()
   const workspaceScope = parseWorkspaceKey(worktreeId)
   const worktreeRoute =
@@ -79,7 +79,12 @@ export async function openNewTerminalTabInWorkspace(
   if (isWebClientLocation() && worktreeId !== FLOATING_TERMINAL_WORKTREE_ID) {
     return
   }
-  const terminal = get().createTab(worktreeId, groupId, shell, split ? { split } : undefined)
+  const terminal = get().createTab(
+    worktreeId,
+    groupId,
+    shell,
+    split || startupCwd ? { split, startupCwd } : undefined
+  )
   // Main-first creation selects and focuses once main's frame draws the tab.
   if (!(get().tabsByWorktree[worktreeId] ?? []).some((tab) => tab.id === terminal.id)) {
     return

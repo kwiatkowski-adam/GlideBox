@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import type { DragEndEvent, DragMoveEvent, DragOverEvent } from '@dnd-kit/core'
+import { isVerticalTabBar } from '@/glidebox/glidebox-store'
 import type { TabDragItemData } from './tab-drag-data'
 
 // Keep tabs anchored and draw the insertion bar on the hovered tab’s before/after edge.
@@ -34,11 +35,14 @@ export function resolveTabInsertion(
   if (!center) {
     return null
   }
-  const midpoint = event.over.rect.left + event.over.rect.width / 2
+  const { rect } = event.over
+  const beforeMiddle = isVerticalTabBar(overData.groupId)
+    ? center.y < rect.top + rect.height / 2
+    : center.x < rect.left + rect.width / 2
   return {
     groupId: overData.groupId,
     visibleTabId: overData.visibleTabId,
-    side: center.x < midpoint && !overData.fixedFirst ? 'left' : 'right'
+    side: beforeMiddle && !overData.fixedFirst ? 'left' : 'right'
   }
 }
 

@@ -9,6 +9,7 @@ import {
   resolveWorktreeOperationRouteForHost,
   type WorktreeOperationRouteState
 } from '../../workspace/ownership/worktree-operation-route'
+import { sideForPreviews } from '@/glidebox/open-placement'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { AppState } from '@/store/types'
@@ -210,7 +211,9 @@ function resolveSideSplitTargetGroupId(placementWorkspaceId: string): string | u
   if (!sourceGroupId) {
     return undefined
   }
-  return state.createEmptySplitGroup(placementWorkspaceId, sourceGroupId, 'right') ?? undefined
+  return (
+    state.createEmptySplitGroup(placementWorkspaceId, sourceGroupId, sideForPreviews()) ?? undefined
+  )
 }
 
 export function openPullRequestTab(

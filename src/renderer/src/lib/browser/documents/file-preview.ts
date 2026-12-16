@@ -19,6 +19,7 @@ import {
   remoteFileBrowserUnsupportedMessage,
   twinFileBrowserUnsupportedMessage
 } from '@/lib/browser/documents/workspace-file-browser-open-target'
+import { sideForPreviews } from '@/glidebox/open-placement'
 import { useAppStore } from '@/store/index'
 import { sideGroupPlacement } from './side-group-placement'
 import { sshHostWithoutServerMessage } from '../../../../../shared/project/host-setup/project-host-setup-target'
@@ -300,7 +301,7 @@ export function openFilePreviewToSide(params: {
   const activate = !runtimeEnvironmentIdOrLocalUnlessTwin(state, worktreeId)
   const placement = existingSibling
     ? { targetGroupId: existingSibling }
-    : { split: { sourceGroupId, splitDirection: 'right' as const, activate } }
+    : { split: { sourceGroupId, splitDirection: sideForPreviews(), activate } }
 
   if (plan.status === 'doc-preview') {
     openDocPreviewTab(

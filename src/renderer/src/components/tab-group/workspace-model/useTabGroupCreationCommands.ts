@@ -1,4 +1,6 @@
 import { toast } from 'sonner'
+import { placeNewTab } from '@/glidebox/open-placement'
+import type { GlideboxTabType } from '../../../../../shared/glidebox/glidebox-options'
 import { useAppStore } from '../../../store/index'
 import { openNewTerminalTabInWorkspace } from '../../../store/terminals/tabs/creation/terminal-active-workspace-creation'
 import { createWebRuntimeSessionBrowserTab } from '../../../runtime/browser/creation/web-runtime-browser-creation'
@@ -31,9 +33,12 @@ export function useTabGroupCreationCommands({
   const openNewBrowserTabInActiveWorkspace = appStoreActions.openNewBrowserTabInActiveWorkspace
   const openNewMarkdownInActiveWorkspace = appStoreActions.openNewMarkdownInActiveWorkspace
 
+  const placed = (type: GlideboxTabType): string =>
+    placeNewTab(useAppStore.getState(), type, worktreeId, groupId)
+
   return {
     newBrowserTab: () => {
-      void openNewBrowserTabInActiveWorkspace(groupId).catch((error) => {
+      void openNewBrowserTabInActiveWorkspace(placed('browser')).catch((error) => {
         toast.error(error instanceof Error ? error.message : String(error))
       })
     },
@@ -103,13 +108,13 @@ export function useTabGroupCreationCommands({
     },
     // Why: target the owning group explicitly; the "+" menu can fire from an unfocused panel without updating global group focus.
     newFileTab: async () => {
-      await openNewMarkdownInActiveWorkspace(groupId)
+      await openNewMarkdownInActiveWorkspace(placed('markdown'))
     },
     newTerminalTab: () => {
-      void openNewTerminalTabInWorkspace(useAppStore.getState, worktreeId, groupId)
+      void openNewTerminalTabInWorkspace(useAppStore.getState, worktreeId, placed('terminal'))
     },
     newTerminalWithShell: (shellOverride: string) => {
-      void openNewTerminalTabInWorkspace(useAppStore.getState, worktreeId, groupId, {
+      void openNewTerminalTabInWorkspace(useAppStore.getState, worktreeId, placed('terminal'), {
         shell: shellOverride
       })
     }

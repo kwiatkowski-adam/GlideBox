@@ -6,6 +6,7 @@ import {
 import { useCallback, useMemo } from 'react'
 import { detectLanguage } from '../../../../../../shared/editor-language/editor-language-detect'
 import { openUncommittedEntry } from './open-uncommitted-entry'
+import { sideForPreviews } from '@/glidebox/open-placement'
 import { useAppStore } from '@/store'
 import { openFileIndex } from '@/store/slices/editor/tabs/workspace-editor-files'
 import { worktreeHostFoldsUnicodeSpellings } from '@/runtime/hosts/platform/worktree-host-folds-unicode-spellings'
@@ -57,8 +58,11 @@ export function useSourceControlRowOpening({
         return undefined
       }
       return (
-        state.createEmptySplitGroup(placementId ?? activeWorktreeId, sourceGroupId, 'right') ??
-        undefined
+        state.createEmptySplitGroup(
+          placementId ?? activeWorktreeId,
+          sourceGroupId,
+          sideForPreviews()
+        ) ?? undefined
       )
     },
     [placementId, activeWorktreeId, isMac]

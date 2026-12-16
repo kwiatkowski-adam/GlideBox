@@ -50,7 +50,7 @@ export function createEncryptedApiKeyFileStore({
   }
 
   function getOrcaDir(): string {
-    return join(homedir(), '.orca')
+    return join(homedir(), '.glidebox')
   }
 
   function getApiKeyPath(): string {

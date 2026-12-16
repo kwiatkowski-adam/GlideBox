@@ -66,10 +66,10 @@ describe('local-terminal-daemon-stop', () => {
       return { cleaned: true, killedCount: 0 }
     })
     listMacHandoverDaemonJobLabels.mockResolvedValue([
-      `com.stablyai.orca.terminal.0123456789abcdef.v${PROTOCOL_VERSION}.primary-ho`
+      `com.glidebox.desktop.terminal.0123456789abcdef.v${PROTOCOL_VERSION}.primary-ho`
     ])
     listMacRelayDaemonJobLabels.mockResolvedValue([
-      `com.stablyai.orca.terminal.0123456789abcdef.v${PROTOCOL_VERSION}.relay`
+      `com.glidebox.desktop.terminal.0123456789abcdef.v${PROTOCOL_VERSION}.relay`
     ])
 
     const { stopLocalTerminalDaemons } = await import('./local-terminal-daemon-stop')

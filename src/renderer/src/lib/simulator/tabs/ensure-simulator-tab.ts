@@ -1,3 +1,5 @@
+import { glideboxSetting } from '@/glidebox/glidebox-store'
+import { placeNewTab } from '@/glidebox/open-placement'
 import { useAppStore } from '@/store/index'
 import { findReusableRightSplitGroupId } from './emulator-right-split-target'
 import { cancelPendingSimulatorPaneShutdown } from './simulator-pane-shutdown-scheduler'
@@ -104,7 +106,7 @@ export function ensureSimulatorTab(
   if (store.settings?.mobileEmulatorEnabled === false) {
     return null
   }
-  const sourceGroupId =
+  let sourceGroupId =
     options?.targetGroupId ??
     store.activeGroupIdByWorktree[worktreeId] ??
     store.groupsByWorktree[worktreeId]?.[0]?.id ??
@@ -132,17 +134,19 @@ export function ensureSimulatorTab(
   }
 
   const label = SIMULATOR_DEFAULT_TAB_LABEL
+  let placement = options?.placement
+  if (placement === 'rightSplit' && glideboxSetting<string>('open.simulator') !== 'right') {
+    sourceGroupId = placeNewTab(store, 'simulator', worktreeId, sourceGroupId)
+    placement = 'activeGroup'
+  }
   const reusableRightGroupId =
-    options?.placement === 'rightSplit' && shouldSurface
+    placement === 'rightSplit' && shouldSurface
       ? findReusableRightSplitGroupId(store.layoutByWorktree[worktreeId], sourceGroupId)
       : null
   // Paired-server frame groups belong to another host; use the group beside which this desktop would split.
   const serverEnvironmentId = frameDrawnServerOfSimulatorTab(store, worktreeId)
   const rightSplit =
-    options?.placement === 'rightSplit' &&
-    shouldSurface &&
-    !reusableRightGroupId &&
-    !serverEnvironmentId
+    placement === 'rightSplit' && shouldSurface && !reusableRightGroupId && !serverEnvironmentId
   const groupId = reusableRightGroupId ?? sourceGroupId
   const drawHere = (tabId?: string): string | null => {
     // Create directly in the split group; create-then-move can persist an intermediate state during HMR.

@@ -45,7 +45,7 @@ export type CmdJQuickActionContext = {
   activeGroupId: string | null
   openNewBrowserTab: (groupId: string, splitDirection?: TabSplitDirection) => Promise<void>
   openBrowserUrl: (groupId: string, target: string | LocalFileUrl) => Promise<void>
-  openNewMarkdownFile: (groupId: string) => Promise<void>
+  openNewMarkdownFile: (groupId: string) => Promise<unknown>
   openNewTerminalTab: (groupId: string) => Promise<void>
   openCreateWorkspace: () => void
   deleteActiveWorkspace: () => void
@@ -153,7 +153,7 @@ export function buildCmdJQuickActionContext(args: {
   activeGroupSnapshot: CmdJActiveGroupSnapshot | null
   openNewBrowserTab: (groupId: string, splitDirection?: TabSplitDirection) => Promise<void>
   openBrowserUrl: (groupId: string, target: string | LocalFileUrl) => Promise<void>
-  openNewMarkdownFile: (groupId: string) => Promise<void>
+  openNewMarkdownFile: (groupId: string) => Promise<unknown>
   openNewTerminalTab: (groupId: string) => Promise<void>
   openCreateWorkspace: () => void
   deleteActiveWorkspace: () => void

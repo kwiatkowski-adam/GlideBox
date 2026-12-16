@@ -40,6 +40,7 @@ import { agentCliAutoUpdateApi, settingsApi } from './api/preferences/settings-b
 import { agentAwakeApi } from './api/agent-status/agent-awake-bridge'
 import { localhostWorktreeLabelsApi } from './api/workspaces/localhost-worktree-labels-bridge'
 import { keybindingsApi } from './api/preferences/keybindings-bridge'
+import { glideboxApi } from './api/preferences/glidebox-bridge'
 import { codexAccountsApi } from './api/agent-accounts/codex-accounts-bridge'
 import { claudeAccountsApi } from './api/agent-accounts/claude-accounts-bridge'
 import { antigravityAccountsApi } from './api/agent-accounts/antigravity-accounts-bridge'
@@ -162,6 +163,7 @@ const api = {
   agentAwake: agentAwakeApi,
   localhostWorktreeLabels: localhostWorktreeLabelsApi,
   keybindings: keybindingsApi,
+  glidebox: glideboxApi,
   codexAccounts: codexAccountsApi,
   claudeAccounts: claudeAccountsApi,
   antigravityAccounts: antigravityAccountsApi,

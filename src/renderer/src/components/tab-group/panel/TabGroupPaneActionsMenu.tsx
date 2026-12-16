@@ -8,6 +8,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { NewTabInSplitMenu } from '@/glidebox/NewTabInSplitMenu'
 import { useTranslate } from '@/i18n/use-translate'
 import { useNativeChatQuickCommandsMenu } from '../../native-chat/pane/actions/use-native-chat-quick-commands-menu'
 import { focusStripActionsReturnTarget } from './strip-actions-return-focus'
@@ -47,15 +48,17 @@ function PaneActionsMenuBody({
   return (
     <>
       {quickCommandsMenu}
+      {hasQuickCommands ? <DropdownMenuSeparator /> : null}
+      <NewTabInSplitMenu groupId={groupId} kind="dropdown" />
       {windowModel && hasWindowItems ? (
         <>
-          {hasQuickCommands ? <DropdownMenuSeparator /> : null}
+          <DropdownMenuSeparator />
           <TabWindowMenuItems model={windowModel} menuKind="dropdown" />
         </>
       ) : null}
       {onCloseGroup ? (
         <>
-          {hasQuickCommands || hasWindowItems ? <DropdownMenuSeparator /> : null}
+          <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" onSelect={() => onCloseGroup()}>
             <X className="size-4" />
             {t('auto.components.tab.group.TabGroupPanel.closePaneColumn', 'Close split pane')}

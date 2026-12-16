@@ -186,7 +186,7 @@ const extraMetadata = buildElectronBuilderExtraMetadata({
 })
 // Separate dev-channel repos: 24 hourly tags/day would evict stable/RC from the ten-entry release feed; isolate adhoc from hourly subscribers too.
 const devChannelRepo = isHourlyChannel ? 'orca-hourly' : isAdhocChannel ? 'orca-adhoc' : null
-const appId = 'com.stablyai.orca'
+const appId = 'com.glidebox.desktop'
 const featureWallResources = {
   from: 'resources/onboarding/feature-wall',
   to: 'onboarding/feature-wall'
@@ -345,8 +345,8 @@ const ORCA_MAC_TEAM_ID = '6CX3WHS9HZ'
 /** @type {import('electron-builder').Configuration} */
 module.exports = {
   appId,
-  productName: 'Orca',
-  protocols: [{ name: 'Orca', schemes: ['orca'] }],
+  productName: 'GlideBox',
+  protocols: [{ name: 'GlideBox', schemes: ['glidebox'] }],
   releaseInfo: createUpdateManifestReleaseInfo(),
   toolsets: { appimage: '1.0.3' },
   // Temporary while on SignPath quota: omit the INTEGRITY/ELECTRONASAR resource from Orca.exe
@@ -354,7 +354,8 @@ module.exports = {
   // Re-enable once Windows signing moves to Azure Artifact Signing.
   // electron-builder only accepts disableAsarIntegrity at top level, so scope it to Windows builds.
   ...(isWindowsBuild ? { disableAsarIntegrity: true } : {}),
-  ...(Object.keys(extraMetadata).length > 0 ? { extraMetadata } : {}),
+  // GlideBox: the packaged name picks the data folder, so it never opens Orca's.
+  extraMetadata: { name: 'glidebox', ...extraMetadata },
   directories: {
     buildResources: 'resources/build'
   },
@@ -940,7 +941,8 @@ module.exports = {
     entitlementsInherit: 'resources/build/entitlements.mac.plist',
     ...(isMacRelease
       ? { sign: resolve(__dirname, './scripts/desktop-distribution/macos/sign-mac-app.mjs') }
-      : {}),
+      : // GlideBox has no Apple certificate yet; ad-hoc signing still seals the bundle.
+        { identity: '-' }),
     signIgnore: [
       ...bundledRipgrepMacSignIgnore,
       ...orcadTemplateMacSignIgnore,

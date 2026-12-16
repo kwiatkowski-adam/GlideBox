@@ -3,6 +3,7 @@ import { dispatchWorkspaceTabCommand } from '@/lib/workspace/tabs/workspace-tab-
 import { keybindingMatchesAction } from '../../../../../shared/keybindings/matching'
 import type { KeybindingActionId } from '../../../../../shared/keybindings/types'
 import { matchesRecentTabSwitcherChord } from '../../../../../shared/keybindings/window-shortcut-policy'
+import { handleSplitShortcut } from '@/glidebox/split-shortcuts'
 import { useAppStore } from '../../../store/index'
 import {
   handleEmptyFloatingWorkspacePanelCloseShortcut,
@@ -121,6 +122,17 @@ export function handleTerminalWorkspaceKeyDown(
     return
   }
   if (!activeWorktreeId) {
+    return
+  }
+  if (
+    useAppStore.getState().activeView === 'terminal' &&
+    handleSplitShortcut({
+      event,
+      worktreeId: floatingWorkspaceFocused ? FLOATING_TERMINAL_WORKTREE_ID : activeWorktreeId,
+      inTerminal: context === 'terminal',
+      matches: matchTabShortcut
+    })
+  ) {
     return
   }
   if (!event.repeat && matchTabShortcut('tab.newBrowser')) {

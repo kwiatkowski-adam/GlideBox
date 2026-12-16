@@ -200,7 +200,9 @@ if (preflightReady) {
       readWslInstallation()
     )
   }
-  app.on('open-url', (event, url) => {
+  app.on('open-url', (event, rawUrl) => {
+    // GlideBox owns glidebox://; Orca's link parsers below only know orca://.
+    const url = rawUrl.replace(/^glidebox:/i, 'orca:')
     if (!state.deepLinks.accepts(url) && !isRoutedOrcaDeepLink(url)) {
       return
     }

@@ -66,7 +66,13 @@ export function activateTabNumberShortcut(index: number, workspaceId?: string): 
   if (!target) {
     return false
   }
+  activateWorkspaceTab(target)
+  return true
+}
 
+/** Selects a tab of any type, focuses its split and tells the tab's owner, as clicking it does. */
+export function activateWorkspaceTab(target: Tab): void {
+  const store = useAppStore.getState()
   cancelPendingBotThreadOpen()
   cancelPendingChatOpen()
   const worktreeId = target.worktreeId
@@ -80,7 +86,6 @@ export function activateTabNumberShortcut(index: number, workspaceId?: string): 
   if (group?.activeTabId !== target.id) {
     useAppStore.getState().activateTab(target.id, { worktreeId })
   }
-  return true
 }
 
 // setActiveFile activates only these in the focused group.

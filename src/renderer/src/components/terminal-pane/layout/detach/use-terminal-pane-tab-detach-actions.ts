@@ -1,5 +1,10 @@
-import { useCallback } from 'react'
+import { useCallback, useEffect } from 'react'
 import type { PaneExternalDropTarget } from '@/lib/pane-manager/pane-manager-types'
+import {
+  dropPaneOnEdge,
+  listenForPanesToSplits,
+  resolvePaneEdgeDropTarget
+} from '@/glidebox/panes-to-splits'
 import { useAppStore } from '../../../../store/index'
 import { detachTerminalPaneToTab, type TerminalPaneNewTabTarget } from './terminal-pane-tab-detach'
 import {
@@ -26,14 +31,16 @@ export function useTerminalPaneTabDetachActions(controller: TerminalPaneBindingC
       if (panes.length <= 1 || !panes.some((pane) => pane.id === sourcePaneId)) {
         return null
       }
-      return resolveTerminalTabStripDropTarget({
-        clientX,
-        clientY,
-        groupsByWorktree: useAppStore.getState().groupsByWorktree,
-        worktreeId
-      })
+      return (
+        resolveTerminalTabStripDropTarget({
+          clientX,
+          clientY,
+          groupsByWorktree: useAppStore.getState().groupsByWorktree,
+          worktreeId
+        }) ?? resolvePaneEdgeDropTarget({ worktreeId, tabId, clientX, clientY })
+      )
     },
-    [worktreeId, managerRef]
+    [worktreeId, tabId, managerRef]
   )
   const detachPaneToNewTab = useCallback(
     (sourcePaneId: number, target: TerminalPaneNewTabTarget) => {
@@ -60,7 +67,7 @@ export function useTerminalPaneTabDetachActions(controller: TerminalPaneBindingC
   const handleExternalPaneDrop = useCallback(
     (sourcePaneId: number, target: PaneExternalDropTarget): boolean => {
       if (!isTerminalTabStripDropTarget(target)) {
-        return false
+        return dropPaneOnEdge(sourcePaneId, target, worktreeId, detachPaneToNewTab)
       }
       void detachPaneToNewTab(sourcePaneId, {
         groupId: target.groupId,
@@ -68,7 +75,17 @@ export function useTerminalPaneTabDetachActions(controller: TerminalPaneBindingC
       }).catch((error) => console.warn('[terminal-pane-detach] move failed', error))
       return true
     },
-    [detachPaneToNewTab]
+    [detachPaneToNewTab, worktreeId]
+  )
+  useEffect(
+    () =>
+      listenForPanesToSplits({
+        tabId,
+        worktreeId,
+        getManager: () => managerRef.current,
+        detach: detachPaneToNewTab
+      }),
+    [detachPaneToNewTab, managerRef, tabId, worktreeId]
   )
 
   return { resolveExternalPaneDropTarget, handleExternalPaneDrop, detachPaneToNewTab }

@@ -1,4 +1,4 @@
-import { app } from 'electron'
+import { UPDATES_ENABLED } from '../updates-enabled'
 import { isMacInstallRequested } from '../mac-install/updater-mac-install'
 import { withUpdaterSpan } from '../../observability/instrumentation'
 import {
@@ -82,7 +82,7 @@ export abstract class UpdaterScheduling extends UpdaterCheckFailure {
     ) {
       return false
     }
-    if (!app.isPackaged) {
+    if (!UPDATES_ENABLED) {
       this.sendStatus({ state: 'not-available' })
       return false
     }

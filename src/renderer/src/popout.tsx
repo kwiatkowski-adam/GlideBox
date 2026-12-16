@@ -20,6 +20,7 @@ import { getOrCreateRendererRoot } from './app-shell/startup/react-renderer-root
 import { setReactCommitCascadeRendererSurface } from './diagnostics/react-commits/react-commit-cascade-telemetry'
 import { installOsFileDropCancellationGuard } from './lib/files/drop/os-file-drop-cancellation-guard'
 import { installBodyOverlayAttributes } from './lib/overlay-interaction/body-overlay-attributes'
+import { installGlidebox } from './glidebox/glidebox-install'
 import { useReduceVisualEffects } from './hooks/theme/use-reduce-visual-effects'
 
 const disposeOsFileDropGuard = installOsFileDropCancellationGuard()
@@ -51,6 +52,7 @@ if (startupSettings) {
 }
 applyStartupAppTheme(startupSettings)
 applyPopoutFonts(startupSettings)
+installGlidebox({ pinsOrcaSettings: false })
 
 const rootElement = document.getElementById('root')
 if (!rootElement) {

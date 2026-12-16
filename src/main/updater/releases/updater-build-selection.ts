@@ -1,3 +1,4 @@
+import { UPDATES_ENABLED } from '../updates-enabled'
 import { app } from 'electron'
 import {
   getVersionChannel,
@@ -100,7 +101,7 @@ export abstract class UpdaterBuildSelection extends UpdaterMenuChecks {
 
   /** Pin any published channel/tag, including deliberate downgrades that keep the daemon protocol. */
   protected async checkForPinnedBuild(channel: ReleaseChannel, tag: string): Promise<void> {
-    if (!app.isPackaged) {
+    if (!UPDATES_ENABLED) {
       this.sendStatus({ state: 'not-available', userInitiated: true })
       return
     }

@@ -114,7 +114,11 @@ export function renderTabBarSurface(
     })
 
   return (
-    <div ref={surfaceRef} className="flex items-stretch h-full overflow-hidden flex-1 min-w-0">
+    <div
+      ref={surfaceRef}
+      className="flex items-stretch h-full overflow-hidden flex-1 min-w-0"
+      data-gb-strip-part="tabs"
+    >
       {pinnedCount > 0 ? (
         <PinnedHomeTabSlot sortableIds={strip.pinnedSortableIds} withStrip={strip.stripHasTabs}>
           {renderItems([{ kind: 'tabs', start: 0, end: pinnedCount }], 0)}
@@ -155,6 +159,7 @@ export function renderTabBarSurface(
           // Why pills own no-drag instead of this full-height wrapper: the gaps above and below the pills stay window-draggable.
           <div
             // Why: tabs are the only drag source, so a narrow pane clips the "+" before the last tab sliver.
+            data-gb-strip-part="tabs"
             className={`group/tab-strip relative flex min-h-0 w-max max-w-full ${stripSizeClassName(strip)}`}
           >
             <div

@@ -1,0 +1,106 @@
+# Settings file and shortcuts
+
+Everything below is in **Settings > Layout & Look**, and in one file: `~/.glidebox/glidebox.json`. Saving the file changes the open app at once. If the file has a mistake, the app keeps the last good look, lists the problem on that page and refuses to write over the file.
+
+`~/.glidebox/glidebox.schema.json` is written by the app. It lists every option with its range, so an editor or Claude can check the file. Only write the options that should differ; an empty file means stock Orca.
+
+```json
+{
+  "$schema": "./glidebox.schema.json",
+  "splits.gap": 10,
+  "splits.radius": 10,
+  "splits.focusColor": "#5fd7ff",
+  "tabBar.side": "left",
+  "open.markdown": "right",
+  "colors": { "--background": "#0d0d0d" },
+  "colors.light": { "--background": "#fdf6e3" },
+  "orca": { "terminalFontSize": 13 },
+  "css": ".tab-group-canvas { box-shadow: none; }"
+}
+```
+
+## Options
+
+### Splits
+
+| Key                   | What                                                                             | Values         | Default      |
+| --------------------- | -------------------------------------------------------------------------------- | -------------- | ------------ |
+| `splits.gap`          | Gap between splits                                                               | 0–64 px        | `1`          |
+| `splits.padding`      | Space around the workspace                                                       | 0–64 px        | `0`          |
+| `splits.dividerWidth` | Divider line thickness. Never wider than the gap. 0 hides the line.              | 0–16 px        | `1`          |
+| `splits.dividerColor` | Divider line colour                                                              | any CSS colour | theme / Orca |
+| `splits.gapColor`     | Colour behind the splits                                                         | any CSS colour | theme / Orca |
+| `splits.radius`       | Corner radius                                                                    | 0–40 px        | `0`          |
+| `splits.borderWidth`  | Border thickness                                                                 | 0–12 px        | `0`          |
+| `splits.borderColor`  | Border colour                                                                    | any CSS colour | theme / Orca |
+| `splits.focusColor`   | Border colour of the focused split                                               | any CSS colour | theme / Orca |
+| `splits.dimUnfocused` | Dim splits that are not focused                                                  | 0–80 %         | `0`          |
+| `splits.minSize`      | Smallest split size. Share of its parent a split keeps while you drag a divider. | 2–45 %         | `15`         |
+| `splits.resizeStep`   | Keyboard resize step                                                             | 1–25 %         | `5`          |
+
+### Tab bar
+
+| Key                  | What                                    | Values                                            | Default   |
+| -------------------- | --------------------------------------- | ------------------------------------------------- | --------- |
+| `tabBar.side`        | Side                                    | `top`, `bottom`, `left`, `right`, `hidden`        | `top`     |
+| `tabBar.height`      | Height. For a bar on the top or bottom. | 20–80 px                                          | `36`      |
+| `tabBar.width`       | Width. For a bar on the left or right.  | 48–480 px                                         | `180`     |
+| `tabBar.shape`       | Tab shape                               | `rounded`, `square`, `pill`, `underline`, `block` | `rounded` |
+| `tabBar.tabHeight`   | Tab height                              | 16–64 px                                          | `26`      |
+| `tabBar.tabMinWidth` | Narrowest tab                           | 28–400 px                                         | `88`      |
+| `tabBar.tabMaxWidth` | Widest tab                              | 60–800 px                                         | `220`     |
+| `tabBar.gap`         | Gap between tabs                        | 0–32 px                                           | `6`       |
+| `tabBar.inset`       | Space before the first tab              | 0–48 px                                           | `6`       |
+| `tabBar.fontSize`    | Tab text size                           | 8–24 px                                           | `12`      |
+
+### Where things open
+
+| Key                    | What                                                                                             | Values                                               | Default |
+| ---------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------- | ------- |
+| `open.newSplit`        | A new split starts with. Automatic: a terminal when you split a terminal, otherwise the chooser. | `auto`, `chooser`, `terminal`, `browser`, `markdown` | `auto`  |
+| `open.side`            | Links and previews open to the. Used when the workspace has no second split yet.                 | `right`, `left`, `down`, `up`                        | `right` |
+| `open.terminal`        | Terminal                                                                                         | `same`, `last`, `right`, `left`, `down`, `up`        | `same`  |
+| `open.browser`         | Browser                                                                                          | `same`, `last`, `right`, `left`, `down`, `up`        | `same`  |
+| `open.markdown`        | New markdown file                                                                                | `same`, `last`, `right`, `left`, `down`, `up`        | `same`  |
+| `open.file`            | File from the file list                                                                          | `same`, `last`, `right`, `left`, `down`, `up`        | `same`  |
+| `open.simulator`       | Mobile emulator                                                                                  | `same`, `last`, `right`, `left`, `down`, `up`        | `right` |
+| `splits.terminalPanes` | Split terminals inside one tab. Orca's older behaviour. Those panes can only hold terminals.     | `true`, `false`                                      | `false` |
+
+### Text
+
+| Key             | What                                                           | Values   | Default      |
+| --------------- | -------------------------------------------------------------- | -------- | ------------ |
+| `text.uiFont`   | App font. Terminal, editor and chat fonts are in Appearance.   | text     | theme / Orca |
+| `text.codeFont` | Code font in the app                                           | text     | theme / Orca |
+| `text.scale`    | App size. Scales text and spacing of the app around your tabs. | 70–160 % | `100`        |
+
+In "Where things open", `same` is the focused split, `last` is the split that holds the newest tab of that type, and a direction uses the neighbour on that side or makes one. A split that already shows that type keeps new ones of it, so a second file does not open a third split. While `open.file` is not set, Orca's own rules decide where files open.
+
+## Colours, Orca settings and CSS
+
+- `colors`, `colors.light`, `colors.dark`: any Orca theme colour by its CSS name, on top of the chosen theme. Settings lists them all. The file editor follows them too.
+- `orca`: pins these Orca settings from the same file: `theme`, `appFontFamily`, `editorFontFamily`, `terminalFontFamily`, `terminalFontSize`, `terminalFontWeight`, `terminalLineHeight`, `terminalCursorStyle`, `terminalCursorBlink`, `terminalCursorOpacity`, `terminalPaddingX`, `terminalPaddingY`, `terminalColorOverrides`, `terminalColorOverridesLight`, `terminalThemeDark`, `terminalThemeLight`, `terminalUseSeparateLightTheme`.
+- `css`: any CSS, for what no option covers.
+
+## Shortcuts (Mac)
+
+All can be changed in **Settings > Shortcuts**, group "Splits". They work from every tab type, web pages included.
+
+| Keys                        | Does                                                                                           |
+| --------------------------- | ---------------------------------------------------------------------------------------------- |
+| `Cmd+D` / `Cmd+Shift+D`     | Split right / down                                                                             |
+| `Cmd+Alt+Shift+Left` / `Up` | Split left / up                                                                                |
+| `Cmd+Ctrl+Arrow`            | Focus the split on that side                                                                   |
+| `Cmd+Ctrl+Shift+Arrow`      | Move the tab to the split on that side, or into a new one at the edge                          |
+| `Ctrl+Alt+Shift+Arrow`      | Swap two splits                                                                                |
+| `Ctrl+Alt+Arrow`            | Move the divider                                                                               |
+| `Cmd+Ctrl+=`                | Make all splits the same size                                                                  |
+| no keys set                 | New terminal, browser or markdown file in a split on any side; turn terminal panes into splits |
+
+`Cmd+D` no longer selects the next match in the file editor. Windows and Linux have no keys set for the new commands.
+
+## Mouse
+
+- Drag a tab to any edge of a split, or into any tab bar.
+- Drag a terminal pane by its handle to the edge of another split. Its session keeps running.
+- `...` in a tab bar, or right-click on a tab: new tab in a split, and "Turn Panes into Splits".

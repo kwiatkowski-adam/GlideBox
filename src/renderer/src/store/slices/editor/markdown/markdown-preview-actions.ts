@@ -73,6 +73,7 @@ export function createMarkdownPreviewActions(
       if (created) {
         get().recordFeatureInteraction('markdown-file-created')
       }
+      return created
     },
 
     openMarkdownPreview: (file, options) => {

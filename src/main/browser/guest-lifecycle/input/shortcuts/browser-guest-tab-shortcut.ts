@@ -21,6 +21,9 @@ const TAB_ACTIONS_WITHOUT_KEYBOARD_OWNER = new Set<KeybindingActionId>([
   'tab.openMarkdown'
 ])
 
+/** Terminal-scope chords that split whichever tab is focused. */
+const SPLITS_ANY_TAB = new Set<KeybindingActionId>(['terminal.splitRight', 'terminal.splitDown'])
+
 /** A focused page hands tab chords back to Orca. */
 export function matchesGuestTabShortcut(
   input: WindowShortcutInput,
@@ -30,7 +33,7 @@ export function matchesGuestTabShortcut(
 ): boolean {
   return KEYBINDING_DEFINITIONS.some(
     (definition) =>
-      definition.scope === 'tabs' &&
+      (definition.scope === 'tabs' || SPLITS_ANY_TAB.has(definition.id)) &&
       !TAB_ACTIONS_WITHOUT_KEYBOARD_OWNER.has(definition.id) &&
       (definition.id !== 'tab.newSimulator' || isMobileEmulatorEnabled) &&
       keybindingMatchesAction(definition.id, input, platform, keybindings)

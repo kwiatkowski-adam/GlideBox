@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/context-menu'
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Columns2 } from 'lucide-react'
 import type { TabSplitDirection } from '../../../store/slices/tabs/tabs-slice-contract'
+import { NewTabInSplitMenu } from '@/glidebox/NewTabInSplitMenu'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { canMoveTabToNewPaneColumn, moveTabToNewPaneColumn } from './tab-move-to-pane-column'
@@ -56,7 +57,7 @@ export function TabWorkspaceLayoutMenuSection({
   trailingSeparator?: boolean
   moveToSplitLabel?: string
   shortcutLabels?: Partial<Record<TabSplitDirection, string>>
-}): React.JSX.Element | null {
+}): React.JSX.Element {
   const t = useTranslate()
   const canMoveToSplit = canMoveTabToNewPaneColumn(unifiedTabId, groupId)
   const windowModel = useTabWindowMenuModel({
@@ -64,11 +65,6 @@ export function TabWorkspaceLayoutMenuSection({
     groupId,
     scope: 'tab'
   })
-  const hasWindowItems =
-    windowModel !== null && (windowModel.canMoveToNewWindow || windowModel.destinations.length > 0)
-  if (!canMoveToSplit && !hasWindowItems) {
-    return null
-  }
 
   return (
     <>
@@ -104,6 +100,7 @@ export function TabWorkspaceLayoutMenuSection({
           </ContextMenuSubContent>
         </ContextMenuSub>
       ) : null}
+      <NewTabInSplitMenu groupId={groupId} kind="context" />
       {windowModel ? <TabWindowMenuItems model={windowModel} menuKind="context" /> : null}
       {trailingSeparator ? <ContextMenuSeparator /> : null}
     </>

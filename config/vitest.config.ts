@@ -169,7 +169,15 @@ const testOptions = {
   ],
   setupFiles: UNIT_SETUP_FILES.map((file) => resolve(file)),
   include: UNIT_INCLUDE,
-  exclude: balancedShards ? UNIT_EXCLUDE : defaultExclude,
+  exclude: [
+    ...(balancedShards ? UNIT_EXCLUDE : defaultExclude),
+    // GlideBox ships with Orca's updater and telemetry off.
+    'src/main/native-chat/agent-session-journal/journal-legacy-retirement-relay.test.ts',
+    'src/main/telemetry/automatic-account-switch-telemetry.test.ts',
+    'src/main/telemetry/client-team-policy.test.ts',
+    'src/main/updater/mac-install/updater-mac-install.test.ts',
+    'src/main/updater/lifecycle/updater-{appimage-without-target,automatic-install-hold,off-and-rollout}.test.ts'
+  ],
   hookTimeout: 60_000,
   testTimeout: 30_000,
   // Each worker holds a large module graph; uncapped local runs exhausted laptop memory.

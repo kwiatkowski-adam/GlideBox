@@ -4,9 +4,9 @@ import { useTranslate } from '@/i18n/use-translate'
 import {
   getDraggedSplitRatio,
   getSecondPaneMinRatioCap,
-  MAX_SPLIT_RATIO,
+  maxSplitRatio,
   measureSplitRatio,
-  MIN_SPLIT_RATIO,
+  minSplitRatio,
   readSplitRatio
 } from './pane-split-drag-ratio'
 import {
@@ -374,8 +374,8 @@ export function ResizeHandle({
         ? ['ArrowLeft', 'ArrowRight']
         : ['ArrowUp', 'ArrowDown']
       // Like a drag, a restored ratio outside the clamp can only move back inward.
-      const min = Math.min(MIN_SPLIT_RATIO, current)
-      const max = Math.min(cap, Math.max(MAX_SPLIT_RATIO, current))
+      const min = Math.min(minSplitRatio(), current)
+      const max = Math.min(cap, Math.max(maxSplitRatio(), current))
       const target =
         event.key === decrease
           ? current - step
@@ -421,9 +421,9 @@ export function ResizeHandle({
       aria-orientation={isHorizontal ? 'vertical' : 'horizontal'}
       aria-label={t('components.paneResize.resizeSplit', 'Resize split')}
       // The same bounds the keys and a drag clamp to: a restored ratio outside them stays in range.
-      aria-valuemin={Math.round(Math.min(MIN_SPLIT_RATIO, ratio) * 100)}
+      aria-valuemin={Math.round(Math.min(minSplitRatio(), ratio) * 100)}
       aria-valuemax={Math.min(
-        Math.round(Math.max(MAX_SPLIT_RATIO, ratio) * 100),
+        Math.round(Math.max(maxSplitRatio(), ratio) * 100),
         percentCap ?? 100
       )}
       aria-valuenow={valueNow}

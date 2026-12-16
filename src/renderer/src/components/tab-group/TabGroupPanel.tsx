@@ -256,6 +256,7 @@ export default function TabGroupPanel({
         />
       ) : (
         <div
+          data-gb-strip-spacer=""
           className={`shrink-0 ${isTopEdge ? 'h-(--app-header-height)' : 'h-(--split-tab-strip-height)'}`}
           aria-hidden="true"
         />

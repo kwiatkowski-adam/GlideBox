@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { toast } from 'sonner'
+import { placeNewTab } from '@/glidebox/open-placement'
 import { useAppStore } from '../../../store/index'
 import { focusTerminalTabSurface } from '@/components/terminal-pane/input/focus/focus-terminal-tab-surface'
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
@@ -52,7 +53,9 @@ export function useTerminalCreateActions(controller: TerminalColdActivationContr
         return
       }
       if (!shellOverride && targetGroupId) {
-        void openNewTerminalTabInActiveWorkspace(targetGroupId)
+        void openNewTerminalTabInActiveWorkspace(
+          placeNewTab(useAppStore.getState(), 'terminal', activeWorktreeId, targetGroupId)
+        )
         return
       }
       const tabId = createBrowserUuid()
@@ -93,7 +96,10 @@ export function useTerminalCreateActions(controller: TerminalColdActivationContr
         useAppStore.getState().activeGroupIdByWorktree[activeWorktreeId] ??
         useAppStore.getState().groupsByWorktree[activeWorktreeId]?.[0]?.id
       if (targetGroupId) {
-        void openNewBrowserTabInActiveWorkspace(targetGroupId, splitDirection).catch(
+        const groupId = splitDirection
+          ? targetGroupId
+          : placeNewTab(useAppStore.getState(), 'browser', activeWorktreeId, targetGroupId)
+        void openNewBrowserTabInActiveWorkspace(groupId, splitDirection).catch(
           showClientCreationActionError
         )
         return
@@ -192,7 +198,9 @@ export function useTerminalCreateActions(controller: TerminalColdActivationContr
     if (!targetGroupId) {
       return
     }
-    await openNewMarkdownInActiveWorkspace(targetGroupId)
+    await openNewMarkdownInActiveWorkspace(
+      placeNewTab(useAppStore.getState(), 'markdown', activeWorktreeId, targetGroupId)
+    )
   }, [activeWorktreeId, openNewMarkdownInActiveWorkspace])
 
   return {

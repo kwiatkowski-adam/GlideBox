@@ -6,6 +6,7 @@ import { NotificationsPane } from '../notifications/NotificationsPane'
 import { ServerNotificationsPane } from '../notifications/ServerNotificationsPane'
 import { ShortcutsPane } from '../shortcuts/ShortcutsPane'
 import { SettingsSection } from '../section-layout/SettingsSection'
+import { GlideboxSettingsPane } from '@/glidebox/GlideboxSettingsPane'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { getSettingsHostServerName, type SettingsRenderContext } from './settings-render-context'
@@ -43,6 +44,23 @@ export function renderAppearanceSettingsSection(
       ) : null}
     </SettingsSection>
   )
+}
+
+export function renderLayoutSettingsSection({
+  model,
+  navigation,
+  view
+}: SettingsRenderContext): React.JSX.Element | null {
+  return model.showDesktopOnlySettings ? (
+    <SettingsSection
+      id="layout"
+      title="Layout & Look"
+      description="Splits, tab bars, colours and where things open."
+      searchEntries={navigation.getSectionSearchEntries('layout')}
+    >
+      {view.isSectionMounted('layout') ? <GlideboxSettingsPane /> : null}
+    </SettingsSection>
+  ) : null
 }
 
 export type ChatSettingsRenderContext = {

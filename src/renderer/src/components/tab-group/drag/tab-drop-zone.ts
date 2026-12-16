@@ -36,7 +36,6 @@ export function resolveDropZone(
 
 /** Outer band of a split pane's body where drags open another split. */
 export function resolvePaneColumnEdgeZone(
-  panelRect: PaneRect,
   bodyRect: PaneRect,
   point: { x: number; y: number },
   isDragSourcePane: boolean
@@ -46,14 +45,22 @@ export function resolvePaneColumnEdgeZone(
   if (point.y < splitZoneTop || bodyRect.height <= 0) {
     return null
   }
+  // A tab bar on another side is reserved for reordering too.
+  if (
+    point.y > bodyRect.top + bodyRect.height ||
+    point.x < bodyRect.left ||
+    point.x > bodyRect.left + bodyRect.width
+  ) {
+    return null
+  }
 
-  const localX = point.x - panelRect.left
-  const horizontalEdge = panelRect.width * 0.2
+  const localX = point.x - bodyRect.left
+  const horizontalEdge = bodyRect.width * 0.2
 
   if (localX < horizontalEdge) {
     return 'left'
   }
-  if (localX > panelRect.width - horizontalEdge) {
+  if (localX > bodyRect.width - horizontalEdge) {
     return 'right'
   }
 

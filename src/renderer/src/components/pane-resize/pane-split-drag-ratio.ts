@@ -1,5 +1,8 @@
-export const MIN_SPLIT_RATIO = 0.15
-export const MAX_SPLIT_RATIO = 0.85
+import { glideboxSetting } from '@/glidebox/glidebox-store'
+
+/** Smallest share of its parent a split keeps. */
+export const minSplitRatio = (): number => glideboxSetting<number>('splits.minSize') / 100
+export const maxSplitRatio = (): number => 1 - minSplitRatio()
 
 /** Ratio the split's panes currently render, from the flex-grow values the store wrote. */
 export function readSplitRatio(firstPane: HTMLElement, secondPane: HTMLElement): number | null {
@@ -55,12 +58,12 @@ export function getDraggedSplitRatio({
     ? startRatio + (pos - startPos) / availablePx
     : (pos - startPos + startContainerPos - containerPos + startRatio * startAvailablePx) /
       availablePx
-  const min = Math.min(MIN_SPLIT_RATIO, startRatio)
-  const max = Math.max(MAX_SPLIT_RATIO, startRatio)
+  const min = Math.min(minSplitRatio(), startRatio)
+  const max = Math.max(maxSplitRatio(), startRatio)
   return Math.min(max, Math.max(min, ratio))
 }
 
 /** Highest first-pane share that paints when the second pane keeps `secondPaneMinWidth` px of `availablePx`. */
 export function getSecondPaneMinRatioCap(secondPaneMinWidth: number, availablePx: number): number {
-  return Math.max(MIN_SPLIT_RATIO, 1 - secondPaneMinWidth / availablePx)
+  return Math.max(minSplitRatio(), 1 - secondPaneMinWidth / availablePx)
 }

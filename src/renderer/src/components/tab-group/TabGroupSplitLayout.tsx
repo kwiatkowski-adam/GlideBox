@@ -3,6 +3,7 @@ import { TabGroupSplitNodeTree } from './TabGroupSplitNodeTree'
 import { WorkspaceTabDragLayer } from './WorkspaceTabDragLayer'
 import { BotHomeChat } from '../bots/BotHomeChat'
 import { TeammateViewingRow } from '../bots/people/TeammateViewingRow'
+import { useTabBarOnTop } from '@/glidebox/glidebox-store'
 import { isPersonWorkspaceKey } from '../../../../shared/workspace/identity/person-workspace-key'
 
 /** Compose main-window chrome around the shared drag scope/tree; other hosts supply their own chrome. */
@@ -19,6 +20,7 @@ export default function TabGroupSplitLayout({
 }): React.JSX.Element {
   const isTeammateWorkspace = isPersonWorkspaceKey(worktreeId)
   const showTeammateBanner = isTeammateWorkspace && isWorktreeActive
+  const tabBarOnTop = useTabBarOnTop()
   return (
     <WorkspaceTabDragLayer worktreeId={worktreeId} enabled={isWorktreeActive}>
       {({ isTabDragActive, hoveredTabInsertion, setDragRootNode }) => (
@@ -30,6 +32,13 @@ export default function TabGroupSplitLayout({
         >
           {/* A teammate's workspace: one row across every strip says whose it is, and drags the window. */}
           {showTeammateBanner ? <TeammateViewingRow view={worktreeId} /> : null}
+          {/* Keeps the window draggable and its buttons reachable when no tab bar is up there. */}
+          {tabBarOnTop || showTeammateBanner ? null : (
+            <div
+              data-gb-window-row=""
+              className="workspace-tab-drag-handle h-(--app-header-height) shrink-0"
+            />
+          )}
           <div
             data-teammate-split-body={showTeammateBanner ? '' : undefined}
             className="flex flex-1 min-w-0 min-h-0 overflow-hidden"

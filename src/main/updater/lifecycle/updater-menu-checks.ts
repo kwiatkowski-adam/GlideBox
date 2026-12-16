@@ -1,3 +1,4 @@
+import { UPDATES_ENABLED } from '../updates-enabled'
 import { app } from 'electron'
 import { isMacInstallRequested } from '../mac-install/updater-mac-install'
 import type { UpdateCheckOptions } from '../../../shared/updater/update-status-types'
@@ -24,7 +25,7 @@ export abstract class UpdaterMenuChecks extends UpdaterScheduling {
     ) {
       return
     }
-    if (!app.isPackaged) {
+    if (!UPDATES_ENABLED) {
       this.sendStatus({ state: 'not-available', userInitiated: true })
       return
     }

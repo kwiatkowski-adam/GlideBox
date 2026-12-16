@@ -1,0 +1,309 @@
+/* GlideBox layout options. glidebox-store.ts writes the --gb-* variables and one data-gb-<option> attribute on the
+   root per option the user set, so with an empty settings file every rule here resolves to Orca's own value.
+   Rules are scoped to .tab-group-canvas (the main workspace); the floating panel and tab windows draw their own
+   window buttons inside the tab bar and keep it on top. */
+
+/* ---- Splits ---- */
+.tab-group-canvas {
+  padding: var(--gb-padding, 0);
+}
+
+:root[data-gb-splits-gapcolor] .tab-group-canvas {
+  background-color: var(--gb-canvas-color) !important;
+}
+
+/* Floating splits carry their own edges; the frame line around the whole workspace would cut through the space. */
+:root:is([data-gb-splits-padding], [data-gb-splits-radius])
+  [data-shell-card]
+  [data-workspace-shell-content][data-shell-card-below-header]::after {
+  border-color: transparent;
+}
+
+.tab-group-split-resize-handle.is-gutter.is-vertical {
+  width: var(--gb-gap, 1px);
+}
+
+.tab-group-split-resize-handle.is-gutter.is-horizontal {
+  height: var(--gb-gap, 1px);
+}
+
+.panel-drag-handle.is-gutter > .panel-drag-handle-band::before {
+  background-color: var(--gb-divider-color, var(--split-divider-setting, var(--split-divider)));
+}
+
+.panel-drag-handle.is-gutter.is-vertical:not(:hover, :focus-visible, .is-dragging)
+  > .panel-drag-handle-band::before {
+  width: min(var(--gb-divider-width, 1px), var(--gb-gap, 1px));
+}
+
+.panel-drag-handle.is-gutter.is-horizontal:not(:hover, :focus-visible, .is-dragging)
+  > .panel-drag-handle-band::before {
+  height: min(var(--gb-divider-width, 1px), var(--gb-gap, 1px));
+}
+
+.tab-group-canvas [data-flush-edges] {
+  border-radius: var(--gb-radius, 0);
+}
+
+/* Live terminals, pages and editors are drawn over the split, so they round the corners the tab bar leaves free. */
+:root[data-gb-splits-radius]
+  :is(.tab-group-canvas, .tab-group-canvas ~ *)
+  :is([data-retained-pane-host], [data-tab-group-body-id]),
+:root[data-gb-splits-radius] .tab-group-canvas ~ [data-retained-pane-host] {
+  overflow: hidden;
+  border-radius: 0 0 var(--gb-radius) var(--gb-radius) !important;
+}
+
+:root[data-gb-splits-radius][data-gb-tabbar-side='bottom']
+  :is(.tab-group-canvas, .tab-group-canvas ~ *)
+  :is([data-retained-pane-host], [data-tab-group-body-id]),
+:root[data-gb-splits-radius][data-gb-tabbar-side='bottom']
+  .tab-group-canvas
+  ~ [data-retained-pane-host] {
+  border-radius: var(--gb-radius) var(--gb-radius) 0 0 !important;
+}
+
+:root[data-gb-splits-radius][data-gb-tabbar-side='left']
+  :is(.tab-group-canvas, .tab-group-canvas ~ *)
+  :is([data-retained-pane-host], [data-tab-group-body-id]),
+:root[data-gb-splits-radius][data-gb-tabbar-side='left']
+  .tab-group-canvas
+  ~ [data-retained-pane-host] {
+  border-radius: 0 var(--gb-radius) var(--gb-radius) 0 !important;
+}
+
+:root[data-gb-splits-radius][data-gb-tabbar-side='right']
+  :is(.tab-group-canvas, .tab-group-canvas ~ *)
+  :is([data-retained-pane-host], [data-tab-group-body-id]),
+:root[data-gb-splits-radius][data-gb-tabbar-side='right']
+  .tab-group-canvas
+  ~ [data-retained-pane-host] {
+  border-radius: var(--gb-radius) 0 0 var(--gb-radius) !important;
+}
+
+:root[data-gb-splits-radius][data-gb-tabbar-side='hidden']
+  :is(.tab-group-canvas, .tab-group-canvas ~ *)
+  :is([data-retained-pane-host], [data-tab-group-body-id]),
+:root[data-gb-splits-radius][data-gb-tabbar-side='hidden']
+  .tab-group-canvas
+  ~ [data-retained-pane-host] {
+  border-radius: var(--gb-radius) !important;
+}
+
+/* Border and dimming sit above live panes (z 10) and divider grab areas (z 11) and never take a click. */
+:root:is(
+    [data-gb-splits-borderwidth],
+    [data-gb-splits-bordercolor],
+    [data-gb-splits-focuscolor],
+    [data-gb-splits-dimunfocused]
+  )
+  .tab-group-canvas
+  [data-flush-edges]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  border: var(--gb-border-width, 0) solid var(--gb-border-color, var(--border));
+  border-radius: var(--gb-radius, 0);
+  pointer-events: none;
+}
+
+/* Choosing a border colour alone already asks for a border. */
+:root:is([data-gb-splits-bordercolor], [data-gb-splits-focuscolor]):not(
+    [data-gb-splits-borderwidth]
+  ) {
+  --gb-border-width: 1px;
+}
+
+:root[data-gb-splits-focuscolor]
+  .tab-group-canvas
+  [data-split-group]:not([data-unfocused-split-group])::after {
+  border-color: var(--gb-focus-color);
+}
+
+:root[data-gb-splits-dimunfocused] .tab-group-canvas [data-unfocused-split-group]::after {
+  background-color: color-mix(in srgb, var(--background) var(--gb-dim), transparent);
+}
+
+/* ---- Tab bar: size and shape ---- */
+:root[data-gb-tabbar-height] {
+  --split-tab-strip-height: var(--gb-bar-height);
+}
+
+/* The top bar shares its row with the window buttons and sidebar headers, so they grow together. */
+:root[data-gb-tabbar-height]:not([data-gb-tabbar-side]),
+:root[data-gb-tabbar-height][data-gb-tabbar-side='top'] {
+  --app-header-height: var(--gb-bar-height);
+}
+
+:root[data-gb-tabbar-tabminwidth] [data-tab-strip-slot] {
+  min-width: var(--gb-tab-min);
+}
+
+:root[data-gb-tabbar-tabmaxwidth] [data-tab-strip-slot] > * {
+  max-width: var(--gb-tab-max);
+}
+
+:root[data-gb-tabbar-fontsize] [data-tab-strip-slot] .tab-label {
+  font-size: var(--gb-tab-font-size);
+}
+
+:root[data-gb-tabbar-shape='square'] [data-tab-strip-slot] [data-tab-id] {
+  border-radius: 0;
+}
+
+:root[data-gb-tabbar-shape='pill'] [data-tab-strip-slot] [data-tab-id] {
+  border-radius: 999px;
+}
+
+:root[data-gb-tabbar-shape='underline'] [data-tab-strip-slot] [data-tab-id] {
+  border-radius: 0;
+  background-color: transparent;
+}
+
+:root[data-gb-tabbar-shape='underline'] [data-tab-strip-slot] [data-tab-id].bg-pill-active-bg {
+  box-shadow: inset 0 -2px var(--foreground);
+}
+
+:root[data-gb-tabbar-shape='block'] {
+  --tab-strip-gap: 0px;
+  --tab-strip-inset: 0px;
+}
+
+:root[data-gb-tabbar-shape='block']:not(
+    [data-gb-tabbar-side='left'],
+    [data-gb-tabbar-side='right'],
+    [data-gb-tabbar-tabheight]
+  ) {
+  --pill-height: calc(var(--split-tab-strip-height) - 1px);
+}
+
+:root[data-gb-tabbar-shape='block'] [data-tab-strip-slot] [data-tab-id] {
+  border-radius: 0;
+}
+
+/* ---- Tab bar: side ---- */
+:root[data-gb-tabbar-side='hidden']
+  .tab-group-canvas
+  :is([data-tab-group-strip-id], [data-gb-strip-spacer]) {
+  display: none;
+}
+
+:root[data-gb-tabbar-side='bottom'] .tab-group-canvas [data-flush-edges] {
+  flex-direction: column-reverse;
+}
+
+:root[data-gb-tabbar-side='bottom'] .tab-group-canvas [data-tab-group-strip-id] {
+  border-top: 1px solid var(--sidebar-border);
+  border-bottom: none;
+}
+
+:root[data-gb-tabbar-side='left'] .tab-group-canvas [data-flush-edges] {
+  flex-direction: row;
+}
+
+:root[data-gb-tabbar-side='right'] .tab-group-canvas [data-flush-edges] {
+  flex-direction: row-reverse;
+}
+
+:root:is([data-gb-tabbar-side='left'], [data-gb-tabbar-side='right'])
+  .tab-group-canvas
+  :is([data-tab-group-strip-id], [data-gb-strip-spacer]) {
+  flex-direction: column;
+  /* Never more than half of a narrow split. */
+  width: min(var(--gb-bar-width, 180px), 50%);
+  height: auto;
+  border-bottom: none;
+}
+
+:root[data-gb-tabbar-side='left'] .tab-group-canvas [data-tab-group-strip-id] {
+  border-right: 1px solid var(--sidebar-border);
+}
+
+:root[data-gb-tabbar-side='right'] .tab-group-canvas [data-tab-group-strip-id] {
+  border-left: 1px solid var(--sidebar-border);
+}
+
+:root:is([data-gb-tabbar-side='left'], [data-gb-tabbar-side='right'])
+  .tab-group-canvas
+  [data-gb-strip-part] {
+  flex-direction: column;
+  align-self: stretch;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  min-height: 0;
+  padding-right: 0;
+}
+
+/* Tabs take their own height and scroll; the new-tab button and the pane actions stay below them. */
+:root:is([data-gb-tabbar-side='left'], [data-gb-tabbar-side='right'])
+  .tab-group-canvas
+  [data-gb-strip-part='tabs'] {
+  display: flex;
+  flex: 0 1 auto;
+}
+
+:root:is([data-gb-tabbar-side='left'], [data-gb-tabbar-side='right'])
+  .tab-group-canvas
+  [data-tab-strip-scroller] {
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  height: auto;
+  padding: var(--tab-strip-inset);
+  overflow: hidden auto;
+  mask-image: none;
+}
+
+:root:is([data-gb-tabbar-side='left'], [data-gb-tabbar-side='right'])
+  .tab-group-canvas
+  [data-tab-strip-slot] {
+  position: relative;
+  inset: auto;
+  flex: none;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  height: var(--pill-height);
+}
+
+:root:is([data-gb-tabbar-side='left'], [data-gb-tabbar-side='right'])
+  .tab-group-canvas
+  [data-tab-strip-slot]
+  > * {
+  flex: 1;
+  max-width: none;
+}
+
+:root:is([data-gb-tabbar-side='left'], [data-gb-tabbar-side='right'])
+  .tab-group-canvas
+  .group\/strip-actions {
+  margin-block: auto 4px;
+}
+
+/* The short rule between tabs and the fill behind a docked tab only make sense side by side. */
+:root:is([data-gb-tabbar-side='left'], [data-gb-tabbar-side='right'])
+  .tab-group-canvas
+  [data-tab-strip-slot]:is(::before, ::after) {
+  display: none;
+}
+
+/* The drop marker lies between two rows. */
+:root:is([data-gb-tabbar-side='left'], [data-gb-tabbar-side='right'])
+  .tab-group-canvas
+  [data-tab-strip-slot]
+  [data-tab-id].before\:bg-blue-500::before {
+  inset: calc(-1 * (var(--tab-strip-gap) / 2 + 2px)) 0 auto;
+  width: auto;
+  height: 2px;
+}
+
+:root:is([data-gb-tabbar-side='left'], [data-gb-tabbar-side='right'])
+  .tab-group-canvas
+  [data-tab-strip-slot]
+  [data-tab-id].after\:bg-blue-500::after {
+  inset: auto 0 calc(-1 * (var(--tab-strip-gap) / 2 + 2px));
+  width: auto;
+  height: 2px;
+}

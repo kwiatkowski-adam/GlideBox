@@ -1,3 +1,4 @@
+import { isVerticalTabBar } from '@/glidebox/glidebox-store'
 import type { PaneExternalDropTarget } from '@/lib/pane-manager/pane-manager-types'
 import type { AppState } from '@/store/types'
 
@@ -63,6 +64,16 @@ function resolveTabStripInsertion(args: {
     return null
   }
   const tabRects = tabs.map((tab) => tab.getBoundingClientRect())
+
+  if (isVerticalTabBar(args.strip.dataset.tabGroupStripId ?? '')) {
+    const below = tabRects.findIndex((rect) => args.clientY < rect.top + rect.height / 2)
+    const index = clampIndex(below === -1 ? tabRects.length : below, args.groupTabOrderLength)
+    const top = tabRects[index]?.top ?? tabRects.at(-1)?.bottom ?? args.stripRect.top
+    return {
+      index,
+      rect: rectFromBox({ left: args.stripRect.left, top, width: args.stripRect.width, height: 2 })
+    }
+  }
 
   for (let index = 0; index < tabRects.length; index += 1) {
     const tabRect = tabRects[index]

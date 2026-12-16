@@ -16,6 +16,7 @@ import type { OpenFile } from '../types/open-file'
 import type { OpenFileOptions } from '../types/editor-files-slice'
 import type { EditorOpenLinkIntent, EditorOpenResult } from '../types/editor-open-link-intent'
 import { resolveEditorPreviewIntent } from '../tabs/editor-preview-tab-setting'
+import { placeOpenedFile } from '@/glidebox/open-placement'
 import { resolveEditorOpenTargetGroupId } from '../tabs/editor-open-target-group'
 import { editorFileAliasCandidates, findEditorFileAlias } from './local-editor-file-alias'
 
@@ -124,8 +125,13 @@ export function createOpenFileAction(
     Object.hasOwn(get().editorBufferIdOf, candidate.id)
   const pendingOpens = new Map<string, symbol>()
   return {
-    openFile: (file, options) => {
-      const workspaceId = options?.placementWorkspaceId ?? file.worktreeId
+    openFile: (file, requested) => {
+      const workspaceId = requested?.placementWorkspaceId ?? file.worktreeId
+      const placedGroupId =
+        requested?.targetGroupId || requested?.selection === 'none' || file.mode !== 'edit'
+          ? undefined
+          : placeOpenedFile(get(), workspaceId, file.filePath)
+      const options = placedGroupId ? { ...requested, targetGroupId: placedGroupId } : requested
       const selects = options?.selection !== 'none'
       if (selects) {
         pendingOpens.delete(workspaceId)

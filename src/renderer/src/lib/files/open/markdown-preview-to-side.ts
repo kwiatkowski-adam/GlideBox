@@ -1,3 +1,4 @@
+import { sideForPreviews } from '@/glidebox/open-placement'
 import { useAppStore } from '@/store/index'
 import { sideGroupPlacement } from '@/lib/browser/documents/side-group-placement'
 import { runtimeEnvironmentIdOrLocalUnlessTwin } from '@/lib/workspace/ownership/worktree-runtime-owner'
@@ -19,7 +20,9 @@ export function openMarkdownPreviewToSide(params: {
   }
   const targetGroupId =
     side.existingSibling ??
-    state.createEmptySplitGroup(worktreeId, side.sourceGroupId, 'right', { activate: false })
+    state.createEmptySplitGroup(worktreeId, side.sourceGroupId, sideForPreviews(), {
+      activate: false
+    })
   if (!targetGroupId) {
     return
   }

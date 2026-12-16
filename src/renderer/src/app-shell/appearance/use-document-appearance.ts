@@ -21,6 +21,7 @@ import {
   tintedSidebarHostPillOutlineMix
 } from './left-sidebar-appearance'
 import { useCodeEditorThemeStore } from '../../store/appearance/code-editor-theme'
+import { useOwnColors } from '@/glidebox/glidebox-store'
 import { useAppThemePaint } from './use-app-theme-paint'
 import {
   usePluginAppThemeSync,
@@ -44,6 +45,7 @@ export function useDocumentAppearance(): void {
     ready,
     appPainted
   } = useAppThemePaint()
+  const ownColors = useOwnColors(dark)
   const editorTheme = findCodeEditorTheme(
     useAppStoreKey('settings', (settings) =>
       dark ? settings?.editorThemeDark : settings?.editorThemeLight
@@ -155,15 +157,19 @@ export function useDocumentAppearance(): void {
     const computed = getComputedStyle(document.documentElement)
     const codeEditorTheme = resolveCodeEditorTheme({
       dark,
-      appTheme,
+      appTheme:
+        appTheme ??
+        (ownColors
+          ? { id: 'glidebox', revision: '', base: dark ? 'dark' : 'light', tokens: ownColors }
+          : null),
       selected: editorTheme,
-      appPainted: appPainted.current,
+      appPainted: { ...appPainted.current, ...ownColors },
       readDocument: (token) => computed.getPropertyValue(token),
       probe: browserColorProbe
     })
     paintCodeEditorColors(codeEditorTheme.override)
     useCodeEditorThemeStore.setState(codeEditorTheme)
-  }, [appTheme, appPainted, editorTheme, pluginThemesLoaded, theme, dark])
+  }, [appTheme, appPainted, editorTheme, ownColors, pluginThemesLoaded, theme, dark])
 
   useEffect(() => {
     document.documentElement.style.setProperty(

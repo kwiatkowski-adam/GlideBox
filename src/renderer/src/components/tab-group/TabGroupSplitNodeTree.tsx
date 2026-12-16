@@ -10,7 +10,8 @@ import { setGroupRatioThroughLayoutOwner } from '../../runtime/workspace-layout/
 import '../browser-pane/host-guest/drag/webview-drag-passthrough'
 import { isPersonWorkspaceKey } from '../../../../shared/workspace/identity/person-workspace-key'
 import { ResizeHandle } from '../pane-resize/PaneSplitResizeHandle'
-import { MIN_SPLIT_RATIO } from '../pane-resize/pane-split-drag-ratio'
+import { minSplitRatio } from '../pane-resize/pane-split-drag-ratio'
+import { useTabBarOnTop } from '@/glidebox/glidebox-store'
 import { appStoreActions } from '@/store/actions'
 
 // A tab floor, both scroll buttons, + and pane actions.
@@ -44,12 +45,13 @@ function SplitNode({
   hoveredTabInsertion: HoveredTabInsertion | null
 }): React.JSX.Element {
   const recordFeatureInteraction = appStoreActions.recordFeatureInteraction
+  const tabBarOnTop = useTabBarOnTop()
 
   if (node.type === 'leaf') {
     const edges = edgesByGroupId.get(node.groupId) ?? ALL_OUTER_EDGES
     // A host drawing its own window chrome sits away from the app's sidebars; a teammate's workspace reserves in its viewing row.
-    const reserveAppChrome =
-      reservedTopRightWidth === undefined && !isPersonWorkspaceKey(worktreeId)
+    const isAppWindow = reservedTopRightWidth === undefined
+    const reserveAppChrome = isAppWindow && tabBarOnTop && !isPersonWorkspaceKey(worktreeId)
     return (
       <TabGroupPanel
         groupId={node.groupId}
@@ -58,7 +60,7 @@ function SplitNode({
         // Retain hidden PTYs/layouts, but grant global terminal shortcuts only to the visible focused group.
         isFocused={isWorktreeActive && node.groupId === focusedGroupId}
         hasSplitGroups={hasSplitGroups}
-        isTopEdge={edges.top}
+        isTopEdge={edges.top && (tabBarOnTop || !isAppWindow)}
         isShellTopStrip={edges.top && reserveAppChrome}
         outerEdges={edges}
         markdownAnnotationsEnabled={markdownAnnotationsEnabled}
@@ -123,7 +125,7 @@ function SplitNode({
           minWidth:
             secondPaneMinWidth === undefined
               ? undefined
-              : `min(${secondPaneMinWidth}px, ${(1 - MIN_SPLIT_RATIO) * 100}%)`
+              : `min(${secondPaneMinWidth}px, ${(1 - minSplitRatio()) * 100}%)`
         }}
       >
         <SplitNode

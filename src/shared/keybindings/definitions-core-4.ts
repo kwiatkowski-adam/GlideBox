@@ -121,8 +121,8 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
   },
   {
     id: 'terminal.splitRight',
-    title: 'Split terminal right',
-    group: 'Terminal Panes',
+    title: 'Split right',
+    group: 'Splits',
     scope: 'terminal',
     searchKeywords: ['shortcut', 'pane', 'split', 'right'],
     defaultBindings: {
@@ -133,8 +133,8 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
   },
   {
     id: 'terminal.splitDown',
-    title: 'Split terminal down',
-    group: 'Terminal Panes',
+    title: 'Split down',
+    group: 'Splits',
     scope: 'terminal',
     searchKeywords: ['shortcut', 'pane', 'split', 'down'],
     defaultBindings: {

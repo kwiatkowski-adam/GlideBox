@@ -3,11 +3,10 @@ import { resolvePaneColumnEdgeZone } from './tab-drop-zone'
 
 describe('resolvePaneColumnEdgeZone', () => {
   // A 36px strip sits above the measured body.
-  const panelRect = { left: 0, top: 100, width: 1000, height: 800 }
   const bodyRect = { left: 0, top: 136, width: 1000, height: 764 }
 
   const zone = (x: number, y: number, isDragSourcePane = true) =>
-    resolvePaneColumnEdgeZone(panelRect, bodyRect, { x, y }, isDragSourcePane)
+    resolvePaneColumnEdgeZone(bodyRect, { x, y }, isDragSourcePane)
 
   it('never splits from the tab strip, including its outer columns and lowest pixels', () => {
     for (const isDragSourcePane of [true, false]) {

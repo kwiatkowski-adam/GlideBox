@@ -10,6 +10,7 @@ import type {
   PluginKeybindingActionId
 } from './types'
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
+import { SPLIT_KEYBINDING_DEFINITIONS } from '../glidebox/split-keybindings'
 import { KEYBINDING_DEFINITION_CORE_1 } from './definitions-core-1'
 import { KEYBINDING_DEFINITION_CORE_2 } from './definitions-core-2'
 import { KEYBINDING_DEFINITION_CORE_3 } from './definitions-core-3'
@@ -43,6 +44,7 @@ export const KEYBINDING_DEFINITIONS: readonly KeybindingDefinition[] = [
   ...KEYBINDING_DEFINITION_CORE_2,
   ...KEYBINDING_DEFINITION_CORE_3,
   ...KEYBINDING_DEFINITION_CORE_4,
+  ...SPLIT_KEYBINDING_DEFINITIONS,
   ...buildAgentTabKeybindingDefinitions()
 ]
 

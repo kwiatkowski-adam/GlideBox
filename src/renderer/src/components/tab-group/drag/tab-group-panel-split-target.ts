@@ -189,9 +189,7 @@ export function resolvePanelEdgePaneColumnSplit({
 
   const bodyRect = providedBodyRect ?? getTabGroupBodyRect(targetGroupId, worktreeId)
   const isSourcePane = activeDrag.groupId === targetGroupId
-  const zone = bodyRect
-    ? resolvePaneColumnEdgeZone(panelRect, bodyRect, pointer, isSourcePane)
-    : null
+  const zone = bodyRect ? resolvePaneColumnEdgeZone(bodyRect, pointer, isSourcePane) : null
   if (!zone) {
     return null
   }

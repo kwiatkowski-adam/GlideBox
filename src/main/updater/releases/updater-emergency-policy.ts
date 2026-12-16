@@ -1,3 +1,4 @@
+import { UPDATES_ENABLED } from '../updates-enabled'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { isPerfPrereleaseAppVersion } from '../../../shared/app-lifecycle/identity/app-version'
@@ -64,7 +65,7 @@ export function watchEmergencyUpdateFloor(onChanged: () => void): (governed: boo
   const updater = new ReleaseAssetPolicyLiveUpdater(EMERGENCY_UPDATE_POLICY, {
     userDataPath,
     appVersion,
-    isPackaged: environment.isPackaged(),
+    isPackaged: UPDATES_ENABLED,
     fetch: (url, init) => getMainHttpClient().fetch(url, init),
     onFetched: apply
   })

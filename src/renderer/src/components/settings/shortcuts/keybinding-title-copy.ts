@@ -9,8 +9,16 @@ import {
   ALL_TUI_AGENTS,
   TUI_AGENT_DISPLAY_NAMES
 } from '../../../../../shared/agent-launch/catalog/tui-agent-display-names'
+import {
+  SPLIT_KEYBINDING_DEFINITIONS,
+  type SplitActionId
+} from '../../../../../shared/glidebox/split-keybindings'
 import { translate } from '@/i18n/i18n'
 import { translateSearchKeyword, uniqueKeywords } from '../search/settings-search-keywords'
+
+const SPLIT_TITLES = Object.fromEntries(
+  SPLIT_KEYBINDING_DEFINITIONS.map(({ id, title }) => [id, () => title])
+) as Record<SplitActionId, () => string>
 
 type StaticKeybindingActionId = Exclude<
   KeybindingActionId,
@@ -162,10 +170,10 @@ const STATIC_TITLE_COPY = {
   'terminal.copySessionId': () =>
     translate('keybindings.title.terminalCopySessionId', 'Copy Session ID'),
   'terminal.closePane': () => translate('keybindings.title.terminalClosePane', 'Close active pane'),
-  'terminal.splitRight': () =>
-    translate('keybindings.title.terminalSplitRight', 'Split terminal right'),
-  'terminal.splitDown': () =>
-    translate('keybindings.title.terminalSplitDown', 'Split terminal down'),
+  // Why literal: these split every tab type now, so Orca's translated "Split terminal" would mislead.
+  'terminal.splitRight': () => 'Split right',
+  'terminal.splitDown': () => 'Split down',
+  ...SPLIT_TITLES,
   'terminal.switchInputSource': () =>
     translate(
       'keybindings.title.terminalSwitchInputSource',
@@ -174,6 +182,7 @@ const STATIC_TITLE_COPY = {
 } satisfies Record<StaticKeybindingActionId, () => string>
 
 const GROUP_COPY = {
+  Splits: () => 'Splits',
   Global: () => translate('keybindings.group.global', 'Global'),
   Tabs: () => translate('keybindings.group.tabs', 'Tabs'),
   'Tab Navigation': () => translate('keybindings.group.45347db2a3', 'Tab navigation'),

@@ -2,6 +2,7 @@ import type {
   TabGroup,
   TabGroupLayoutNode
 } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
+import { sideForPreviews } from '@/glidebox/open-placement'
 import type { TabSplitTarget } from '@/store/slices/tabs/tabs-slice-contract'
 
 type LayoutRect = { left: number; top: number; right: number; bottom: number }
@@ -158,5 +159,5 @@ export function resolveLinkOpenSidePlacement(input: {
       groupId: neighbor ?? [...liveGroups].find((id) => id !== sourceGroupId) ?? sourceGroupId
     }
   }
-  return { split: { sourceGroupId, splitDirection: 'right', activate: false } }
+  return { split: { sourceGroupId, splitDirection: sideForPreviews(), activate: false } }
 }

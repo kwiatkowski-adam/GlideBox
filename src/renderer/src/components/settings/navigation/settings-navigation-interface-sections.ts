@@ -14,7 +14,16 @@ import { getStatsPaneSearchEntries } from '@/components/stats/stats-search'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import type { SettingsNavSection } from '@/components/settings/navigation/settings-navigation-types'
-import { BarChart3, Bell, Keyboard, MessageSquare, Palette, TextCursorInput } from 'lucide-react'
+import {
+  BarChart3,
+  Bell,
+  Keyboard,
+  LayoutPanelLeft,
+  MessageSquare,
+  Palette,
+  TextCursorInput
+} from 'lucide-react'
+import { GLIDEBOX_OPTIONS } from '../../../../../shared/glidebox/glidebox-options'
 import type { SettingsNavigationBuildOptions } from './settings-navigation-build-options'
 
 export function buildInterfaceSettingsSections(
@@ -57,6 +66,27 @@ export function buildInterfaceSettingsSections(
       ],
       group: 'interface'
     },
+    // Why desktop only: a web client has no settings file.
+    ...(showDesktopOnlySettings
+      ? [
+          {
+            id: 'layout',
+            title: 'Layout & Look',
+            description: 'Splits, tab bars, colours and where things open.',
+            icon: LayoutPanelLeft,
+            searchEntries: [
+              ...GLIDEBOX_OPTIONS.map(({ label, help, group }) => ({
+                title: label,
+                description: help,
+                keywords: [group, 'glidebox', 'layout']
+              })),
+              { title: 'Colours', keywords: ['color', 'theme', 'glidebox'] },
+              { title: 'Custom CSS', keywords: ['style', 'glidebox'] }
+            ],
+            group: 'interface'
+          }
+        ]
+      : []),
     {
       id: 'chat',
       title: t('settings.appearance.chat.title', 'Chat UI'),
