@@ -28,7 +28,7 @@ A new layout engine was considered and rejected. Orca's own engine survived 5,00
 | GlideBox code in its own files, small hooks in Orca's                          | Keeps merges with Orca manageable                                                                                             |
 | Orca updates merged by hand with Claude                                        | Orca changes very fast; an automatic merge would break things unseen                                                          |
 | Own name, ID, data folder; updater and telemetry off                           | Runs beside the official Orca and can never be overwritten by it                                                              |
-| The file browser is the real `spf` in a frame                                  | Its keyboard feel is the point; a rewrite would only come close                                                               |
+| The file browser is GlideBox's own, with the keys of `spf`                     | The real `spf` in a frame worked, but always looked like a terminal. The app's look and theme matter more                     |
 | Claude does the work on files; the file browser opens, previews and hands over | Keeps it small                                                                                                                |
 | Private repo now, public version later                                         | Open questions below must be answered first                                                                                   |
 

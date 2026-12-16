@@ -1,5 +1,6 @@
 import { refreshTerminalImeInputContext } from '@/components/terminal-pane/input/ime/terminal-ime-input-context-refresh'
 import { UNCOVERED_TERMINAL_LEAF_SELECTOR } from '@/components/terminal-pane/chat/native-chat-covered-pane'
+import { focusFileList } from '@/glidebox/files/file-list-focus'
 import { requestNativeChatComposerFocus } from '@/components/native-chat/composer/focus/native-chat-composer-focus-intent'
 
 /** Wait two frames for a fresh tab’s xterm textarea to mount so focus cannot land on the menu/body/previous tab. */
@@ -67,6 +68,9 @@ export function focusTerminalTabSurface(
         options.shouldFocus?.() === false ||
         document.querySelector('[data-tab-rename-input="true"]')
       ) {
+        return
+      }
+      if (focusFileList(tabId, options.onlyIfFocusUnclaimed)) {
         return
       }
       const escapedTabId = cssAttributeString(tabId)

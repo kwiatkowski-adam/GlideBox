@@ -1,4 +1,3 @@
-import { isFileBrowserTab } from '@/glidebox/files/file-browser-tabs'
 import { Suspense, useState } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { TerminalRestoringPlaceholder } from '../mounting/TerminalRestoringPlaceholder'
@@ -121,9 +120,7 @@ export function TerminalPaneSurface({
     worktreeId,
     activePaneRuntimeEnvironmentId
   )
-  // The file browser's own bar already names the folder.
-  const hasPaneHeader =
-    showsPaneHeaders({ showSplitButton }) && !isFileBrowserTab(worktreeId, tabId)
+  const hasPaneHeader = showsPaneHeaders({ showSplitButton })
   const chatMatchesTerminal = useAppStoreKey(
     'settings',
     (settings) => settings?.nativeChatAppearance?.matchTerminalInterface === true

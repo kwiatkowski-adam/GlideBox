@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { ContextMenuItem } from '@/components/ui/context-menu'
-import { focusFileList } from './file-browser-tabs'
+import { focusFileList } from './file-list-focus'
 import {
   FILE_ACTIONS,
   runFileAction,

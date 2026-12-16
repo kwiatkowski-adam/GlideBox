@@ -38,6 +38,8 @@
               "bt-*",
               "compact-agent-*",
               "feature-wall-*",
+              "gbf",
+              "gbf-*",
               "github-markdown-composer",
               "github-markdown-composer-*",
               "has-failure",

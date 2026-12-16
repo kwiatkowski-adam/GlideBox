@@ -1,0 +1,116 @@
+import { toast } from 'sonner'
+import { create } from 'zustand'
+import { fileName, parentFolder, pathsForPrompt } from '../../../../shared/glidebox/file-browser'
+import { extractIpcErrorMessage } from '@/runtime/errors/ipc-error'
+import { fileBrowser, loadFolder, patchFileBrowser } from './file-browser-state'
+import { focusFileList } from './file-list-focus'
+
+/** Files copied or cut, for every file browser in this window. */
+export const useFileClipboard = create<{ paths: readonly string[]; cut: boolean }>(() => ({
+  paths: [],
+  cut: false
+}))
+
+export const countLabel = (paths: readonly string[]): string =>
+  paths.length === 1 ? `"${fileName(paths[0])}"` : `${paths.length} items`
+
+/** Runs a change, says why when it fails, and reads the folders it touched again. */
+async function change<T>(
+  folders: readonly string[],
+  work: () => Promise<T> | undefined
+): Promise<T | undefined> {
+  try {
+    return await work()
+  } catch (error) {
+    toast.error(extractIpcErrorMessage(error, 'That did not work.'))
+    return undefined
+  } finally {
+    await Promise.all([...new Set(folders)].map((folder) => loadFolder(folder).catch(() => {})))
+  }
+}
+
+const highlight = (tabId: string, paths: readonly string[]): void =>
+  patchFileBrowser(tabId, { cursor: paths[0], marked: paths.length > 1 ? [...paths] : [] })
+
+export function copyFiles(paths: readonly string[], cut: boolean): void {
+  useFileClipboard.setState({ paths, cut })
+  // macOS gets one copied file as a file, and several as their paths, so both can be pasted anywhere.
+  void (
+    !cut && paths.length === 1
+      ? window.api.ui.writeClipboardFile(paths[0])
+      : window.api.ui.writeClipboardText(pathsForPrompt(paths))
+  ).catch(() => {})
+}
+
+export async function moveFiles(
+  tabId: string,
+  paths: readonly string[],
+  folder: string,
+  move: boolean
+): Promise<boolean> {
+  const made = await change([folder, ...(move ? paths.map(parentFolder) : [])], () =>
+    window.api.glidebox?.files.transfer(paths, folder, move)
+  )
+  if (made?.length && fileBrowser(tabId)?.folder === folder) {
+    highlight(tabId, made)
+  } else if (made?.length) {
+    patchFileBrowser(tabId, { marked: [] })
+    toast.success(`${move ? 'Moved' : 'Copied'} ${countLabel(made)} to "${fileName(folder)}"`)
+  }
+  return made !== undefined
+}
+
+export async function pasteFiles(tabId: string, folder: string): Promise<void> {
+  const own = useFileClipboard.getState()
+  // Files on macOS's clipboard that were not copied here come from another app, such as Finder, and are newer.
+  const others = await window.api.ui.readClipboardPasteContent().then(
+    ({ filePaths }) => filePaths.filter((path) => path !== own.paths[0]),
+    () => []
+  )
+  const paths = others.length > 0 ? others : own.paths
+  const cut = others.length === 0 && own.cut
+  if (paths.length > 0 && (await moveFiles(tabId, paths, folder, cut)) && cut) {
+    useFileClipboard.setState({ paths: [], cut: false })
+  }
+}
+
+export async function trashFiles(
+  tabId: string,
+  paths: readonly string[],
+  next: string | null
+): Promise<void> {
+  const done = await change(paths.map(parentFolder), async () => {
+    await window.api.glidebox?.files.trash(paths)
+    return true
+  })
+  if (done) {
+    patchFileBrowser(tabId, { cursor: next, marked: [], selecting: false })
+    toast.success(`Moved ${countLabel(paths)} to the Trash`)
+  }
+}
+
+/** Finishes typing a name: a new file or folder, or another name for an existing one. */
+export async function finishNaming(tabId: string, name: string): Promise<void> {
+  const state = fileBrowser(tabId)
+  const naming = state?.naming
+  if (!state || !naming) {
+    return
+  }
+  patchFileBrowser(tabId, { naming: null })
+  // The field is gone with the next frame; the keyboard goes back to the list unless it was taken elsewhere.
+  requestAnimationFrame(() => focusFileList(tabId, true))
+  if (name.trim() === '') {
+    return
+  }
+  const files = window.api.glidebox?.files
+  // As in superfile, a new name that ends with a slash is a folder.
+  const directory = 'directory' in naming && (naming.directory || name.endsWith('/'))
+  const path = await change(['path' in naming ? parentFolder(naming.path) : state.folder], () =>
+    'path' in naming
+      ? files?.rename(naming.path, name)
+      : files?.create(state.folder, name.replace(/\/$/, ''), directory)
+  )
+  if (path) {
+    highlight(tabId, [path])
+  }
+}

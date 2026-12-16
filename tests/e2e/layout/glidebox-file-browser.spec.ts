@@ -1,8 +1,19 @@
-// The file browser tab: superfile inside GlideBox, its live preview, its menu, and files opening in their own split.
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+// The file browser tab: its three views, keys, mouse, file operations, live preview and menu, and files opening
+// in their own split.
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import type { Page } from '@stablyai/playwright-test'
+import type { Locator, Page } from '@stablyai/playwright-test'
 import { expect } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-probes/store'
@@ -12,7 +23,10 @@ import { getTerminalContentForPtyId } from '../terminal/lifecycle/terminal-pty-r
 import { waitForActiveTerminalManager } from '../terminal/layout/terminal-pane-operations'
 import { neighborSplit } from '../../../src/shared/glidebox/split-layout'
 
-test.skip(process.platform !== 'darwin', 'GlideBox bundles superfile on macOS only')
+test.skip(
+  process.platform !== 'darwin',
+  'The file browser uses macOS places, previews and the Trash'
+)
 
 const SHOTS = process.env.GLIDEBOX_SHOTS
 const PNG =
@@ -42,10 +56,9 @@ const layout = (page: Page) =>
     }
   })
 
-test('browses, previews, opens files in their own split and offers the menu', async ({
-  orcaPage: page
-}) => {
-  test.setTimeout(120_000)
+const SAMPLES = process.env.GLIDEBOX_SAMPLES
+
+function sampleFolder(): string {
   const folder = realpathSync(mkdtempSync(path.join(tmpdir(), 'glidebox files ')))
   mkdirSync(path.join(folder, 'a-folder'))
   writeFileSync(path.join(folder, 'a-folder', 'inner.txt'), 'inside')
@@ -53,6 +66,49 @@ test('browses, previews, opens files in their own split and offers the menu', as
   writeFileSync(path.join(folder, 'c.md'), '# Heading from c\n\nText.')
   writeFileSync(path.join(folder, 'd.png'), Buffer.from(PNG, 'base64'))
   writeFileSync(path.join(folder, 'e.zip'), Buffer.from([0x50, 0x4b, 3, 4, 0, 0, 0, 0, 0, 1]))
+  return folder
+}
+
+const configure = (page: Page, changes: Record<string, unknown>): Promise<unknown> =>
+  page.evaluate((patch) => window.api.glidebox!.patch(patch), changes)
+
+/** Opens a file browser on a folder, the way the app does when it is asked to show one. */
+async function openBrowser(page: Page, folder: string): Promise<Locator> {
+  await page.getByRole('button', { name: 'New tab', exact: true }).first().click()
+  await page
+    .getByRole('button', { name: 'New File Browser' })
+    .or(page.getByRole('menuitem', { name: 'New File Browser' }))
+    .first()
+    .click()
+  const browser = page.locator('[data-glidebox-file-browser]').filter({ visible: true })
+  await expect(browser.getByRole('listbox')).toBeFocused()
+  await goTo(page, browser, folder)
+  return browser
+}
+
+/** Pins a folder and clicks it in the places column. */
+async function goTo(page: Page, browser: Locator, folder: string): Promise<void> {
+  await configure(page, { 'files.pinned': folder })
+  await browser.locator(`.gbf-places [data-path="${folder}"]`).click()
+  await expect(
+    browser.getByRole('button', { name: path.basename(folder), exact: true }).first()
+  ).toBeVisible()
+}
+
+const fileBrowserTabs = (page: Page): Promise<{ id: string; ptys: number }[]> =>
+  page.evaluate(() => {
+    const state = window.__store!.getState()
+    return (state.tabsByWorktree[state.activeWorktreeId!] ?? [])
+      .filter((tab) => tab.shellOverride?.startsWith('glidebox-files'))
+      .map(({ id }) => ({ id, ptys: state.ptyIdsByTabId[id]?.length ?? 0 }))
+  })
+
+test('browses, previews, opens files in their own split and offers the menu', async ({
+  orcaPage: page
+}) => {
+  // Starts the whole app, and drives it at a person's pace.
+  test.setTimeout(120_000)
+  const folder = sampleFolder()
   const programs = mkdtempSync(path.join(tmpdir(), 'glidebox-programs-'))
   writeFileSync(
     path.join(programs, 'claude'),
@@ -80,30 +136,8 @@ test('browses, previews, opens files in their own split and offers the menu', as
       agent.paneKey.split(':')[0]!
     )
 
-    await page.getByRole('button', { name: 'New tab', exact: true }).first().click()
-    await page
-      .getByRole('button', { name: 'New File Browser' })
-      .or(page.getByRole('menuitem', { name: 'New File Browser' }))
-      .first()
-      .click()
-    const frame = page.locator('[data-glidebox-file-browser]')
-    await expect(frame).toBeVisible()
-    await expect(frame.getByText('Starting…')).toBeHidden({ timeout: 20_000 })
+    const frame = await openBrowser(page, folder)
     await shoot(page, '1-opened')
-
-    // Same terminal path the app uses to send it somewhere.
-    await page.evaluate((target) => {
-      const state = window.__store!.getState()
-      const tab = (state.tabsByWorktree[state.activeWorktreeId!] ?? []).find((candidate) =>
-        candidate.shellOverride?.startsWith('glidebox-files')
-      )!
-      window.api.pty.write(
-        state.ptyIdsByTabId[tab.id]![0]!,
-        `\x1b[200~glidebox:go:${btoa(target)}\x1b[201~`,
-        'driving'
-      )
-    }, folder)
-    await expect(frame.getByRole('button', { name: path.basename(folder) })).toBeVisible()
 
     await page.keyboard.press('ArrowDown')
     await shows('b.ts')
@@ -190,26 +224,19 @@ test('browses, previews, opens files in their own split and offers the menu', as
     await shoot(page, '5-referred')
     // Back to the file browser's tab.
     await page.getByRole('button', { name: `${path.basename(folder)} Close tab` }).click()
-    await frame.getByRole('button', { name: path.basename(folder) }).click()
+    await expect(frame.getByRole('listbox')).toBeFocused()
 
     await page.keyboard.press('ArrowUp')
     await page.keyboard.press('Enter')
-    await expect(frame.getByRole('button', { name: 'a-folder' })).toBeVisible()
+    await expect(frame.getByRole('button', { name: 'a-folder' }).first()).toBeVisible()
     await shows('a-folder/inner.txt')
+    await expect(frame.getByRole('option')).toHaveCount(1)
     await page.keyboard.press('Space')
     await expect(menu).toBeVisible()
     await page.keyboard.press('3')
-    const fileBrowsers = (): Promise<number> =>
-      page.evaluate(() => {
-        const state = window.__store!.getState()
-        return (state.tabsByWorktree[state.activeWorktreeId!] ?? []).filter((tab) =>
-          tab.shellOverride?.startsWith('glidebox-files')
-        ).length
-      })
+    const fileBrowsers = async (): Promise<number> => (await fileBrowserTabs(page)).length
     await expect.poll(fileBrowsers).toBe(2)
-    await expect(
-      frame.filter({ visible: true }).getByRole('button', { name: 'a-folder' })
-    ).toBeVisible({ timeout: 20_000 })
+    await expect(frame.getByRole('button', { name: 'a-folder' }).first()).toBeVisible()
     await shoot(page, '6-second-browser')
 
     // An open file's tab offers the same hand-over, aimed at the agent that is running.
@@ -228,7 +255,8 @@ test('browses, previews, opens files in their own split and offers the menu', as
     })
     expect(await fileBrowsers()).toBe(2)
 
-    // A reloaded window learns again what is highlighted.
+    // A file browser runs no program, and a reloaded window remembers where each one was.
+    expect((await fileBrowserTabs(page)).map(({ ptys }) => ptys)).toEqual([0, 0])
     await page.reload()
     await waitForSessionReady(page)
     await expect(visible.locator('[data-glidebox-file-preview$="README.md"]')).toBeVisible({
@@ -238,5 +266,263 @@ test('browses, previews, opens files in their own split and offers the menu', as
   } finally {
     rmSync(folder, { recursive: true, force: true })
     rmSync(programs, { recursive: true, force: true })
+  }
+})
+
+test('works with the mouse, changes files and keeps a view per tab', async ({
+  orcaPage: page,
+  electronApp
+}) => {
+  // Starts the whole app, and drives it at a person's pace.
+  test.setTimeout(120_000)
+  const folder = sampleFolder()
+  const file = (name: string): string => path.join(folder, name)
+  // The real one would leave every test run's files in this Mac's Trash.
+  await electronApp.evaluate(({ shell }) => {
+    shell.trashItem = async (item) => {
+      const { rename } = process.getBuiltinModule('node:fs/promises')
+      await rename(item, `${item}.in-the-trash`)
+    }
+  })
+  try {
+    await waitForSessionReady(page)
+    await waitForActiveWorktree(page)
+    await waitForActiveTerminalManager(page)
+    const browser = await openBrowser(page, folder)
+    const row = (name: string): Locator =>
+      browser.locator(`.gbf-browse [data-path="${file(name)}"]`)
+    const marked = browser.locator('[data-marked]')
+    const name = browser.locator('.gbf-name-input')
+
+    // Selecting with the mouse, then with the keyboard.
+    await row('b.ts').click()
+    await expect(row('b.ts')).toHaveAttribute('data-cursor', '')
+    await row('d.png').click({ modifiers: ['Shift'] })
+    await expect(marked).toHaveCount(3)
+    await row('c.md').click({ modifiers: ['Meta'] })
+    await expect(marked).toHaveCount(2)
+    await shoot(page, 'm1-selected')
+    await row('b.ts').click()
+    await expect(marked).toHaveCount(0)
+    await page.keyboard.press('Shift+ArrowDown')
+    await expect(marked).toHaveCount(2)
+    await page.keyboard.press('Escape')
+    await expect(marked).toHaveCount(0)
+
+    // New folder, new file, rename.
+    await page.keyboard.press('Control+Shift+N')
+    await expect(name).toBeFocused()
+    await page.keyboard.type('made')
+    await page.keyboard.press('Enter')
+    await expect(row('made')).toHaveAttribute('data-cursor', '')
+    await expect(browser.getByRole('listbox')).toBeFocused()
+    await page.keyboard.press('Control+N')
+    await page.keyboard.type('new.txt')
+    await shoot(page, 'm2-naming')
+    await page.keyboard.press('Enter')
+    await expect(row('new.txt')).toHaveAttribute('data-cursor', '')
+    await page.keyboard.press('Control+R')
+    await expect(name).toHaveValue('new.txt')
+    // Only the name is selected, not the ending.
+    await page.keyboard.type('renamed')
+    await page.keyboard.press('Enter')
+    await expect(row('renamed.txt')).toHaveAttribute('data-cursor', '')
+    expect(existsSync(file('new.txt'))).toBe(false)
+    await page.keyboard.press('Control+R')
+    await page.keyboard.type('never')
+    await page.keyboard.press('Escape')
+    await expect(name).toBeHidden()
+    expect(existsSync(file('renamed.txt'))).toBe(true)
+
+    // Copy into the same folder and into another one, from the right-click menu.
+    await row('b.ts').click()
+    await page.keyboard.press('Meta+C')
+    await page.keyboard.press('Meta+V')
+    await expect(row('b copy.ts')).toBeVisible()
+    await row('b copy.ts').click({ button: 'right' })
+    await shoot(page, 'm3-right-click')
+    await page.getByRole('menuitem', { name: 'Cut' }).click()
+    await row('made').dblclick()
+    await expect(browser.getByText('This folder is empty.').first()).toBeVisible()
+    await browser.getByRole('listbox').click({ button: 'right', position: { x: 300, y: 300 } })
+    await page.getByRole('menuitem', { name: /^Paste/ }).click()
+    await expect(row('made/b copy.ts')).toBeVisible()
+    expect(existsSync(file('b copy.ts'))).toBe(false)
+
+    // Dragging onto the path moves it back.
+    await row('made/b copy.ts').dragTo(browser.locator(`.gbf-path [data-drop-folder="${folder}"]`))
+    await expect.poll(() => existsSync(file('b copy.ts'))).toBe(true)
+    await page.keyboard.press('ArrowLeft')
+    await expect(row('made')).toHaveAttribute('data-cursor', '')
+
+    // Dropped on a terminal, a file's path is typed there.
+    const terminal = await page.evaluate(() => {
+      const state = window.__store!.getState()
+      const tabs = state.tabsByWorktree[state.activeWorktreeId!] ?? []
+      const plain = tabs.find((tab) => !tab.shellOverride?.startsWith('glidebox-files'))!
+      return { id: plain.id, pty: state.ptyIdsByTabId[plain.id]![0]! }
+    })
+    await page.evaluate((id) => {
+      const state = window.__store!.getState()
+      const worktreeId = state.activeWorktreeId!
+      const tab = state.unifiedTabsByWorktree[worktreeId]!.find((one) => one.entityId === id)!
+      state.dropUnifiedTab(tab.id, { groupId: tab.groupId, splitDirection: 'right' })
+    }, terminal.id)
+    await expect.poll(async () => (await layout(page)).groups.length).toBe(2)
+    await row('c.md').dragTo(page.locator('.xterm-screen').filter({ visible: true }))
+    await expect
+      .poll(async () =>
+        (await getTerminalContentForPtyId(page, terminal.pty, 4000)).replace(/\s/g, '')
+      )
+      .toContain('c.md')
+
+    // Delete goes through the Trash, and asks first when that is switched on.
+    await configure(page, { 'files.confirmTrash': true })
+    await row('b copy.ts').click()
+    await page.keyboard.press('Meta+Backspace')
+    await expect(page.getByRole('dialog')).toContainText('Trash')
+    await shoot(page, 'm4-trash')
+    await page.getByRole('button', { name: 'Move to Trash' }).click()
+    await expect(row('b copy.ts')).toHaveCount(0)
+    expect(existsSync(file('b copy.ts.in-the-trash'))).toBe(true)
+    await expect(browser.getByRole('listbox')).toBeFocused()
+
+    // A file changed by someone else shows up by itself.
+    writeFileSync(file('from-outside.txt'), 'hello')
+    await expect(row('from-outside.txt')).toBeVisible()
+
+    // Search narrows the list while the arrows still move through it.
+    await page.keyboard.press('/')
+    await page.keyboard.type('.ts')
+    await expect(browser.locator('.gbf-main').getByRole('option')).toHaveCount(2)
+    await page.keyboard.press('Escape')
+    await expect(row('c.md')).toBeVisible()
+
+    // Two tabs, two views; a new one starts with the view from Settings.
+    await page.keyboard.press('3')
+    await expect(browser.locator('.gbf-tile')).not.toHaveCount(0)
+    await row('b.ts').click()
+    await page.keyboard.press('ArrowRight')
+    await expect(row('c.md')).toHaveAttribute('data-cursor', '')
+    await page.keyboard.press('f')
+    await expect(browser.getByRole('heading', { name: 'Heading from c' })).toBeVisible()
+    await page.keyboard.press('f')
+    await configure(page, { 'files.view': 'columns' })
+    await page.getByRole('button', { name: 'New tab', exact: true }).first().click()
+    await page
+      .getByRole('button', { name: 'New File Browser' })
+      .or(page.getByRole('menuitem', { name: 'New File Browser' }))
+      .first()
+      .click()
+    await expect(browser).toHaveAttribute('data-view', 'columns')
+    await page.getByRole('button', { name: `${path.basename(folder)} Close tab` }).click()
+    await expect(browser).toHaveAttribute('data-view', 'gallery')
+    await page.reload()
+    await waitForSessionReady(page)
+    await expect(browser).toHaveAttribute('data-view', 'gallery')
+    await expect(row('c.md')).toHaveAttribute('data-cursor', '')
+    expect(readFileSync(file('b.ts'), 'utf8')).toContain('forty-two')
+    expect(readdirSync(file('made'))).toEqual([])
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
+})
+
+test('follows the theme in every view', async ({ orcaPage: page, electronApp }) => {
+  // Starts the whole app, and drives it at a person's pace.
+  test.setTimeout(180_000)
+  const folder = sampleFolder()
+  if (SAMPLES) {
+    cpSync(SAMPLES, folder, { recursive: true })
+  }
+  try {
+    await waitForSessionReady(page)
+    await waitForActiveWorktree(page)
+    await waitForActiveTerminalManager(page)
+    await electronApp.evaluate(({ BrowserWindow }) =>
+      BrowserWindow.getAllWindows()[0]?.setContentSize(1600, 960)
+    )
+    const theme = (name: 'dark' | 'light'): Promise<void> =>
+      page.evaluate((value) => window.__store!.getState().updateSettings({ theme: value }), name)
+    await theme('dark')
+    const browser = await openBrowser(page, folder)
+    const row = browser.locator(`.gbf-browse [data-path="${path.join(folder, 'b.ts')}"]`)
+    const background = (): Promise<string> =>
+      browser.evaluate((element) => getComputedStyle(element).backgroundColor)
+    await row.click()
+    const plain = await background()
+    for (const [key, view] of [
+      ['1', 'list'],
+      ['2', 'columns'],
+      ['3', 'gallery']
+    ] as const) {
+      await page.keyboard.press(key)
+      await expect(browser).toHaveAttribute('data-view', view)
+      await expect(row).toBeVisible()
+      if (SHOTS) {
+        // ast-grep-ignore: test-no-real-time-wait -- thumbnails, only for pictures a person looks at
+        await page.waitForTimeout(2500)
+      }
+      await shoot(page, `t-${view}-dark`)
+    }
+
+    // Changing the app's own colours changes the browser with them.
+    await configure(page, {
+      'colors.dark': { '--background': 'rgb(20, 30, 48)', '--ring': 'rgb(255, 140, 0)' }
+    })
+    await expect.poll(background).toBe('rgb(20, 30, 48)')
+    expect(plain).not.toBe('rgb(20, 30, 48)')
+    await shoot(page, 't-gallery-own-theme')
+    // The browser's own colours win over the theme's.
+    await configure(page, {
+      'files.backgroundColor': 'rgb(40, 10, 40)',
+      'files.folderColor': 'rgb(255, 200, 0)',
+      'files.rowHeight': 44,
+      'files.view': 'list'
+    })
+    await page.keyboard.press('1')
+    await expect.poll(background).toBe('rgb(40, 10, 40)')
+    await expect.poll(async () => (await row.boundingBox())?.height).toBe(44)
+    await shoot(page, 't-list-own-colours')
+    await configure(page, {
+      'colors.dark': null,
+      'files.backgroundColor': null,
+      'files.folderColor': null,
+      'files.rowHeight': null
+    })
+    await theme('light')
+    await expect.poll(background).not.toBe(plain)
+    await shoot(page, 't-list-light')
+    await page.keyboard.press('3')
+    await shoot(page, 't-gallery-light')
+    await page.keyboard.press('2')
+    await shoot(page, 't-columns-light')
+    await theme('dark')
+
+    // In a narrow split the preview moves below and the list keeps only the names.
+    await page.keyboard.press('1')
+    await page.keyboard.press('Enter')
+    await expect.poll(async () => (await layout(page)).groups.length).toBe(2)
+    await expect(browser).toHaveAttribute('data-narrow', '')
+    await shoot(page, 't-list-narrow')
+    await page.keyboard.press('2')
+    await shoot(page, 't-columns-narrow')
+    await page.keyboard.press('3')
+    await shoot(page, 't-gallery-narrow')
+    await page.keyboard.press('?')
+    await expect(page.getByRole('dialog')).toContainText('File browser keys')
+    await shoot(page, 't-keys')
+    await page.keyboard.press('Escape')
+    await expect(browser.getByRole('listbox')).toBeFocused()
+    await page.keyboard.press('o')
+    await expect(page.getByRole('menuitemradio', { name: 'Size' })).toBeVisible()
+    await shoot(page, 't-options')
+    await page.getByRole('menuitem', { name: 'All settings' }).click()
+    const heading = page.getByText('File browser look', { exact: true })
+    await heading.scrollIntoViewIfNeeded()
+    await expect(heading).toBeVisible()
+    await shoot(page, 't-settings')
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
   }
 })

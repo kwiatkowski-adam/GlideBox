@@ -23,7 +23,7 @@ Orca is a TypeScript / Electron app: a main process, a bridge (`src/preload`) an
 | `src/renderer/src/glidebox/glidebox-store.ts`, `glidebox-install.ts`          | Settings in the window; puts CSS and `data-gb-*` attributes on the page                                       |
 | `src/renderer/src/glidebox/GlideboxSettingsPane.tsx`, `NewTabInSplitMenu.tsx` | Settings page and menu                                                                                        |
 | `src/renderer/src/assets/glidebox.css`                                        | All layout styling                                                                                            |
-| `src/renderer/src/glidebox/files/`, `spf/`                                    | The file browser. Everything about it is in [FILES.md](FILES.md)                                              |
+| `src/renderer/src/glidebox/files/`                                            | The file browser. Everything about it is in [FILES.md](FILES.md)                                              |
 | `src/main/updater/updates-enabled.ts`                                         | Keeps Orca's updater off                                                                                      |
 | `resources/glidebox/`                                                         | Icons                                                                                                         |
 | `tests/e2e/layout/glidebox-equal-tabs.spec.ts`                                | The equality test and the other layout checks                                                                 |

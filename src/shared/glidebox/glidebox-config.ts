@@ -71,7 +71,9 @@ export function readGlideboxValue(option: GlideboxOption, value: unknown): Glide
     case 'switch':
       return typeof value === 'boolean' ? value : null
     default:
-      return typeof value === 'string' && value.trim() !== '' && isCssValue(value)
+      return typeof value === 'string' &&
+        value.trim() !== '' &&
+        (option.css ? isCssValue(value) : value.length <= 8000)
         ? value.trim()
         : null
   }

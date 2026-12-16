@@ -2,6 +2,7 @@ import { BrowserWindow, ipcMain, shell } from 'electron'
 import { existsSync, mkdirSync, readFileSync, renameSync, watch, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
+import { registerFileBrowser } from './file-browser-ipc'
 import { registerQuickLook } from './quick-look'
 import {
   EMPTY_GLIDEBOX_CONFIG,
@@ -86,6 +87,7 @@ export class GlideboxConfigFile {
 
 export function registerGlideboxConfig(): () => void {
   registerQuickLook()
+  registerFileBrowser()
   const file = new GlideboxConfigFile(join(homedir(), '.glidebox', 'glidebox.json'))
   const publish = (snapshot: GlideboxSnapshot): GlideboxSnapshot => {
     for (const window of BrowserWindow.getAllWindows()) {

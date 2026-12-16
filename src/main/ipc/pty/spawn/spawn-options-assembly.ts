@@ -1,4 +1,3 @@
-import { fileBrowserLaunch } from '../../../glidebox/file-browser-program'
 import { withClaudeAgentViewPlugin } from '../../../../shared/agent-hook-listener/providers/claude/view/claude-agent-view-launch'
 import { resolveStartupShell } from '../../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import {
@@ -243,7 +242,6 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
       launchCommand,
       settings: input.getSettings?.()
     })
-    Object.assign(spawnOptions, fileBrowserLaunch(effectiveShellOverride, input.cwd))
     if (process.platform === 'win32') {
       // Preserve the PowerShell implementation choice across both provider paths.
       spawnOptions.terminalWindowsWslDistro = input.expectedWslDistro

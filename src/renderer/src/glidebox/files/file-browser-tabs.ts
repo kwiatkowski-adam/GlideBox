@@ -1,26 +1,19 @@
 import { toast } from 'sonner'
-import { create } from 'zustand'
-import {
-  fileBrowserShell,
-  goToMessage,
-  isFileBrowserShell,
-  type FileBrowserEvent
-} from '../../../../shared/glidebox/file-browser'
+import { fileBrowserShell, isFileBrowserShell } from '../../../../shared/glidebox/file-browser'
 import type { TabSplitTarget } from '@/store/slices/tabs/tabs-slice-contract'
 import { openAbsoluteTabEntryFile } from '@/components/tab-bar/create-entry/tab-create-entry-absolute-file'
 import { focusTerminalTabSurface } from '@/components/terminal-pane/input/focus/focus-terminal-tab-surface'
 import { CLIENT_LOCAL_FILE_TARGET } from '@/components/terminal-pane/host-files/terminal-host-workspace-file'
 import { statUserOpenedPath } from '@/lib/files/access/user-opened-local-path'
 import { workspaceFileRoot } from '@/lib/files/search/workspace-file-root'
-import { sendRuntimePtyInput } from '@/runtime/hosted-terminals/input/runtime-terminal-input-send'
+import { extractIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import { useAppStore } from '@/store/index'
 import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { openNewTerminalTabInWorkspace } from '@/store/terminals/tabs/creation/terminal-active-workspace-creation'
 import { selectKnownWorktreeById } from '@/store/workspaces/selection/known-worktree-selection'
 import { glideboxSetting } from '../glidebox-store'
-
-/** What each file browser highlights now, by tab. */
-export const useFileBrowsers = create<Record<string, FileBrowserEvent>>(() => ({}))
+import { fileBrowser, goTo } from './file-browser-state'
+import { focusFileList } from './file-list-focus'
 
 export const isFileBrowserTab = (worktreeId: string, tabId: string): boolean =>
   isFileBrowserShell(
@@ -28,27 +21,12 @@ export const isFileBrowserTab = (worktreeId: string, tabId: string): boolean =>
       ?.shellOverride
   )
 
-const report = (error: unknown): void => {
-  toast.error(error instanceof Error ? error.message : String(error))
-}
-
-/** Sends a message to a tab's superfile; false while it is not running. */
-export function tellFileBrowser(tabId: string, message: string): boolean {
-  const ptyId = useAppStore.getState().ptyIdsByTabId[tabId]?.[0]
-  return ptyId !== undefined && sendRuntimePtyInput(ptyId, message, 'driving')
-}
-
-/** Puts the keyboard in the list at once, so a key pressed right after a click or Escape is not lost. */
-export function focusFileList(tabId: string): void {
-  document
-    .querySelector<HTMLElement>(
-      `[data-terminal-tab-id="${CSS.escape(tabId)}"] .xterm-helper-textarea`
-    )
-    ?.focus()
+export const reportFailure = (error: unknown): void => {
+  toast.error(extractIpcErrorMessage(error, 'That did not work.'))
 }
 
 export function goToInFileBrowser(tabId: string, path: string): void {
-  tellFileBrowser(tabId, goToMessage(path))
+  void goTo(tabId, path).catch(reportFailure)
   focusFileList(tabId)
   // Again once a tab that was hidden until now is on screen.
   focusTerminalTabSurface(tabId)
@@ -64,14 +42,14 @@ export function openFileBrowser(
   void openNewTerminalTabInWorkspace(useAppStore.getState, worktreeId, groupId, {
     shell: fileBrowserShell(path),
     split
-  }).catch(report)
+  }).catch(reportFailure)
 }
 
 /** Shows a path in the workspace's file browser, opening one when there is none. */
 export function showInFileBrowser(worktreeId: string, path: string): void {
   const state = useAppStore.getState()
   const open = (state.tabsByWorktree[worktreeId] ?? []).find(
-    (tab) => isFileBrowserShell(tab.shellOverride) && state.ptyIdsByTabId[tab.id]?.length
+    (tab) => isFileBrowserShell(tab.shellOverride) && fileBrowser(tab.id)
   )
   const tab = open && unifiedTab(worktreeId, open.id)
   if (!tab) {
@@ -115,13 +93,13 @@ function splitForFile(worktreeId: string, browserTabId: string, browserGroupId: 
 /** Resolves once a file's tab is on screen; the main process draws it a moment after the open. */
 function tabShown(worktreeId: string, path: string): Promise<void> {
   const shown = (): boolean => {
-    const { openFiles, unifiedTabsByWorktree, groupsByWorktree } = useAppStore.getState()
-    const ids = openFiles.filter((file) => file.filePath === path).map((file) => file.id)
-    const tabs = (unifiedTabsByWorktree[worktreeId] ?? []).filter((tab) =>
+    const state = useAppStore.getState()
+    const ids = state.openFiles.filter((file) => file.filePath === path).map((file) => file.id)
+    const tabs = (state.unifiedTabsByWorktree[worktreeId] ?? []).filter((tab) =>
       ids.includes(tab.entityId)
     )
     return tabs.some((tab) =>
-      groupsByWorktree[worktreeId]?.some((group) => group.activeTabId === tab.id)
+      state.groupsByWorktree[worktreeId]?.some((group) => group.activeTabId === tab.id)
     )
   }
   return new Promise((resolve) => {
@@ -153,14 +131,14 @@ export async function openFilesInGlidebox(
   let groupId = browserGroupId || state.activeGroupIdByWorktree[worktreeId]
   let created = false
   for (const path of paths) {
-    const { openFiles, unifiedTabsByWorktree, focusGroup, activateTab } = useAppStore.getState()
-    const ids = openFiles
+    const now = useAppStore.getState()
+    const ids = now.openFiles
       .filter((file) => file.worktreeId === worktreeId && file.filePath === path)
       .map((file) => file.id)
-    const shown = unifiedTabsByWorktree[worktreeId]?.find((tab) => ids.includes(tab.entityId))
+    const shown = now.unifiedTabsByWorktree[worktreeId]?.find((tab) => ids.includes(tab.entityId))
     if (shown) {
-      focusGroup(worktreeId, shown.groupId)
-      activateTab(shown.id, { worktreeId })
+      now.focusGroup(worktreeId, shown.groupId)
+      now.activateTab(shown.id, { worktreeId })
       continue
     }
     // Files marked together share the one split made for the first of them.
@@ -190,7 +168,7 @@ export async function openFilesInGlidebox(
       })
       await opening
     } catch (error) {
-      report(error)
+      reportFailure(error)
       if (created && groupId) {
         useAppStore.getState().closeEmptyGroup(worktreeId, groupId)
       }

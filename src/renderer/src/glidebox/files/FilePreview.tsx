@@ -17,7 +17,14 @@ const MAX_LINE_LENGTH = 2000
 type Loaded = { path: string; content?: RuntimeReadableFileContent; error?: string }
 
 /** The highlighted file, drawn by the same viewers its tab would use. */
-export function FilePreview({ path }: { path: string }): React.JSX.Element {
+export function FilePreview({
+  path,
+  changed
+}: {
+  path: string
+  /** When the file was last written; a new value reads it again. */
+  changed: number
+}): React.JSX.Element {
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   useEffect(() => {
     let current = true
@@ -39,7 +46,7 @@ export function FilePreview({ path }: { path: string }): React.JSX.Element {
       current = false
       clearTimeout(timer)
     }
-  }, [path])
+  }, [path, changed])
   // The last file stays up until the next one is read, so arrowing through a folder never flashes.
   return (
     <div className="h-full min-h-0 overflow-hidden" data-glidebox-file-preview={loaded?.path}>

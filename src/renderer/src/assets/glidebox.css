@@ -468,8 +468,3 @@
   width: auto;
   height: 2px;
 }
-
-/* A file browser has its own bar; the terminal's split and close buttons would sit on top of the list. */
-[data-glidebox-file-browser] .pane-title-bar {
-  display: none;
-}

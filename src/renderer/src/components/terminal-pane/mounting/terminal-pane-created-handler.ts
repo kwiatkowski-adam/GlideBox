@@ -19,7 +19,6 @@ import {
   type DeferredSplitPaneHandoffHandle
 } from '../layout/split/deferred-split-pane-handoff'
 import { guardParserHandler } from '../emulation/terminal-parser-handler-guard'
-import { followFileBrowser } from '@/glidebox/files/file-browser-osc'
 import { isPaneReplaying } from '../snapshots/replay-guard'
 import { connectPanePty } from '../pty-connection/connect-pane-pty'
 import { completePaneSpawnPlacement } from '../layout/split/terminal-pane-spawn-placement'
@@ -140,13 +139,6 @@ export function createTerminalPaneCreatedHandler(
         return true
       })
     )
-    // Disposed with the terminal, which is the only one that could still call it.
-    followFileBrowser({
-      terminal: pane.terminal,
-      tabId: deps.tabId,
-      worktreeId: deps.worktreeId,
-      isReplaying: () => isPaneReplaying(replayingPanesRef, pane.id)
-    })
     refs.osc7DisposablesRef.current.set(pane.id, osc7Disposable)
 
     installTerminalPaneInputHandling({

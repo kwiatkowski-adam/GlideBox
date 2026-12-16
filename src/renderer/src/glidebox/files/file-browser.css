@@ -1,0 +1,853 @@
+/* The file browser. Every colour comes from the app's theme unless a files.* setting replaces it, so a theme or
+   colour change shows here at once. Sizes come from the same settings (file-browser-options.ts). */
+.gbf {
+  --f-bg: var(--gb-files-background, var(--background));
+  --f-text: var(--gb-files-text-color, var(--foreground));
+  --f-muted: var(--gb-files-muted-color, var(--muted-foreground));
+  --f-line: var(--gb-files-line-color, var(--border));
+  --f-hover: var(--gb-files-hover-color, color-mix(in srgb, var(--f-text) 6%, transparent));
+  --f-quiet: color-mix(in srgb, var(--f-text) 9%, transparent);
+  --f-outline: var(--gb-files-outline-color, var(--ring));
+  --f-selection: var(
+    --gb-files-selection-color,
+    color-mix(in srgb, var(--f-outline) 18%, transparent)
+  );
+  --f-marked: var(--gb-files-marked-color, color-mix(in srgb, var(--f-outline) 11%, transparent));
+  --f-radius: var(--gb-files-radius, 7px);
+  --f-size: var(--gb-files-text, 13px);
+  --f-icon: var(--gb-files-icon, 15px);
+  --f-row: var(--gb-files-row, 34px);
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: var(--f-bg);
+  color: var(--f-text);
+  font-family: var(--gb-files-font, inherit);
+  font-size: var(--f-size);
+  line-height: 1.4;
+  user-select: none;
+}
+
+.gbf kbd,
+.gbf-key-list kbd {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 0 0.4em;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: 0.85em;
+  line-height: 1.55;
+  text-align: center;
+}
+
+/* ---- Top bar ---- */
+.gbf-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: var(--gb-files-bar, 44px);
+  padding: 0 10px;
+  border-bottom: 1px solid var(--f-line);
+  background: var(--gb-files-bar-color, transparent);
+}
+
+.gbf-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--f-radius);
+  color: var(--f-muted);
+}
+
+.gbf-button svg {
+  width: 15px;
+  height: 15px;
+}
+
+.gbf-button:hover:not(:disabled),
+.gbf-button[data-state='open'] {
+  background: var(--f-hover);
+  color: var(--f-text);
+}
+
+.gbf-button:is([aria-pressed='true'], [aria-checked='true']) {
+  background: var(--f-quiet);
+  color: var(--f-text);
+}
+
+.gbf-button:disabled {
+  opacity: 0.35;
+}
+
+.gbf-switch {
+  display: flex;
+  gap: 2px;
+  margin: 0 4px;
+}
+
+.gbf-path {
+  display: flex;
+  flex: 1;
+  flex-direction: row-reverse;
+  min-width: 0;
+  margin-left: 4px;
+  overflow: hidden;
+  color: var(--f-muted);
+  white-space: nowrap;
+}
+
+.gbf-path > span {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1px;
+  border-radius: 5px;
+}
+
+.gbf-path > span:first-child {
+  margin-right: auto;
+}
+
+.gbf-path svg {
+  width: 12px;
+  height: 12px;
+  opacity: 0.6;
+}
+
+.gbf-path button {
+  padding: 2px 5px;
+  border-radius: 5px;
+}
+
+.gbf-path button:hover {
+  background: var(--f-hover);
+  color: var(--f-text);
+}
+
+.gbf-path button[aria-current] {
+  color: var(--f-text);
+  font-weight: 500;
+}
+
+.gbf-search {
+  display: flex;
+  flex: 0 1 190px;
+  align-items: center;
+  gap: 8px;
+  min-width: 110px;
+  height: 28px;
+  padding: 0 6px 0 9px;
+  border: 1px solid var(--f-line);
+  border-radius: var(--f-radius);
+  color: var(--f-muted);
+  cursor: text;
+}
+
+.gbf-search:focus-within {
+  border-color: var(--f-outline);
+}
+
+.gbf-search svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+
+.gbf-search input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  background: transparent;
+  color: var(--f-text);
+  outline: none;
+}
+
+.gbf-search input::placeholder {
+  color: var(--f-muted);
+}
+
+/* In a narrow split it is only its icon until it is used. */
+.gbf-search[data-small] {
+  flex: none;
+  justify-content: center;
+  width: 28px;
+  min-width: 28px;
+  padding: 0;
+  border-color: transparent;
+  cursor: pointer;
+}
+
+.gbf-search[data-small] input {
+  position: absolute;
+  width: 1px;
+  opacity: 0;
+}
+
+.gbf-search[data-small] kbd {
+  display: none;
+}
+
+.gbf-slider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 128px;
+  margin: 0 6px;
+  color: var(--f-muted);
+}
+
+.gbf-slider svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+
+.gbf-slider svg:last-child {
+  width: 17px;
+  height: 17px;
+}
+
+/* ---- Body ---- */
+.gbf-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.gbf-body[data-below] {
+  flex-direction: column;
+}
+
+.gbf-browse {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.gbf-main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  outline: none;
+}
+
+.gbf-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.gbf-note {
+  flex: none;
+  padding: 28px 16px;
+  color: var(--f-muted);
+  text-align: center;
+}
+
+/* The line is one pixel; what the mouse can catch is wider. */
+.gbf-drag-line {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  width: 1px;
+  background: var(--f-line);
+  cursor: col-resize;
+}
+
+.gbf-drag-line::after {
+  position: absolute;
+  inset: 0 -4px;
+  content: '';
+}
+
+.gbf-drag-line[aria-orientation='horizontal'] {
+  width: auto;
+  height: 1px;
+  cursor: row-resize;
+}
+
+.gbf-drag-line[aria-orientation='horizontal']::after {
+  inset: -4px 0;
+}
+
+.gbf-drag-line:is(:hover, :active) {
+  background: var(--f-outline);
+}
+
+/* ---- Places ---- */
+.gbf-places {
+  position: relative;
+  display: flex;
+  flex: none;
+  width: var(--gb-files-places, 158px);
+  background: var(--gb-files-places-color, transparent);
+}
+
+.gbf-places .gbf-scroll {
+  padding: 10px 8px;
+}
+
+.gbf-places section + section {
+  margin-top: 12px;
+}
+
+.gbf-places h4 {
+  padding: 2px 10px 5px;
+  color: var(--f-muted);
+  font-size: 0.92em;
+  font-weight: 500;
+}
+
+.gbf-places button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: calc(var(--f-row) - 5px);
+  padding: 0 10px;
+  border-radius: var(--f-radius);
+  color: color-mix(in srgb, var(--f-text) 82%, transparent);
+  text-align: left;
+}
+
+.gbf-places button:hover {
+  background: var(--f-hover);
+}
+
+.gbf-places button[data-here] {
+  background: var(--f-quiet);
+  color: var(--f-text);
+}
+
+/* ---- Rows ---- */
+.gbf-icon {
+  flex: none;
+  width: var(--f-icon);
+  height: var(--f-icon);
+  color: var(--gb-files-icon-color, var(--f-muted));
+}
+
+.gbf-icon.gbf-folder {
+  color: var(--gb-files-folder-color, color-mix(in srgb, var(--f-text) 45%, var(--f-muted)));
+}
+
+.gbf-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gbf-link {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  color: var(--f-muted);
+}
+
+.gbf-git {
+  flex: none;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
+.gbf-name-input {
+  flex: 1;
+  min-width: 0;
+  padding: 1px 5px;
+  margin-left: -6px;
+  border: 1px solid var(--f-outline);
+  border-radius: 4px;
+  background: var(--f-bg);
+  color: var(--f-text);
+  outline: none;
+  user-select: text;
+}
+
+.gbf-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--f-row);
+  padding: 0 10px;
+  border-radius: var(--f-radius);
+}
+
+.gbf :is(.gbf-row, .gbf-tile, .gbf-chip):hover {
+  background: var(--f-hover);
+}
+
+.gbf :is(.gbf-row, .gbf-tile, .gbf-chip)[data-marked] {
+  background: var(--f-marked);
+}
+
+.gbf :is(.gbf-row, .gbf-tile, .gbf-chip)[data-cursor] {
+  background: var(--f-selection);
+  box-shadow: inset 0 0 0 1px var(--f-outline);
+}
+
+/* The highlight goes quiet while the keyboard is somewhere else. */
+.gbf:not(:focus-within) :is(.gbf-row, .gbf-tile, .gbf-chip)[data-cursor] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--f-outline) 45%, transparent);
+}
+
+.gbf [data-cut] {
+  opacity: 0.5;
+}
+
+.gbf-row[data-trail] {
+  background: var(--f-quiet);
+}
+
+.gbf-chevron {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  color: var(--f-muted);
+}
+
+.gbf [data-drop-over]:not(.gbf-main) {
+  background: var(--f-selection);
+  box-shadow: inset 0 0 0 1px var(--f-outline);
+}
+
+.gbf-main[data-drop-over] {
+  box-shadow: inset 0 0 0 2px var(--f-outline);
+}
+
+/* ---- List ---- */
+.gbf-list {
+  container-type: inline-size;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gbf-list .gbf-scroll {
+  padding: 0 8px 8px;
+}
+
+.gbf-head {
+  display: flex;
+  flex: none;
+  gap: 10px;
+  align-items: center;
+  height: 34px;
+  padding: 0 18px;
+  color: var(--f-muted);
+  font-size: 0.92em;
+}
+
+.gbf-head button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.gbf-head button:hover {
+  color: var(--f-text);
+}
+
+.gbf-head svg {
+  width: 11px;
+  height: 11px;
+}
+
+.gbf-cell {
+  flex: none;
+  overflow: hidden;
+  color: var(--f-muted);
+  font-size: 0.96em;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gbf-changed {
+  width: 8.8em;
+}
+
+.gbf-kind {
+  width: 7.5em;
+}
+
+.gbf-size {
+  width: 5.2em;
+  text-align: right;
+}
+
+.gbf-head .gbf-size {
+  justify-content: flex-end;
+}
+
+/* Names matter most: the other columns give way one by one. */
+@container (max-width: 520px) {
+  .gbf-kind {
+    display: none;
+  }
+}
+
+@container (max-width: 400px) {
+  .gbf-changed {
+    display: none;
+  }
+}
+
+@container (max-width: 300px) {
+  .gbf-size {
+    display: none;
+  }
+}
+
+/* ---- Columns ---- */
+.gbf-column {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: var(--gb-files-column, 200px);
+  min-width: 0;
+}
+
+.gbf-column .gbf-scroll {
+  padding: 8px 7px;
+}
+
+.gbf-column .gbf-row {
+  height: var(--f-row);
+  padding: 0 8px;
+  gap: 9px;
+}
+
+.gbf-column > .gbf-drag-line {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.gbf-column[data-elsewhere] .gbf-row:not([data-trail]) .gbf-name {
+  color: color-mix(in srgb, var(--f-text) 45%, var(--f-muted));
+}
+
+/* Beside the columns the preview takes what is left; without one the last column does. */
+.gbf[data-view='columns'] .gbf-body:not([data-below]):has(> .gbf-preview) > .gbf-browse {
+  flex: none;
+}
+
+.gbf[data-view='columns'] .gbf-body:not([data-below]) > .gbf-preview {
+  flex: 1;
+}
+
+.gbf[data-view='columns']
+  :is(.gbf-body[data-below], .gbf-body:not(:has(> .gbf-preview)))
+  .gbf-current {
+  flex: 1;
+  width: auto;
+}
+
+.gbf[data-view='columns']
+  :is(.gbf-body[data-below], .gbf-body:not(:has(> .gbf-preview)))
+  .gbf-current
+  > .gbf-drag-line {
+  display: none;
+}
+
+/* ---- Gallery ---- */
+.gbf-gallery {
+  padding-block: 14px;
+}
+
+.gbf-tiles {
+  display: grid;
+  gap: var(--gb-files-tile-gap, 6px);
+  padding-bottom: var(--gb-files-tile-gap, 6px);
+}
+
+.gbf-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: calc(var(--f-row) + 4px);
+  padding: 0 12px;
+  border: 1px solid var(--f-line);
+  border-radius: calc(var(--f-radius) + 1px);
+}
+
+.gbf-count {
+  flex: none;
+  color: var(--f-muted);
+  font-size: 0.92em;
+}
+
+.gbf-tile {
+  min-width: 0;
+  padding: 7px;
+  border-radius: calc(var(--f-radius) + 4px);
+}
+
+.gbf-thumbnail {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--f-radius);
+  background: var(--gb-files-tile-color, var(--card));
+  box-shadow: inset 0 0 0 1px var(--f-line);
+}
+
+.gbf-thumbnail > .gbf-icon {
+  width: calc(var(--f-icon) * 2);
+  height: calc(var(--f-icon) * 2);
+}
+
+.gbf-thumbnail img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+
+.gbf-thumbnail[data-fit='contain'] img {
+  object-fit: contain;
+}
+
+/* Over a picture of any colour, so not from the theme. */
+.gbf-play {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  padding: 12px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.65);
+  color: white;
+}
+
+.gbf-duration {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.7);
+  color: white;
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+}
+
+.gbf-page,
+.gbf-code {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 13px 16px;
+  overflow: hidden;
+  place-self: start;
+}
+
+.gbf-page {
+  color: color-mix(in srgb, var(--f-text) 78%, transparent);
+  font-size: 0.82em;
+  line-height: 1.5;
+}
+
+.gbf-page [data-heading] {
+  margin: 0.5em 0 0.2em;
+  color: var(--f-text);
+  font-weight: 600;
+}
+
+.gbf-page [data-heading='1'] {
+  margin-top: 0;
+  font-size: 1.5em;
+}
+
+.gbf-page [data-heading='2'] {
+  font-size: 1.15em;
+}
+
+.gbf-code {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  line-height: 1.6;
+}
+
+.gbf-code code {
+  display: block;
+  white-space: pre;
+}
+
+.gbf-caption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 4px 2px;
+}
+
+.gbf-dock {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--f-line);
+  background: var(--gb-files-bar-color, var(--popover));
+}
+
+.gbf-dock > div:first-of-type {
+  flex: 1;
+  min-width: 0;
+}
+
+.gbf-dock b {
+  display: block;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Preview ---- */
+.gbf-preview {
+  display: flex;
+  flex: 0 0 var(--gb-files-preview, 40%);
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--gb-files-preview-color, transparent);
+}
+
+.gbf-main > .gbf-preview {
+  flex: 1;
+}
+
+.gbf-preview > header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+}
+
+.gbf-preview > header b {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gbf-preview-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  user-select: text;
+}
+
+.gbf-preview-body > .gbf-scroll {
+  padding: 0 8px 8px;
+  user-select: none;
+}
+
+.gbf-preview > footer {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 12px;
+  padding: 11px 16px;
+  border-top: 1px solid var(--f-line);
+}
+
+.gbf-details {
+  display: flex;
+  gap: 4px 16px;
+  overflow: hidden;
+  color: var(--f-muted);
+  font-size: 0.92em;
+  white-space: nowrap;
+}
+
+.gbf-buttons {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+/* ---- Keys ---- */
+.gbf-keys {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 18px;
+  height: 36px;
+  padding: 0 14px;
+  overflow: hidden;
+  border-top: 1px solid var(--f-line);
+  color: var(--f-muted);
+  font-size: 0.92em;
+  white-space: nowrap;
+}
+
+.gbf-keys span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.gbf-keys em {
+  margin-left: auto;
+  font-style: normal;
+}
+
+.gbf-key-list {
+  max-height: 65vh;
+  overflow-y: auto;
+  font-size: 13px;
+}
+
+.gbf-key-list > div {
+  columns: 2;
+  column-gap: 32px;
+}
+
+.gbf-key-list section {
+  break-inside: avoid;
+  margin-bottom: 18px;
+}
+
+.gbf-key-list h4 {
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.gbf-key-list p {
+  display: flex;
+  gap: 12px;
+  padding: 3px 0;
+  color: var(--muted-foreground);
+}
+
+.gbf-key-list p span {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  width: 92px;
+}

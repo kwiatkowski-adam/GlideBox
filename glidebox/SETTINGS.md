@@ -100,11 +100,58 @@ With "Reduce motion" on in macOS nothing pulses.
 
 ### File browser
 
-| Key                 | What                                                                                                | Values                          | Default |
-| ------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------- | ------- |
-| `files.openIn`      | An opened file goes to its own split, one split shared by all files, or the file browser's split    | `own`, `shared`, `same`         | `own`   |
-| `files.preview`     | Preview of the highlighted file. Automatic: beside the list when there is room, otherwise below it. | `auto`, `right`, `below`, `off` | `auto`  |
-| `files.previewSize` | Preview size. Dragging the divider changes it too.                                                  | 20–80 %                         | `50`    |
+| Key                  | Does                                                                                                | Values                            | Default   |
+| -------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------- | --------- |
+| `files.view`         | A new file browser starts as. Each one remembers the view you switch it to.                         | `list`, `columns`, `gallery`      | `list`    |
+| `files.openIn`       | An opened file goes to                                                                              | `own`, `shared`, `same`           | `own`     |
+| `files.openWith`     | Open with the mouse by                                                                              | `double`, `single`                | `double`  |
+| `files.preview`      | Preview of the highlighted file. Automatic: beside the list when there is room, otherwise below it. | `auto`, `right`, `below`, `off`   | `auto`    |
+| `files.previewSize`  | Preview size. Or drag the line beside it.                                                           | 20–80 %                           | `40`      |
+| `files.sort`         | Sort by                                                                                             | `name`, `changed`, `size`, `kind` | `name`    |
+| `files.foldersFirst` | Folders first                                                                                       | `true`, `false`                   | `true`    |
+| `files.hidden`       | Show hidden files. Names that start with a dot.                                                     | `true`, `false`                   | `false`   |
+| `files.places`       | Show places. The column with Home, pinned folders and disks.                                        | `true`, `false`                   | `true`    |
+| `files.pinned`       | Pinned folders. Full paths with a colon between them. Easier: right-click a folder and pin it.      | paths with `:` between            | -         |
+| `files.changed`      | Show the date column                                                                                | `true`, `false`                   | `true`    |
+| `files.size`         | Show the size column                                                                                | `true`, `false`                   | `true`    |
+| `files.kind`         | Show the kind column                                                                                | `true`, `false`                   | `false`   |
+| `files.git`          | Show git changes                                                                                    | `true`, `false`                   | `true`    |
+| `files.parents`      | Folders above, in Columns. As many as fit.                                                          | `0`, `1`, `2`, `3`                | `2`       |
+| `files.keyBar`       | Key hints at the bottom                                                                             | `columns`, `always`, `never`      | `columns` |
+| `files.confirmTrash` | Ask before moving to the Trash                                                                      | `true`, `false`                   | `false`   |
+
+### File browser look
+
+| Key                     | Does                                | Values                      | Default |
+| ----------------------- | ----------------------------------- | --------------------------- | ------- |
+| `files.font`            | Font                                | font name                   | -       |
+| `files.textSize`        | Text size                           | 9–24 px                     | `13`    |
+| `files.rowHeight`       | Row height                          | 18–72 px                    | `34`    |
+| `files.iconSize`        | Icon size                           | 8–48 px                     | `15`    |
+| `files.radius`          | Corner radius of rows and tiles     | 0–30 px                     | `7`     |
+| `files.barHeight`       | Top bar height                      | 28–80 px                    | `44`    |
+| `files.placesWidth`     | Places width. Or drag its edge.     | 100–400 px                  | `158`   |
+| `files.columnWidth`     | Column width. Or drag its edge.     | 110–600 px                  | `200`   |
+| `files.tileSize`        | Smallest tile in Gallery            | 90–640 px                   | `220`   |
+| `files.tileGap`         | Space between tiles                 | 0–60 px                     | `6`     |
+| `files.tileShape`       | Tile shape                          | `16/9`, `4/3`, `1/1`, `3/4` | `16/9`  |
+| `files.tileFit`         | Pictures in tiles                   | `cover`, `contain`          | `cover` |
+| `files.backgroundColor` | Background                          | CSS colour                  | theme   |
+| `files.barColor`        | Top bar                             | CSS colour                  | theme   |
+| `files.placesColor`     | Places background                   | CSS colour                  | theme   |
+| `files.previewColor`    | Preview background                  | CSS colour                  | theme   |
+| `files.tileColor`       | Tile background                     | CSS colour                  | theme   |
+| `files.textColor`       | Text                                | CSS colour                  | theme   |
+| `files.mutedColor`      | Quiet text. Dates, sizes and hints. | CSS colour                  | theme   |
+| `files.lineColor`       | Lines                               | CSS colour                  | theme   |
+| `files.iconColor`       | File icons                          | CSS colour                  | theme   |
+| `files.folderColor`     | Folder icons                        | CSS colour                  | theme   |
+| `files.hoverColor`      | Under the mouse                     | CSS colour                  | theme   |
+| `files.selectionColor`  | Highlighted file                    | CSS colour                  | theme   |
+| `files.outlineColor`    | Line around the highlighted file    | CSS colour                  | theme   |
+| `files.markedColor`     | Selected files                      | CSS colour                  | theme   |
+
+Without its own colours the file browser uses the app theme's: `--background`, `--foreground`, `--muted-foreground`, `--border`, `--card`, `--popover` and `--ring`. Changing those changes it too.
 
 The keys inside the file browser are in [FILES.md](FILES.md).
 

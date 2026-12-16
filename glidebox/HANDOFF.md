@@ -26,11 +26,12 @@ Checked in a hidden app:
 - Terminal panes turn into splits with the same sessions.
 - Tab bar on every side, gaps, corners, focus border, colours and the Settings page change the open app. So does editing the file by hand. A broken file keeps the last good look.
 - A mixed layout with its sizes comes back after a restart.
-- The file browser: open from the `+` menu, path bar, previews of code, markdown, images, video, PSD, Word and ProRes stills, files into their own splits, the `Space` menu by keys, the path arriving in a running agent's prompt, the menu on an open file's tab and on a file in the side panel, and a reloaded window. The agent was a stand-in program named `claude`.
+- The file browser: its three views, narrow and wide; selecting, opening, right-click and dragging by mouse; new, rename, copy, cut, paste and Trash; search; a view per tab that survives a reload; previews; files into their own splits; the `Space` menu by keys, and the path arriving in a running agent's prompt (a stand-in program named `claude`). It follows light, dark and custom colours.
 - 2,146 unit tests beside the changed files pass. The packaged app starts and reads the settings file.
 
 Not checked:
 
+- Dragging files in from Finder, and very slow or network disks in the file browser.
 - "Refer to agent" with a real Claude, and with "New agent". The menu on links in a terminal or chat.
 - How the drag animation feels on a busy workspace, with many splits and heavy web pages.
 - Every pair of tab types by drag. Diff, emulator and agent chat tabs in the new commands.
@@ -43,7 +44,7 @@ Not checked:
 - For about 0.1 s after a tab opens it can still take the keyboard, so two shortcuts faster than that may act on the wrong split.
 - Two splits cannot be swapped while one of them is empty.
 - Many texts still say "Orca", and new GlideBox texts are English only.
-- The file browser shows this computer's files only, and is built for Apple Silicon only.
+- The file browser shows this computer's files only, searches one folder at a time, and cannot undo a move.
 - There is no Apple certificate, so macOS may ask for permissions again after each build.
 - GlideBox and Orca share the Claude and Codex hook scripts in `~/.orca`. The app started last writes its own version.
 
