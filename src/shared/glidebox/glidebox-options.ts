@@ -1,4 +1,5 @@
 // One table drives the settings file, its JSON schema, the CSS and the Settings page: add an option here and all four follow.
+import { ATTENTION_OPTIONS } from './attention-options'
 import { TAB_BAR_OPTIONS } from './tab-bar-options'
 
 export type GlideboxOption = {
@@ -9,7 +10,14 @@ export type GlideboxOption = {
   /** What the app does when the key is absent; the app then looks and behaves like stock Orca. */
   fallback: string | number | boolean
 } & (
-  | { kind: 'number'; min: number; max: number; step?: number; unit: 'px' | '%'; css?: string }
+  | {
+      kind: 'number'
+      min: number
+      max: number
+      step?: number
+      unit: 'px' | '%' | 's'
+      css?: string
+    }
   | { kind: 'choice'; choices: readonly (readonly [value: string, label: string])[] }
   | { kind: 'color'; css?: string }
   | { kind: 'text'; css?: string }
@@ -191,6 +199,7 @@ export const GLIDEBOX_OPTIONS: readonly GlideboxOption[] = [
     unit: '%',
     fallback: 33
   },
+  ...ATTENTION_OPTIONS,
   ...TAB_BAR_OPTIONS,
   {
     key: 'open.newSplit',

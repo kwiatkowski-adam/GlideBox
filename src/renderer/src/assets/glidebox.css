@@ -125,6 +125,87 @@
   background-color: color-mix(in srgb, var(--background) var(--gb-dim), transparent);
 }
 
+/* ---- Agent ring: AttentionRing.tsx draws one layer per need over the whole split and lights the one that counts ---- */
+[data-agent-need] {
+  --ring-color: var(--gb-attention-done, var(--unread));
+  --ring-opacity: var(--gb-attention-opacity, 100%);
+  --ring-fill: var(--gb-attention-fill, 0%);
+  position: absolute;
+  inset: 0;
+  z-index: 13;
+  overflow: hidden;
+  border-radius: var(--gb-radius, inherit);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 250ms ease-out;
+}
+
+[data-agent-need='input'] {
+  --ring-color: var(--gb-attention-input, var(--unread-bell));
+}
+
+[data-agent-need][data-lit] {
+  opacity: 1;
+}
+
+[data-agent-need]::before,
+[data-agent-need]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+[data-agent-need]::before {
+  border: var(--gb-attention-width, 3px) solid var(--ring-color);
+  box-shadow: inset 0 0 var(--gb-attention-glow, 12px) var(--ring-color);
+  opacity: var(--ring-opacity);
+}
+
+[data-agent-need]::after {
+  background-color: var(--gb-attention-fill-color, var(--ring-color));
+  opacity: var(--ring-fill);
+}
+
+/* Choosing to pulse the fill already asks for a fill. */
+:root:is([data-gb-attention-pulse='fill'], [data-gb-attention-pulse='both']):not(
+    [data-gb-attention-fill]
+  ) {
+  --gb-attention-fill: 18%;
+}
+
+:root:is([data-gb-attention-pulse='border'], [data-gb-attention-pulse='both'])
+  [data-agent-need][data-lit]::before,
+:root:is([data-gb-attention-pulse='fill'], [data-gb-attention-pulse='both'])
+  [data-agent-need][data-lit]::after {
+  animation: gb-attention-pulse var(--gb-attention-speed, 2s) ease-in-out infinite;
+}
+
+:root[data-gb-attention-pulsefor='short'] [data-agent-need][data-lit]::before,
+:root[data-gb-attention-pulsefor='short'] [data-agent-need][data-lit]::after {
+  animation-iteration-count: 3 !important;
+}
+
+/* From the set strength to nothing and back, so a pulse ends where a still ring rests. */
+@keyframes gb-attention-pulse {
+  50% {
+    opacity: 0;
+  }
+}
+
+:root[data-gb-attention-show='off'] [data-agent-need],
+:root[data-gb-attention-show='input'] [data-agent-need='done'],
+:root[data-gb-attention-show='done'] [data-agent-need='input'] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-agent-need]::before,
+  [data-agent-need]::after {
+    animation: none !important;
+  }
+}
+
 /* ---- Dragging: split-motion.ts sets the data-gb-move, -held and -moving attributes while splits slide ---- */
 :root {
   --gb-motion: 200ms cubic-bezier(0.22, 1, 0.36, 1);

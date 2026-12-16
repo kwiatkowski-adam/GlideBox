@@ -48,6 +48,27 @@ Everything below is in **Settings > Layout & Look**, and in one file: `~/.glideb
 
 With "Reduce motion" on in macOS, the box appears without gliding and the splits do not slide.
 
+### When an agent needs you
+
+A ring around the split whose agent finished, asks a question or waits for a permission. It goes away when you click, type in or move to that split. The settings page shows both rings as they look now.
+
+| Key                    | What                                                                                                           | Values                           | Default            |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------- | ------------------ |
+| `attention.show`       | When a ring appears                                                                                            | `both`, `input`, `done`, `off`   | `both`             |
+| `attention.focused`    | Also around the split you are in. Without it, that split only gets a ring while GlideBox is in the background. | `true`, `false`                  | `false`            |
+| `attention.doneColor`  | Colour when finished                                                                                           | any CSS colour                   | blue               |
+| `attention.inputColor` | Colour when it needs your input                                                                                | any CSS colour                   | amber              |
+| `attention.width`      | Border thickness, 0 hides it                                                                                   | 0–24 px                          | `3`                |
+| `attention.opacity`    | Border opacity                                                                                                 | 5–100 %                          | `100`              |
+| `attention.glow`       | How far the light reaches into the split                                                                       | 0–200 px                         | `12`               |
+| `attention.fill`       | Tint over the whole split                                                                                      | 0–90 %                           | `0`                |
+| `attention.fillColor`  | Colour of that tint                                                                                            | any CSS colour                   | same as the border |
+| `attention.pulse`      | What pulses. Pulsing the fill uses a strength of 18 unless you set one.                                        | `none`, `border`, `fill`, `both` | `none`             |
+| `attention.pulseSpeed` | Length of one pulse                                                                                            | 0.4–10 s                         | `2`                |
+| `attention.pulseFor`   | `always`: until you go there. `short`: three times, then it stays lit.                                         | `always`, `short`                | `always`           |
+
+With "Reduce motion" on in macOS nothing pulses.
+
 ### Tab bar
 
 | Key                  | What                                    | Values                                            | Default   |

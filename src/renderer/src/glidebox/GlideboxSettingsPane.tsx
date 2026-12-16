@@ -20,8 +20,10 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { normalizeColor } from '@/lib/terminal/appearance/terminal-theme'
 import type { GlideboxColorMode } from '../../../shared/glidebox/glidebox-config'
+import { ATTENTION_GROUP } from '../../../shared/glidebox/attention-options'
 import { GLIDEBOX_OPTIONS, type GlideboxOption } from '../../../shared/glidebox/glidebox-options'
 import { PLUGIN_APP_THEME_TOKENS } from '../../../shared/plugins/artifacts/plugin-theme-artifact'
+import { AttentionPreview } from './AttentionRing'
 import { changeGlidebox } from './glidebox-install'
 import { useGlideboxStore } from './glidebox-store'
 
@@ -325,6 +327,7 @@ export function GlideboxSettingsPane(): React.JSX.Element {
       </SettingsGroup>
       {GROUPS.map((group) => (
         <SettingsGroup key={group} title={group}>
+          {group === ATTENTION_GROUP ? <AttentionPreview /> : null}
           {GLIDEBOX_OPTIONS.filter((option) => option.group === group).map((option) => (
             <OptionRow key={option.key} option={option} />
           ))}

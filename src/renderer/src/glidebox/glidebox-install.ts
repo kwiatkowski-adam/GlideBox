@@ -1,5 +1,6 @@
 import { buildGlideboxCss, type GlideboxSnapshot } from '../../../shared/glidebox/glidebox-config'
 import { useAppStore } from '@/store/index'
+import { followAgentNeeds } from './agent-attention'
 import { useGlideboxStore } from './glidebox-store'
 
 const STYLE_ID = 'glidebox-style'
@@ -57,9 +58,10 @@ export function installGlidebox({ pinsOrcaSettings }: { pinsOrcaSettings: boolea
   } catch {
     localStorage.removeItem(CACHE_KEY)
   }
+  const stopAgentNeeds = followAgentNeeds()
   const api = window.api?.glidebox
   if (!api) {
-    return () => {}
+    return stopAgentNeeds
   }
   let pinned: Record<string, unknown> | null = null
   const pin = (): void => {
@@ -86,6 +88,7 @@ export function installGlidebox({ pinsOrcaSettings }: { pinsOrcaSettings: boolea
   return () => {
     stopWaiting()
     stopFollowing()
+    stopAgentNeeds()
   }
 }
 

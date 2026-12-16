@@ -34,6 +34,7 @@ import { TabGroupEditorSlot } from './TabGroupEditorSlot'
 import { useIsQuickCommandEditorOpen } from '../tab-bar/quick-commands/quick-command-editor-presence'
 import { captureWorkspaceEmptiedReaction } from '../../lib/workspace/tabs/close/workspace-emptied-reaction'
 import { isFocusKeepingPress } from '@/lib/overlay-interaction/focus-keeping-press'
+import { AttentionRing } from '@/glidebox/AttentionRing'
 import { dispatchWorkspaceTabCommand } from '@/lib/workspace/tabs/workspace-tab-commands'
 
 const EMPTY_GROUPS: readonly TabGroup[] = []
@@ -322,6 +323,7 @@ export default function TabGroupPanel({
           />
         ) : null}
       </div>
+      <AttentionRing groupId={groupId} worktreeId={worktreeId} />
     </div>
   )
 }

@@ -6,4 +6,4 @@ source ~/.glidebox/toolchain/activate.sh
 for name in ${(k)parameters[(I)ORCA_*]}; do unset "$name"; done
 export ORCA_BACKGROUND_LAUNCH=1
 pnpm run ensure:electron-runtime > /dev/null || exit 3
-npx playwright test "${@:-tests/e2e/layout/glidebox-equal-tabs.spec.ts}" --config tests/playwright.config.ts --project electron-headless --workers=1 --retries=0
+npx playwright test "${@:-tests/e2e/layout/glidebox-}" --config tests/playwright.config.ts --project electron-headless --workers=1 --retries=0
