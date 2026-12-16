@@ -16,6 +16,9 @@ Orca is a TypeScript / Electron app: a main process, a bridge (`src/preload`) an
 | `src/renderer/src/glidebox/split-shortcuts.ts`                                | Which shortcut runs which action                                                                              |
 | `src/renderer/src/glidebox/open-placement.ts`                                 | Where a new tab of each type opens                                                                            |
 | `src/renderer/src/glidebox/panes-to-splits.ts`                                | Turns terminal panes into splits, and pane dragging                                                           |
+| `src/renderer/src/glidebox/workspace-edge.ts`, `held-edge-split.ts`           | Notices a tab held at an outer edge, and turns that into a drop on the whole side                             |
+| `src/renderer/src/glidebox/drop-preview.ts`                                   | Where the highlight goes and, in live preview, where each split goes                                          |
+| `src/renderer/src/glidebox/split-motion.ts`                                   | Slides splits and the live panes on them                                                                      |
 | `src/renderer/src/glidebox/glidebox-store.ts`, `glidebox-install.ts`          | Settings in the window; puts CSS and `data-gb-*` attributes on the page                                       |
 | `src/renderer/src/glidebox/GlideboxSettingsPane.tsx`, `NewTabInSplitMenu.tsx` | Settings page and menu                                                                                        |
 | `src/renderer/src/assets/glidebox.css`                                        | All layout styling                                                                                            |
@@ -33,6 +36,8 @@ To add a look option: one entry in the options table with a `css` variable, then
 - **Keyboard focus moves the active split.** Anything that focuses late pulls the user back to the split they left. `focusContent` checks that its split is still current, and `showSplit` cancels an editor's waiting focus request, because the first markdown editor needs about half a second to load.
 - **Focused web pages send keys to the app** only for shortcuts with `scope: 'tabs'`.
 - **Live terminals, pages and editors are drawn in a layer above the splits**, so rounded corners, borders and dimming need their own rules in `glidebox.css`.
+- **Live panes follow a split's CSS transform, and get resized by it.** They are placed with CSS anchors, and Chromium applies the anchor's transform to them. A split that slides would resize its terminal on every frame, so `split-motion.ts` pins live panes to fixed pixels first and moves them itself. It also moves and crops, never scales: scaled text looks broken in a preview that stays up.
+- **A drop on a whole side is the `splitGroup` command with `edgeShare`.** `layoutAfterDrop` in `split-layout.ts` predicts the result for the live preview; `drop-prediction.test.ts` keeps the two equal. An older paired server ignores `edgeShare` and makes a normal split.
 - **The file editor takes its colours from code, not CSS.** `useOwnColors` passes the colours to `use-document-appearance.ts`.
 - Orca writes theme plugin colours straight onto the page, so GlideBox's colours use `!important`.
 - Orca's lint allows 300 lines per file. `AGENTS.md` holds Orca's other rules; they still apply.

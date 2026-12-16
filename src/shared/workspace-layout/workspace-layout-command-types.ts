@@ -14,7 +14,7 @@ import type {
   TerminalPaneSplitDirection
 } from './terminal-tab-types'
 import type { PaneSide } from './terminal-topology/terminal-pane-tree'
-import type { SplitRatioIntent } from './tab-groups/split-ratio-intents'
+import type { SplitPlace, SplitRatioIntent } from './tab-groups/split-ratio-intents'
 import type { LayoutEffects, PaneOutcomeChanges } from './commands/workspace-layout-pane-outcomes'
 export type { LayoutEffects, LayoutStoppedPty } from './commands/workspace-layout-pane-outcomes'
 import type { LayoutEditorView } from './editor-tabs/layout-editor-view'
@@ -95,7 +95,7 @@ export type LayoutCommand =
     })
   /** One reorder of a group's tabs: `moveTab` steps applied in order as one write and one frame. */
   | (On & { type: 'moveTabs'; toGroupId: string; moves: TabMoveStep[] })
-  | (On & { type: 'splitGroup'; tabId: string; besideGroupId: string; direction: GroupSide })
+  | (On & SplitPlace & { type: 'splitGroup'; tabId: string })
   /** An empty group beside `split`'s target, held in memory until its first tab; never saved. */
   | (On & { type: 'createEmptyGroup'; groupId: string; split: NewGroupSplit })
   | (On & { type: 'closeEmptyGroup'; groupId: string })

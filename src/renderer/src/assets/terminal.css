@@ -338,8 +338,9 @@
 .tab-drop-overlay {
   position: absolute;
   z-index: 9999;
-  background: rgba(59, 130, 246, 0.2);
-  border: 2px solid rgba(59, 130, 246, 0.5);
+  --drop-color: var(--gb-drop-color, rgb(59 130 246));
+  background: color-mix(in srgb, var(--drop-color) 20%, transparent);
+  border: 2px solid color-mix(in srgb, var(--drop-color) 50%, transparent);
   border-radius: var(--radius-md);
   pointer-events: none;
 }

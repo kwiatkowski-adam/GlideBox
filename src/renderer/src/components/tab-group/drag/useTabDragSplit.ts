@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type RefObject } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import {
   type CollisionDetection,
   type DragEndEvent,
@@ -28,6 +28,7 @@ import { resolveTabDragCollisions } from './tab-drag-collision'
 import { useHeldTabDragEnd } from './use-held-tab-drag-end'
 import { dropTabOutsideWindow } from './tab-window-drop'
 import { appStoreActions } from '@/store/actions'
+import { rememberSplits, settleSplits } from '@/glidebox/split-motion'
 
 // Allow click jitter because tab activation waits until pointerup.
 export const TAB_DRAG_ACTIVATION_DISTANCE_PX = 12
@@ -124,6 +125,22 @@ export function useTabDragSplit({
     tabInsertion
   })
 
+  const hoveredDropTargetRef = useRef(hoveredDropTarget)
+  useLayoutEffect(() => {
+    hoveredDropTargetRef.current = hoveredDropTarget
+  }, [hoveredDropTarget])
+  const rememberSplitsForDrop = useCallback(
+    (event: DragEndEvent) => {
+      const dragData = event.active.data.current
+      const target = hoveredDropTargetRef.current
+      if (isTabDragData(dragData) && target) {
+        const landing = target.zone === 'center' ? null : target.highlight
+        rememberSplits(worktreeId, dragData.unifiedTabId, landing)
+      }
+    },
+    [worktreeId]
+  )
+
   // Use an impossible activation distance for hidden worktrees; changing sensor count changes dnd-kit effect dependency length.
   const activationDistance = getTabDragActivationDistance(enabled)
   // Why memoized: fresh options rebuild every tab's drag listeners and wake every tab through dnd-kit's context.
@@ -131,9 +148,16 @@ export function useTabDragSplit({
     () => ({
       onWindowDrop: dropTabOutsideWindow,
       activationConstraint: { distance: activationDistance },
-      ...(holdDragEnd ? { onHoldEnd: holdDragEnd } : {})
+      ...(holdDragEnd
+        ? {
+            onHoldEnd: (event, completeEnd) => {
+              rememberSplitsForDrop(event)
+              return holdDragEnd(event, completeEnd)
+            }
+          }
+        : {})
     }),
-    [activationDistance, holdDragEnd]
+    [activationDistance, holdDragEnd, rememberSplitsForDrop]
   )
   const pointerSensor = useSensor(TabDragPointerSensor, pointerSensorOptions)
   const sensors = useSensors(pointerSensor)
@@ -203,6 +227,7 @@ export function useTabDragSplit({
       setActiveDrag(dragData)
       tabDragActiveRef.current = true
       installMissedEndFallback()
+      settleSplits()
       dragGeometryRef.current = captureTabGroupPanelGeometrySnapshot(worktreeId)
       preDragActivationSnapshotRef.current = captureTabDragActivationSnapshot(worktreeId)
       acquireWebviewDragPassthrough()

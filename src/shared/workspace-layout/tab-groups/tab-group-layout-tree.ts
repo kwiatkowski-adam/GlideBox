@@ -198,18 +198,47 @@ function holdsGroup(node: TabGroupLayoutNode, groupId: string): boolean {
     : holdsGroup(node.first, groupId) || holdsGroup(node.second, groupId)
 }
 
+type Side = 'left' | 'right' | 'up' | 'down'
+
+/** `ratio` is the first child's, whichever of the two that is. */
+function splitBesideNode(
+  node: TabGroupLayoutNode,
+  groupId: string,
+  side: Side,
+  ratio: number
+): TabGroupLayoutNode {
+  const leaf: TabGroupLayoutNode = { type: 'leaf', groupId }
+  const leafFirst = side === 'left' || side === 'up'
+  return {
+    type: 'split',
+    direction: side === 'left' || side === 'right' ? 'horizontal' : 'vertical',
+    first: leafFirst ? leaf : node,
+    second: leafFirst ? node : leaf,
+    ratio
+  }
+}
+
+/** Puts a group along one whole side of the workspace, taking `share` of it; null when it is the only group. */
+export function moveGroupLeafToEdge(
+  root: TabGroupLayoutNode,
+  groupId: string,
+  side: Side,
+  share: number
+): TabGroupLayoutNode | null {
+  const rest = removeGroupLayoutLeaf(root, groupId)
+  const ratio = side === 'left' || side === 'up' ? share : 1 - share
+  return rest && splitBesideNode(rest, groupId, side, ratio)
+}
+
 /** Move beside the smallest branch containing both groups (or the single matching group); null if none contains both. */
 export function moveGroupLeafBesideBranch(
   root: TabGroupLayoutNode,
   groupId: string,
   fromGroupId: string,
   toGroupId: string,
-  side: 'left' | 'right' | 'up' | 'down',
+  side: Side,
   ratio = 0.5
 ): TabGroupLayoutNode | null {
-  const leaf: TabGroupLayoutNode = { type: 'leaf', groupId }
-  const direction = side === 'left' || side === 'right' ? 'horizontal' : 'vertical'
-  const leafFirst = side === 'left' || side === 'up'
   const besideBranch = (node: TabGroupLayoutNode): TabGroupLayoutNode | null => {
     if (!holdsGroup(node, fromGroupId) || !holdsGroup(node, toGroupId)) {
       return null
@@ -224,13 +253,7 @@ export function moveGroupLeafBesideBranch(
         return { ...node, second }
       }
     }
-    return {
-      type: 'split',
-      direction,
-      first: leafFirst ? leaf : node,
-      second: leafFirst ? node : leaf,
-      ratio
-    }
+    return splitBesideNode(node, groupId, side, ratio)
   }
   const rest = removeGroupLayoutLeaf(root, groupId)
   return rest && besideBranch(rest)

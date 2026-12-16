@@ -180,6 +180,8 @@ export type TabsSlice = {
       groupId: string
       index?: number
       splitDirection?: TabSplitDirection
+      /** With `splitDirection`: along that whole side of the workspace, taking this share of it. */
+      edgeShare?: number
     }
   ) => boolean
   setTabGroupSplitRatio: (worktreeId: string, nodePath: string, ratio: number) => void

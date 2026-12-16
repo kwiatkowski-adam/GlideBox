@@ -1,3 +1,5 @@
+import { useLayoutEffect } from 'react'
+import { slideSplitsIntoLayout } from '@/glidebox/split-motion'
 import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import TabGroupPanel from './TabGroupPanel'
 import {
@@ -85,10 +87,16 @@ function SplitNode({
 
   return (
     <div
+      data-split-tree={nodePath === '' ? '' : undefined}
+      data-split-branch=""
       className="flex flex-1 min-w-0 min-h-0 overflow-hidden"
       style={{ flexDirection: isHorizontal ? 'row' : 'column' }}
     >
-      <div className="flex min-w-0 min-h-0 overflow-hidden" style={{ flex: `${ratio} 1 0%` }}>
+      <div
+        data-split-branch=""
+        className="flex min-w-0 min-h-0 overflow-hidden"
+        style={{ flex: `${ratio} 1 0%` }}
+      >
         <SplitNode
           node={node.first}
           nodePath={nodePath.length > 0 ? `${nodePath}.first` : 'first'}
@@ -119,6 +127,7 @@ function SplitNode({
         }
       />
       <div
+        data-split-branch=""
         className="flex min-w-0 min-h-0 overflow-hidden"
         style={{
           flex: `${1 - ratio} 1 0%`,
@@ -171,6 +180,7 @@ export function TabGroupSplitNodeTree({
 }): React.JSX.Element {
   const hasSplitGroups = layout.type === 'split'
   const edgesByGroupId = resolveTabGroupEdgesById(layout)
+  useLayoutEffect(() => slideSplitsIntoLayout(worktreeId), [layout, worktreeId])
   return (
     <SplitNode
       node={layout}

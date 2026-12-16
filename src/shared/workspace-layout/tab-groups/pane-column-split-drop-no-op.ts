@@ -56,7 +56,12 @@ export function isPaneColumnSplitDropNoOp(args: {
   splitDirection: GroupSide
   sourceTabCount: number
   layout: TabGroupLayoutNode | undefined
+  /** Set for a drop along a whole side of the workspace. */
+  edgeShare?: number
 }): boolean {
+  if (args.edgeShare !== undefined) {
+    return args.sourceTabCount <= 1 && args.layout?.type !== 'split'
+  }
   if (args.sourceGroupId === args.targetGroupId && args.sourceTabCount <= 1) {
     return true
   }

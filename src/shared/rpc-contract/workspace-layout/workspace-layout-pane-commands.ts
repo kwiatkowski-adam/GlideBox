@@ -83,7 +83,8 @@ export function buildWorkspaceLayoutPaneCommands() {
     type: z.literal('splitGroup'),
     ...onTab,
     besideGroupId: z.string().min(1),
-    direction: z.enum(['left', 'right', 'up', 'down'])
+    direction: z.enum(['left', 'right', 'up', 'down']),
+    edgeShare: z.number().min(0.05).max(0.95).optional()
   })
 
   /** An empty split group the window drew under its own id; main holds it until its first tab. */

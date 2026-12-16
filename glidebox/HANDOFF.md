@@ -14,12 +14,13 @@ GlideBox is a personal coding app made from Orca. **Every tab, of any type, can 
 
 ## Where it stands
 
-Stages 1 to 3 are built: the separate app, equal tabs, and custom layout and theme. Based on Orca commit `a23293adc0`.
+Stages 1 to 3 are built: the separate app, equal tabs, and custom layout and theme. Dragging is animated, and a tab held at an outer edge takes that whole side. Based on Orca commit `a23293adc0`.
 
 Checked in a hidden app:
 
 - Terminal, browser and markdown each open next to each other by shortcut, on all four sides, without ending a terminal session.
 - Move, swap, focus, resize and equalize. Dragging a tab, and dragging a terminal pane, to a split edge.
+- The drag highlight glides between zones. Holding at each of the four outer edges, dropping there, live preview and Escape, all without resizing a terminal during the drag.
 - Terminal panes turn into splits with the same sessions.
 - Tab bar on every side, gaps, corners, focus border, colours and the Settings page change the open app. So does editing the file by hand. A broken file keeps the last good look.
 - A mixed layout with its sizes comes back after a restart.
@@ -27,6 +28,7 @@ Checked in a hidden app:
 
 Not checked:
 
+- How the drag animation feels on a busy workspace, with many splits and heavy web pages.
 - Every pair of tab types by drag. Diff, emulator and agent chat tabs in the new commands.
 - Many tabs in a side tab bar, where Orca only draws the tabs it thinks are visible.
 - Sign-in, the phone app, and remote machines.

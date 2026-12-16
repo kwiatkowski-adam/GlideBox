@@ -1,7 +1,7 @@
 import { DndContext, DragOverlay } from '@dnd-kit/core'
 import TabDragPreview from './drag/TabDragPreview'
 import { TabDragProvider } from './drag/tab-drag-context'
-import TabPaneColumnSplitDragOverlay from './drag/TabPaneColumnSplitDragOverlay'
+import TabGroupDropOverlay from './drag/TabGroupDropOverlay'
 import { useTabDragSplit } from './drag/useTabDragSplit'
 import type { HoveredTabInsertion } from './drag/tab-insertion'
 
@@ -48,18 +48,11 @@ export function WorkspaceTabDragLayer({
         })}
         {/* Unmount DragOverlay with activeDrag so dnd-kit's AnimationManager does not clone-and-teardown across extra commits when dropAnimation is null. */}
         {dragSplit.activeDrag ? (
-          <DragOverlay dropAnimation={null}>
+          <DragOverlay dropAnimation={null} zIndex={10_002}>
             <TabDragPreview drag={dragSplit.activeDrag} />
           </DragOverlay>
         ) : null}
-        {dragSplit.hoveredDropTarget &&
-        dragSplit.hoveredDropTarget.zone !== 'center' &&
-        dragSplit.hoveredDropTarget.panelRect ? (
-          <TabPaneColumnSplitDragOverlay
-            panelRect={dragSplit.hoveredDropTarget.panelRect}
-            zone={dragSplit.hoveredDropTarget.zone}
-          />
-        ) : null}
+        <TabGroupDropOverlay target={dragSplit.hoveredDropTarget} />
       </DndContext>
     </TabDragProvider>
   )

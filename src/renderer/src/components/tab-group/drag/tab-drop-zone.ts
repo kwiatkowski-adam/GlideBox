@@ -79,4 +79,6 @@ export function resolvePaneColumnEdgeZone(
 export type PaneColumnSplitTarget = {
   groupId: string
   zone: Exclude<TabDropZone, 'center'>
+  /** Along that whole side of the workspace instead, taking this share of it. */
+  edgeShare?: number
 }

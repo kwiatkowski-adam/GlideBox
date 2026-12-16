@@ -34,6 +34,7 @@ export const GLIDEBOX_TAB_TYPES = [
 export type GlideboxTabType = (typeof GLIDEBOX_TAB_TYPES)[number][0]
 
 const SPLITS = 'Splits'
+const DRAGGING = 'Dragging tabs'
 const OPENING = 'Where things open'
 const TEXT = 'Text'
 
@@ -157,6 +158,38 @@ export const GLIDEBOX_OPTIONS: readonly GlideboxOption[] = [
     max: 25,
     unit: '%',
     fallback: 5
+  },
+  {
+    key: 'drag.animation',
+    group: DRAGGING,
+    label: 'Animation',
+    help: 'Live preview moves the splits aside while you are still dragging. It is the heaviest.',
+    kind: 'choice',
+    choices: [
+      ['highlight', 'Highlight only'],
+      ['splits', 'Highlight and splits'],
+      ['live', 'Live preview']
+    ],
+    fallback: 'splits'
+  },
+  {
+    key: 'drag.color',
+    group: DRAGGING,
+    label: 'Highlight colour',
+    kind: 'color',
+    fallback: '',
+    css: '--gb-drop-color'
+  },
+  {
+    key: 'drag.edgeSize',
+    group: DRAGGING,
+    label: 'Size at the workspace edge',
+    help: 'Hold a tab at an outer edge to give it that whole side.',
+    kind: 'number',
+    min: 10,
+    max: 80,
+    unit: '%',
+    fallback: 33
   },
   ...TAB_BAR_OPTIONS,
   {

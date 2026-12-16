@@ -11,6 +11,9 @@ import {
   isTabDragData,
   type TabDragItemData
 } from './tab-drag-data'
+import { resolveHeldEdgeSplit } from '@/glidebox/held-edge-split'
+import { workspaceArea } from '@/glidebox/workspace-edge'
+import type { SplitDirection } from '../../../../../shared/glidebox/split-layout'
 import {
   isDesktopCreatedTabInFrameDrawnServerWorkspace,
   serverTabCount
@@ -25,6 +28,8 @@ export type TabGroupPanelGeometryEntry = {
 export type TabGroupPanelGeometrySnapshot = {
   entries: TabGroupPanelGeometryEntry[]
   byGroupId: Map<string, TabGroupPanelGeometryEntry>
+  /** The outer edge this drag is being held at. */
+  heldEdge?: SplitDirection
 }
 
 export type ActivePaneColumnSplitTarget = PaneColumnSplitTarget & {
@@ -143,7 +148,10 @@ export function findTabGroupPanelUnderPointer(
 }
 
 /** A gutter pointer acts at the nearest edge of the card it routes to. */
-function clampToPanel(pointer: { x: number; y: number }, rect: DOMRect): { x: number; y: number } {
+function clampToPanel(
+  pointer: { x: number; y: number },
+  rect: Pick<DOMRect, 'left' | 'top' | 'right' | 'bottom'>
+): { x: number; y: number } {
   return {
     x: Math.min(Math.max(pointer.x, rect.left), rect.right),
     y: Math.min(Math.max(pointer.y, rect.top), rect.bottom)
@@ -244,10 +252,26 @@ export function resolveActivePaneColumnSplitTarget({
   geometry?: TabGroupPanelGeometrySnapshot | null
 }): ActivePaneColumnSplitTarget | null {
   const activeData = event.active.data.current
-  const rawPointer = getDragPointer(event)
-  if (!isTabDragData(activeData) || !rawPointer) {
+  const dragPointer = getDragPointer(event)
+  if (!isTabDragData(activeData) || !dragPointer) {
     return null
   }
+  const heldEdgeSplit =
+    geometry &&
+    resolveHeldEdgeSplit({
+      activeDrag: activeData,
+      geometry,
+      groupsByWorktree,
+      layout: layoutByWorktree[worktreeId],
+      worktreeId
+    })
+  if (heldEdgeSplit) {
+    return heldEdgeSplit
+  }
+  // A pointer thrown past the workspace still means its edge.
+  const rawPointer = geometry?.entries.length
+    ? clampToPanel(dragPointer, workspaceArea(geometry))
+    : dragPointer
 
   const overData = event.over?.data.current
   const panelHit = findTabGroupPanelUnderPointer(worktreeId, rawPointer, { geometry })

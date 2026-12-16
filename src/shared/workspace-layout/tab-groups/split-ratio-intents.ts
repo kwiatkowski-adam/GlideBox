@@ -7,6 +7,14 @@ import { SPLIT_RATIO_TOLERANCE } from '../terminal-topology/terminal-pane-tree'
 /** A split by its direction and the first pane (or group) on each side. */
 export type SplitIdentity = { direction: string; first: string; second: string }
 
+/** Where a `splitGroup` puts its tab. */
+export type SplitPlace = {
+  besideGroupId: string
+  direction: 'left' | 'right' | 'up' | 'down'
+  /** Along that whole side of the workspace instead, taking this share of it. */
+  edgeShare?: number
+}
+
 export type SplitRatioIntent = { path: string; ratio: number; split?: SplitIdentity }
 
 type SplitTree =

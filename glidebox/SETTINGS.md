@@ -38,6 +38,16 @@ Everything below is in **Settings > Layout & Look**, and in one file: `~/.glideb
 | `splits.minSize`      | Smallest split size. Share of its parent a split keeps while you drag a divider. | 2–45 %         | `15`         |
 | `splits.resizeStep`   | Keyboard resize step                                                             | 1–25 %         | `5`          |
 
+### Dragging tabs
+
+| Key              | What                                                                                                                                        | Values                        | Default  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | -------- |
+| `drag.animation` | `highlight`: only the box glides. `splits`: the splits also slide to their new places after a drop. `live`: they move aside while you drag. | `highlight`, `splits`, `live` | `splits` |
+| `drag.color`     | Highlight colour                                                                                                                            | any CSS colour                | blue     |
+| `drag.edgeSize`  | Size at the workspace edge                                                                                                                  | 10–80 %                       | `33`     |
+
+With "Reduce motion" on in macOS, the box appears without gliding and the splits do not slide.
+
 ### Tab bar
 
 | Key                  | What                                    | Values                                            | Default   |
@@ -101,6 +111,7 @@ All can be changed in **Settings > Shortcuts**, group "Splits". They work from e
 
 ## Mouse
 
-- Drag a tab to any edge of a split, or into any tab bar.
-- Drag a terminal pane by its handle to the edge of another split. Its session keeps running.
+- Drag a tab to any edge of a split, to its middle to add it there, or into any tab bar.
+- Hold a tab at an outer edge of the splits for about 0.3 s: the highlight grows to that whole side, and a drop moves all other splits aside. Pushing past the edge, over a sidebar, counts too. At the top, hold at the very top of the tab bar.
+- Drag a terminal pane by its handle to the edge or the middle of another split. Its session keeps running. Panes cannot take a whole side yet.
 - `...` in a tab bar, or right-click on a tab: new tab in a split, and "Turn Panes into Splits".

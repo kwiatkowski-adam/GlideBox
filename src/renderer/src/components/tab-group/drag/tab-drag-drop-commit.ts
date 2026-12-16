@@ -73,7 +73,8 @@ export function resolveTabDragDrop({
         kind: 'split',
         tabId: activeData.unifiedTabId,
         groupId: paneColumnSplit.groupId,
-        direction
+        direction,
+        edgeShare: paneColumnSplit.edgeShare
       }
     }
   }
@@ -221,7 +222,8 @@ export function commitTabDragDrop({
     }
     const moved = dropUnifiedTab(drop.tabId, {
       groupId: drop.groupId,
-      splitDirection: drop.direction
+      splitDirection: drop.direction,
+      edgeShare: drop.edgeShare
     })
     if (moved) {
       shouldRestorePreDragActivation = false

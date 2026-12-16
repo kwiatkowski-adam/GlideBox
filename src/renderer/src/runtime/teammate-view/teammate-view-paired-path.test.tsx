@@ -62,6 +62,8 @@ import { useTabGroupTabCloseCommands } from '@/components/tab-group/workspace-mo
 import { subscribeRuntimeHostConnectionState } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { BROWSER_CLIENT_HOSTING_RUNTIME_CAPABILITIES } from '../../../../shared/browser/client-hosting/browser-client-hosting-eligibility'
 import { BROWSER_TAB_CREATE_KNOWN_ID_RUNTIME_CAPABILITY } from '../../../../shared/browser/runtime/browser-runtime-capabilities'
+import { useGlideboxStore } from '@/glidebox/glidebox-store'
+import { EMPTY_GLIDEBOX_CONFIG } from '../../../../shared/glidebox/glidebox-config'
 import { offerTeamSharing } from '../hosts/shared-bot-hosts/team-sharing-offered.test-fixture'
 
 const HOME = 'folder:home-1'
@@ -374,7 +376,10 @@ describe("a teammate's workspace, viewed as one more of their devices", () => {
     // New terminal (Cmd+T and the tab bar's +).
     await act(() => useAppStore.getState().openNewTerminalTabInActiveWorkspace(groupId))
     await sends(host, 'session.tabs.createTerminal', {})
-    // Split (Cmd+D), on their terminal's handle.
+    // Split (Cmd+D), on their terminal's handle. GlideBox opens a tab instead unless panes are on.
+    useGlideboxStore.setState({
+      config: { ...EMPTY_GLIDEBOX_CONFIG, options: { 'splits.terminalPanes': true } }
+    })
     splitTerminalPaneWithInheritedCwd({
       worktreeId: K,
       tabId,

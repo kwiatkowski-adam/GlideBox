@@ -1,18 +1,27 @@
 // Pure geometry over the split tree: who is next to whom, which divider moves, how to even splits out.
+import {
+  moveGroupLeafBeside,
+  moveGroupLeafToEdge,
+  removeGroupLayoutLeaf
+} from '../workspace-layout/tab-groups/tab-group-layout-tree'
 import type { TabGroupLayoutNode } from '../workspace-layout/tab-groups/tab-types'
 
 export type SplitDirection = 'left' | 'right' | 'up' | 'down'
 export const SPLIT_DIRECTIONS: readonly SplitDirection[] = ['left', 'right', 'up', 'down']
 export type SplitRatio = { path: string; ratio: number }
 
-type Rect = { left: number; top: number; right: number; bottom: number }
+export type Rect = { left: number; top: number; right: number; bottom: number }
 const EPSILON = 1e-9
 
 const join = (path: string, child: 'first' | 'second'): string =>
   path === '' ? child : `${path}.${child}`
 
-/** Every split as a rectangle in a 1 x 1 workspace. */
-export function splitRects(layout: TabGroupLayoutNode): Map<string, Rect> {
+/** Every split as a rectangle in `area`, by default a 1 x 1 workspace. */
+export function splitRects(
+  layout: TabGroupLayoutNode,
+  area: Rect = { left: 0, top: 0, right: 1, bottom: 1 },
+  gap = 0
+): Map<string, Rect> {
   const rects = new Map<string, Rect>()
   const visit = (node: TabGroupLayoutNode, rect: Rect): void => {
     if (node.type === 'leaf') {
@@ -21,17 +30,47 @@ export function splitRects(layout: TabGroupLayoutNode): Map<string, Rect> {
     }
     const ratio = node.ratio ?? 0.5
     if (node.direction === 'horizontal') {
-      const x = rect.left + (rect.right - rect.left) * ratio
+      const x = rect.left + (rect.right - rect.left - gap) * ratio
       visit(node.first, { ...rect, right: x })
-      visit(node.second, { ...rect, left: x })
+      visit(node.second, { ...rect, left: x + gap })
     } else {
-      const y = rect.top + (rect.bottom - rect.top) * ratio
+      const y = rect.top + (rect.bottom - rect.top - gap) * ratio
       visit(node.first, { ...rect, bottom: y })
-      visit(node.second, { ...rect, top: y })
+      visit(node.second, { ...rect, top: y + gap })
     }
   }
-  visit(layout, { left: 0, top: 0, right: 1, bottom: 1 })
+  visit(layout, area)
   return rects
+}
+
+export type SplitDrop = {
+  groupId: string
+  zone: SplitDirection | 'center'
+  /** Along that whole side of the workspace, taking this share of it. */
+  edgeShare?: number
+}
+
+/** The layout a tab drop leaves behind, and the split that then holds the tab. */
+export function layoutAfterDrop(
+  layout: TabGroupLayoutNode,
+  source: { groupId: string; isOnlyTab: boolean },
+  drop: SplitDrop
+): { layout: TabGroupLayoutNode; heldBy: string } {
+  if (drop.zone === 'center') {
+    const closes = source.isOnlyTab && source.groupId !== drop.groupId
+    return {
+      layout: (closes && removeGroupLayoutLeaf(layout, source.groupId)) || layout,
+      heldBy: drop.groupId
+    }
+  }
+  const heldBy = source.isOnlyTab ? source.groupId : 'new split'
+  return {
+    layout:
+      drop.edgeShare === undefined
+        ? moveGroupLeafBeside(layout, heldBy, drop.groupId, drop.zone)
+        : (moveGroupLeafToEdge(layout, heldBy, drop.zone, drop.edgeShare) ?? layout),
+    heldBy
+  }
 }
 
 /** The split sharing the longest edge with `groupId` on that side. */

@@ -7,6 +7,7 @@ import type { TabsSlice, TabsSliceGet, TabsSliceSet } from './tabs-slice-contrac
 import { isPaneColumnSplitDropNoOp } from '../../../../../shared/workspace-layout/tab-groups/pane-column-split-drop-no-op'
 import {
   buildSplitNode,
+  moveGroupLeafToEdge,
   removeGroupLayoutLeaf,
   replaceLeaf
 } from '../../../../../shared/workspace-layout/tab-groups/tab-group-layout-tree'
@@ -56,7 +57,8 @@ export function createTabsDropActions(
             targetGroupId: target.groupId,
             splitDirection: target.splitDirection!,
             sourceTabCount: sourceGroup.tabOrder.length,
-            layout
+            layout,
+            edgeShare: target.edgeShare
           })
         ) {
           // Why: dropping a group's last tab on its own/sibling matching edge only makes a transient column that immediately collapses.
@@ -92,7 +94,15 @@ export function createTabsDropActions(
 
           resolvedTargetGroupId = newGroupId
           nextGroups = [...nextGroups, newGroup]
-          nextLayout = replaceLeaf(currentLayout, target.groupId, replacement)
+          nextLayout =
+            target.edgeShare === undefined
+              ? replaceLeaf(currentLayout, target.groupId, replacement)
+              : moveGroupLeafToEdge(
+                  currentLayout,
+                  newGroupId,
+                  target.splitDirection,
+                  target.edgeShare
+                )
         }
 
         const dedupedSourceGroupOrder = dedupeTabOrder(sourceGroup.tabOrder)

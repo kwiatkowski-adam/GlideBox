@@ -19,7 +19,13 @@ import { tabOrderAnchor } from '../../../../../shared/workspace-layout/tab-group
 export type TabDrop =
   | { kind: 'reorder'; tabId: string; groupId: string; tabOrder: string[] }
   | { kind: 'move'; tabId: string; groupId: string; index?: number }
-  | { kind: 'split'; tabId: string; groupId: string; direction: TabSplitDirection }
+  | {
+      kind: 'split'
+      tabId: string
+      groupId: string
+      direction: TabSplitDirection
+      edgeShare?: number
+    }
 
 /** A caller that selects the moved tab itself: it hears main refuse, and decides whether a move main
  *  hands back is still wanted. It watches the store for the drawn move. */
@@ -115,12 +121,19 @@ export function tabDropCommandFor(worktreeId: string, drop: TabDrop): WindowLayo
         targetGroupId: groupId,
         splitDirection: drop.direction,
         sourceTabCount: serverTabCount(worktreeId, source.tabOrder),
-        layout: state.layoutByWorktree[worktreeId]
+        layout: state.layoutByWorktree[worktreeId],
+        edgeShare: drop.edgeShare
       })
     ) {
       return null
     }
-    return { type: 'splitGroup', tabId, besideGroupId: groupId, direction: drop.direction }
+    return {
+      type: 'splitGroup',
+      tabId,
+      besideGroupId: groupId,
+      direction: drop.direction,
+      ...(drop.edgeShare === undefined ? {} : { edgeShare: drop.edgeShare })
+    }
   }
   const group = groups.find((candidate) => candidate.id === groupId)
   // Paired clients can request same-group moves, which must remain no-ops.
@@ -159,7 +172,11 @@ export function applyTabDropAsToday(worktreeId: string, drop: TabDrop): boolean 
   }
   if (drop.kind === 'split') {
     const splitDirection = drop.direction
-    const moved = state.dropUnifiedTab(tabId, { groupId: targetGroupId, splitDirection })
+    const moved = state.dropUnifiedTab(tabId, {
+      groupId: targetGroupId,
+      splitDirection,
+      edgeShare: drop.edgeShare
+    })
     if (moved) {
       mirrorWebRuntimeTabMove({ kind: 'split', worktreeId, tabId, targetGroupId, splitDirection })
     }

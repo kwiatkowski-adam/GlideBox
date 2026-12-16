@@ -125,6 +125,86 @@
   background-color: color-mix(in srgb, var(--background) var(--gb-dim), transparent);
 }
 
+/* ---- Dragging: split-motion.ts sets the data-gb-move, -held and -moving attributes while splits slide ---- */
+:root {
+  --gb-motion: 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tab-drop-overlay,
+[data-previewed-split] {
+  position: fixed;
+  z-index: 10001;
+  opacity: 0;
+  transition: opacity 140ms ease-out;
+}
+
+[data-previewed-split] {
+  border: 1px solid var(--split-divider);
+  pointer-events: none;
+}
+
+.tab-drop-overlay[data-visible],
+[data-previewed-split][data-visible],
+.pane-drop-overlay {
+  opacity: 1;
+  transition:
+    left var(--gb-motion),
+    top var(--gb-motion),
+    width var(--gb-motion),
+    height var(--gb-motion),
+    opacity 100ms ease-out;
+}
+
+@starting-style {
+  .tab-drop-overlay[data-visible],
+  [data-previewed-split][data-visible],
+  .pane-drop-overlay {
+    opacity: 0;
+  }
+}
+
+[data-gb-move] {
+  transition:
+    transform var(--gb-motion),
+    clip-path var(--gb-motion),
+    opacity 120ms ease-out;
+  will-change: transform, clip-path;
+}
+
+[data-gb-move='hidden'] {
+  opacity: 0 !important;
+}
+
+[data-gb-held] {
+  left: var(--gb-x) !important;
+  top: var(--gb-y) !important;
+  width: var(--gb-w) !important;
+  height: var(--gb-h) !important;
+}
+
+/* What shows where a split grew past its content. */
+[data-gb-moving] {
+  background-color: var(--background);
+}
+
+[data-gb-moving] [data-split-branch] {
+  overflow: visible;
+}
+
+[data-gb-moving] .tab-group-split-resize-handle {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-drop-overlay,
+  .tab-drop-overlay[data-visible],
+  [data-previewed-split],
+  [data-previewed-split][data-visible],
+  .pane-drop-overlay {
+    transition: none;
+  }
+}
+
 /* ---- Tab bar: size and shape ---- */
 :root[data-gb-tabbar-height] {
   --split-tab-strip-height: var(--gb-bar-height);

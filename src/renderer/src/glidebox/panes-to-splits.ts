@@ -5,6 +5,7 @@ import { resolvePaneColumnEdgeZone } from '@/components/tab-group/drag/tab-drop-
 import type { PaneExternalDropTarget } from '@/lib/pane-manager/pane-manager-types'
 import type { PaneManager } from '@/lib/pane-manager/pane-manager'
 import { useAppStore } from '@/store/index'
+import { sideOf } from './drop-preview'
 import type { SplitDirection } from '../../../shared/glidebox/split-layout'
 import type { TerminalPaneLayoutNode } from '../../../shared/workspace-layout/terminal-tab-types'
 
@@ -121,54 +122,63 @@ export function listenForPanesToSplits(args: {
   return () => window.removeEventListener(EVENT, onRequest)
 }
 
-type PaneEdgeDropTarget = PaneExternalDropTarget & {
-  splitBeside: { groupId: string; direction: SplitDirection }
+type PaneSplitDropTarget = PaneExternalDropTarget & {
+  /** No direction: into that split's tab bar, as a tab of its own. */
+  onSplit: { groupId: string; direction: SplitDirection | null }
 }
 
-/** The split edge under a dragged pane. Its own tab is left out: there a drop rearranges the panes. */
-export function resolvePaneEdgeDropTarget(args: {
+/** The split under a dragged pane. Its own tab is left out: there a drop rearranges the panes. */
+export function resolvePaneSplitDropTarget(args: {
   worktreeId: string
   tabId: string
   clientX: number
   clientY: number
-}): PaneEdgeDropTarget | null {
+}): PaneSplitDropTarget | null {
   const { worktreeId, tabId, clientX, clientY } = args
   const state = useAppStore.getState()
   for (const { id: groupId } of state.groupsByWorktree[worktreeId] ?? []) {
     const rect = getTabGroupBodyRect(groupId, worktreeId)
-    if (!rect || activeTerminalTabId(worktreeId, groupId) === tabId) {
+    if (
+      !rect ||
+      clientX < rect.left ||
+      clientX > rect.right ||
+      clientY < rect.top ||
+      clientY > rect.bottom ||
+      activeTerminalTabId(worktreeId, groupId) === tabId
+    ) {
       continue
     }
     const direction = resolvePaneColumnEdgeZone(rect, { x: clientX, y: clientY }, false)
-    if (direction) {
-      const half = { width: rect.width / 2, height: rect.height / 2 }
-      const overlay = new DOMRect(
-        rect.left + (direction === 'right' ? half.width : 0),
-        rect.top + (direction === 'down' ? half.height : 0),
-        direction === 'left' || direction === 'right' ? half.width : rect.width,
-        direction === 'up' || direction === 'down' ? half.height : rect.height
-      )
-      return {
-        id: `${groupId}:${direction}`,
-        rect: overlay,
-        overlayKind: 'area',
-        splitBeside: { groupId, direction }
-      }
+    const box = direction ? sideOf(rect, direction, 0.5) : rect
+    return {
+      id: `${groupId}:${direction ?? 'center'}`,
+      rect: new DOMRect(box.left, box.top, box.width, box.height),
+      overlayKind: 'area',
+      onSplit: { groupId, direction }
     }
   }
   return null
 }
 
-export function dropPaneOnEdge(
+const isSplitDrop = (target: PaneExternalDropTarget): target is PaneSplitDropTarget =>
+  'onSplit' in target
+
+export function dropPaneOnSplit(
   sourcePaneId: number,
   target: PaneExternalDropTarget,
   worktreeId: string,
   detach: DetachTerminalPaneToNewTab
 ): boolean {
-  if (!('splitBeside' in target)) {
+  if (!isSplitDrop(target)) {
     return false
   }
-  const { groupId, direction } = (target as PaneEdgeDropTarget).splitBeside
-  void detachIntoSplit({ worktreeId, sourcePaneId, besideGroupId: groupId, direction, detach })
+  const { groupId, direction } = target.onSplit
+  if (direction) {
+    void detachIntoSplit({ worktreeId, sourcePaneId, besideGroupId: groupId, direction, detach })
+  } else {
+    void detach(sourcePaneId, { groupId }).catch((error) =>
+      console.warn('[glidebox] pane could not become a tab', error)
+    )
+  }
   return true
 }

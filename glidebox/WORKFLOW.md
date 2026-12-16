@@ -50,4 +50,4 @@ Every few weeks, on a branch, with Claude:
 
 ## Repo
 
-`origin` is the private repo `kwiatkowski-adam/GlideBox` with GitHub Actions turned off. `upstream` is Orca and cannot be pushed to. Orca ignores `docs/`, so a new file there needs `git add -f`.
+`origin` is the private repo `kwiatkowski-adam/GlideBox` with GitHub Actions turned off. Its `main` is GlideBox, and changes are pushed straight to `main` until the app goes public. Then there will be one repo to download from and one for testing. `upstream` is Orca and cannot be pushed to. Orca ignores `docs/`, so a new file there needs `git add -f`.

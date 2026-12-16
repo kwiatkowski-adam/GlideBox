@@ -1,9 +1,9 @@
 import { useCallback, useEffect } from 'react'
 import type { PaneExternalDropTarget } from '@/lib/pane-manager/pane-manager-types'
 import {
-  dropPaneOnEdge,
+  dropPaneOnSplit,
   listenForPanesToSplits,
-  resolvePaneEdgeDropTarget
+  resolvePaneSplitDropTarget
 } from '@/glidebox/panes-to-splits'
 import { useAppStore } from '../../../../store/index'
 import { detachTerminalPaneToTab, type TerminalPaneNewTabTarget } from './terminal-pane-tab-detach'
@@ -37,7 +37,7 @@ export function useTerminalPaneTabDetachActions(controller: TerminalPaneBindingC
           clientY,
           groupsByWorktree: useAppStore.getState().groupsByWorktree,
           worktreeId
-        }) ?? resolvePaneEdgeDropTarget({ worktreeId, tabId, clientX, clientY })
+        }) ?? resolvePaneSplitDropTarget({ worktreeId, tabId, clientX, clientY })
       )
     },
     [worktreeId, tabId, managerRef]
@@ -67,7 +67,7 @@ export function useTerminalPaneTabDetachActions(controller: TerminalPaneBindingC
   const handleExternalPaneDrop = useCallback(
     (sourcePaneId: number, target: PaneExternalDropTarget): boolean => {
       if (!isTerminalTabStripDropTarget(target)) {
-        return dropPaneOnEdge(sourcePaneId, target, worktreeId, detachPaneToNewTab)
+        return dropPaneOnSplit(sourcePaneId, target, worktreeId, detachPaneToNewTab)
       }
       void detachPaneToNewTab(sourcePaneId, {
         groupId: target.groupId,

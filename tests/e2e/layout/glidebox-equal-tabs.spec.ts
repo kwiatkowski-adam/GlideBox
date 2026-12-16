@@ -99,12 +99,14 @@ async function dragTo(page: Page, from: Locator, x: number, y: number): Promise<
   await page.mouse.down()
   await page.mouse.move(box.x + box.width / 2 + 12, box.y + box.height / 2 + 12, { steps: 4 })
   await page.mouse.move(x, y, { steps: 12 })
+  // ast-grep-ignore: test-no-real-time-wait -- the drop must come after the hover has settled
   await page.waitForTimeout(150)
   await page.mouse.up()
 }
 
 /** At a person's pace: an editor that just opened still takes the keyboard for about 0.1 s. */
 async function press(page: Page, keys: string): Promise<void> {
+  // ast-grep-ignore: test-no-real-time-wait -- the pause is the point: a person does not type at once
   await page.waitForTimeout(250)
   await page.keyboard.press(keys)
 }
@@ -117,6 +119,7 @@ async function ready(page: Page): Promise<void> {
 }
 
 test('every tab type opens on every side of every tab type', async ({ orcaPage: page }) => {
+  // Starts the whole app, and drives it at a person's pace.
   test.setTimeout(300_000)
   await ready(page)
   const start = await snapshot(page)
@@ -153,6 +156,7 @@ test('every tab type opens on every side of every tab type', async ({ orcaPage: 
 })
 
 test('moves, swaps, focuses, resizes and equalizes by shortcut', async ({ orcaPage: page }) => {
+  // Starts the whole app, and drives it at a person's pace.
   test.setTimeout(120_000)
   await ready(page)
   const left = (await snapshot(page)).focused
@@ -208,6 +212,7 @@ test('moves, swaps, focuses, resizes and equalizes by shortcut', async ({ orcaPa
 test('turns terminal panes into splits without ending their sessions', async ({
   orcaPage: page
 }) => {
+  // Starts the whole app, and drives it at a person's pace.
   test.setTimeout(120_000)
   await ready(page)
   await configure(page, { 'splits.terminalPanes': true })
@@ -244,7 +249,37 @@ test('turns terminal panes into splits without ending their sessions', async ({
   await shoot(page, '5-panes-as-splits')
 })
 
+test('drops a terminal pane in the middle of another split, with its session', async ({
+  orcaPage: page
+}) => {
+  // Starts the whole app, and drives it at a person's pace.
+  test.setTimeout(120_000)
+  await ready(page)
+  const terminal = (await snapshot(page)).focused
+  await configure(page, { 'splits.terminalPanes': true })
+  await press(page, 'Meta+Shift+D')
+  await expect(page.locator('.pane-drag-handle:visible')).toHaveCount(2, { timeout: 20_000 })
+  await configure(page, { 'splits.terminalPanes': false })
+  const browser = await split(page, 'right', 'browser')
+  const body = (await bodyOf(page, browser).boundingBox())!
+  const handle = page.locator('.pane-drag-handle:visible').last()
+  await holdAt(page, handle, body.x + body.width / 2, body.y + body.height / 2)
+  await expect.poll(() => page.locator('.pane-drop-overlay').boundingBox()).toEqual(body)
+  await shoot(page, 'd6-pane-center')
+  await page.mouse.up()
+  await expect
+    .poll(async () => {
+      const { groups } = await snapshot(page)
+      return groups.map((group) => [group.id, group.tabs.length])
+    })
+    .toEqual([
+      [terminal, 1],
+      [browser, 2]
+    ])
+})
+
 test('layout settings change the open app at once', async ({ orcaPage: page }) => {
+  // Starts the whole app, and drives it at a person's pace.
   test.setTimeout(120_000)
   await ready(page)
   await split(page, 'right', 'browser')
@@ -272,6 +307,7 @@ test('layout settings change the open app at once', async ({ orcaPage: page }) =
   for (const side of ['top', 'bottom', 'left', 'right', 'hidden'] as const) {
     await configure(page, { 'tabBar.side': side })
     await expect.poll(sides).toBe(side)
+    // ast-grep-ignore: test-no-real-time-wait -- only for screenshots
     await page.waitForTimeout(SHOTS ? 600 : 0)
     await shoot(page, `6-bar-${side}`)
   }
@@ -296,6 +332,7 @@ test('layout settings change the open app at once', async ({ orcaPage: page }) =
 })
 
 test('drags a tab to a split edge with the tab bar on the left', async ({ orcaPage: page }) => {
+  // Starts the whole app, and drives it at a person's pace.
   test.setTimeout(120_000)
   await ready(page)
   const terminal = (await snapshot(page)).focused
@@ -333,8 +370,187 @@ test('drags a tab to a split edge with the tab bar on the left', async ({ orcaPa
   await shoot(page, '7-dragged')
 })
 
+type Box = { x: number; y: number; width: number; height: number }
+
+/** Picks a tab up and leaves it held at a point. */
+async function holdAt(page: Page, from: Locator, x: number, y: number): Promise<void> {
+  const box = (await from.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width / 2 + 12, box.y + box.height / 2 + 12, { steps: 4 })
+  await page.mouse.move(x, y, { steps: 8 })
+}
+
+const highlight = (page: Page): Locator => page.locator('.tab-drop-overlay[data-visible]')
+
+/** Runs `act` and returns the left edges and widths an element had on each frame of the next 400 ms. */
+async function framesOf(
+  page: Page,
+  selector: string,
+  act: () => Promise<void>
+): Promise<{ left: number; width: number }[]> {
+  const frames = page.evaluate(
+    (css) =>
+      new Promise<{ left: number; width: number }[]>((resolve) => {
+        const seen: { left: number; width: number }[] = []
+        const until = performance.now() + 700
+        const look = (): void => {
+          const rect = document.querySelector(css)?.getBoundingClientRect()
+          if (rect) {
+            seen.push({ left: Math.round(rect.left), width: Math.round(rect.width) })
+          }
+          if (performance.now() < until) {
+            requestAnimationFrame(look)
+          } else {
+            resolve(seen)
+          }
+        }
+        look()
+      }),
+    selector
+  )
+  await act()
+  return frames
+}
+
+const distinct = (values: number[]): number => new Set(values).size
+
+const workspaceBox = async (page: Page): Promise<Box> =>
+  (await page.locator('.tab-group-canvas [data-split-tree]').boundingBox())!
+
+const bodyOf = (page: Page, groupId: string): Locator =>
+  page.locator(`.tab-group-canvas [data-tab-group-body-id="${groupId}"]`)
+
+const tabOf = (page: Page, groupId: string): Locator =>
+  page.locator(`.tab-group-canvas [data-tab-group-strip-id="${groupId}"] [data-tab-id]`).first()
+
+const isSettled = async (page: Page): Promise<boolean> =>
+  (await page.locator('[data-gb-move], [data-gb-held], [data-gb-moving]').count()) === 0
+
+test('glides the highlight, and gives a tab held at an outer edge that whole side', async ({
+  orcaPage: page
+}) => {
+  // Starts the whole app, and drives it at a person's pace.
+  test.setTimeout(180_000)
+  await ready(page)
+  const terminal = (await snapshot(page)).focused
+  const pty = (await snapshot(page)).ptys[0]
+  const browser = await split(page, 'right', 'browser')
+  const note = await split(page, 'down', 'markdown')
+  const area = await workspaceBox(page)
+
+  // The middle of a split lights up whole; from there the box glides to the half under the pointer.
+  const body = (await bodyOf(page, terminal).boundingBox())!
+  await holdAt(page, tabOf(page, note), body.x + body.width / 2, body.y + body.height / 2)
+  await expect.poll(() => highlight(page).boundingBox()).toEqual(body)
+  await shoot(page, 'd1-center')
+  const glide = await framesOf(page, '.tab-drop-overlay', async () => {
+    await page.mouse.move(body.x + 60, body.y + body.height / 2)
+  })
+  expect(distinct(glide.map((frame) => frame.width))).toBeGreaterThan(2)
+  expect(glide.at(-1)!.width).toBe(Math.round(body.width / 2))
+
+  // At the outer edge it first means this split, and after a moment the whole side.
+  for (const [side, x, y] of [
+    ['left', area.x + 2, area.y + area.height / 2],
+    ['down', area.x + area.width / 2, area.y + area.height - 2],
+    ['up', area.x + area.width / 2 + 120, area.y + 2],
+    ['right', area.x + area.width - 2, area.y + area.height / 4]
+  ] as const) {
+    await page.mouse.move(x, y, { steps: 6 })
+    // ast-grep-ignore: test-no-real-time-wait -- holding still for a while is the gesture under test
+    await page.waitForTimeout(700)
+    const box = (await highlight(page).boundingBox())!
+    const sideways = side === 'left' || side === 'right'
+    expect([side, Math.round(box.width), Math.round(box.height)]).toEqual([
+      side,
+      Math.round(sideways ? area.width * 0.33 : area.width),
+      Math.round(sideways ? area.height : area.height * 0.33)
+    ])
+    await shoot(page, `d2-edge-${side}`)
+  }
+
+  // Dropped there: a full-height column beside everything else, and the others slide instead of jumping.
+  const slide = await framesOf(page, `[data-tab-group-body-id="${browser}"]`, () => page.mouse.up())
+  await expect
+    .poll(async () => {
+      const { layout } = await snapshot(page)
+      return layout.type === 'split'
+        ? [layout.direction, layout.ratio, layout.second.type === 'leaf' && layout.second.groupId]
+        : null
+    })
+    .toEqual(['horizontal', 0.6699999999999999, note])
+  // A jump shows two places; how many more depends on how busy the machine is.
+  expect(distinct(slide.map((frame) => frame.left))).toBeGreaterThan(2)
+  await expect.poll(() => isSettled(page)).toBe(true)
+  const column = (await bodyOf(page, note).boundingBox())!
+  expect(column.y + column.height).toBeCloseTo(area.y + area.height, 0)
+  expect((await snapshot(page)).ptys).toContain(pty)
+  await shoot(page, 'd3-dropped')
+})
+
+test('previews the new layout while dragging, without resizing a terminal, and puts it back', async ({
+  orcaPage: page
+}) => {
+  // Starts the whole app, and drives it at a person's pace.
+  test.setTimeout(180_000)
+  await ready(page)
+  await configure(page, { 'drag.animation': 'live' })
+  const terminal = (await snapshot(page)).focused
+  const browser = await split(page, 'right', 'browser')
+  const note = await split(page, 'down', 'markdown')
+  const area = await workspaceBox(page)
+  const atRest = (await bodyOf(page, terminal).boundingBox())!
+  await page.evaluate(() => {
+    const counter = { resizes: -1 }
+    Object.assign(window, { __terminalResizes: counter })
+    new ResizeObserver(() => counter.resizes++).observe(document.querySelector('.xterm-screen')!)
+  })
+  const resizes = (): Promise<number> =>
+    page.evaluate(() => Reflect.get(window, '__terminalResizes').resizes)
+
+  await holdAt(page, tabOf(page, note), area.x + 2, area.y + area.height / 2)
+  // ast-grep-ignore: test-no-real-time-wait -- holding still for a while is the gesture under test
+  await page.waitForTimeout(900)
+  await shoot(page, 'd4-live-left')
+  const moved = (await bodyOf(page, terminal).boundingBox())!
+  expect(moved.x).toBeGreaterThan(area.x + area.width * 0.3)
+  // The live terminal sits exactly on the split it belongs to.
+  const live = (await page.locator('[data-terminal-overlay-tab-id]:visible').first().boundingBox())!
+  for (const side of ['x', 'y', 'width', 'height'] as const) {
+    expect(Math.abs(live[side] - moved[side])).toBeLessThan(1)
+  }
+  expect(await resizes()).toBe(0)
+
+  await page.keyboard.press('Escape')
+  await page.mouse.up()
+  await expect.poll(() => isSettled(page)).toBe(true)
+  expect(await bodyOf(page, terminal).boundingBox()).toEqual(atRest)
+  expect(await resizes()).toBe(0)
+
+  // Dropping keeps what the preview showed.
+  await holdAt(page, tabOf(page, note), area.x + 2, area.y + area.height / 2)
+  // ast-grep-ignore: test-no-real-time-wait -- holding still for a while is the gesture under test
+  await page.waitForTimeout(900)
+  const promised = (await page.locator(`[data-previewed-split="${browser}"]`).boundingBox())!
+  await page.mouse.up()
+  await expect
+    .poll(async () => {
+      const { layout } = await snapshot(page)
+      return layout.type === 'split' && layout.first.type === 'leaf' && layout.first.groupId
+    })
+    .toBe(note)
+  await expect.poll(() => isSettled(page)).toBe(true)
+  const kept = (await bodyOf(page, browser).locator('..').boundingBox())!
+  for (const side of ['x', 'y', 'width', 'height'] as const) {
+    expect(Math.abs(kept[side] - promised[side])).toBeLessThan(1)
+  }
+  await shoot(page, 'd5-live-dropped')
+})
+
 test('keeps mixed splits and their sizes after a restart', async (// oxlint-disable-next-line no-empty-pattern -- Owns its app launches through a restart session.
 {}, testInfo) => {
+  // Starts the whole app, and drives it at a person's pace.
   test.setTimeout(240_000)
   const repoPath = createSeededTestRepo({ publishPath: false })
   const session = createRestartSession(testInfo)
@@ -365,6 +581,7 @@ test('keeps mixed splits and their sizes after a restart', async (// oxlint-disa
     await press(first.page, 'Control+Alt+ArrowRight')
     await press(first.page, 'Control+Alt+ArrowRight')
     await expect.poll(() => shape(first.page)).toEqual(expected)
+    // ast-grep-ignore: test-no-real-time-wait -- the layout is saved on a delay with nothing to watch
     await first.page.waitForTimeout(1500)
     await session.close(app)
     app = undefined

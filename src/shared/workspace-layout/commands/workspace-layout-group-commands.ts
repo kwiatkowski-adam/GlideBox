@@ -6,7 +6,7 @@ import {
   buildHeadlessTabGroupMove,
   buildHeadlessTabGroupSplit
 } from '../tab-groups/tab-group-moves'
-import { moveGroupLeafBeside } from '../tab-groups/tab-group-layout-tree'
+import { moveGroupLeafBeside, moveGroupLeafToEdge } from '../tab-groups/tab-group-layout-tree'
 import { withNewGroup } from './workspace-layout-empty-group-commands'
 import {
   applied,
@@ -16,7 +16,7 @@ import {
   type Applied
 } from './workspace-layout-command-steps'
 import type { CommandOf, LayoutContext } from '../workspace-layout-command-types'
-import type { WorkspaceLayout, WorkspaceLayoutModel } from '../workspace-layout-model'
+import type { LayoutGroup, WorkspaceLayout, WorkspaceLayoutModel } from '../workspace-layout-model'
 import { withWorkspace } from './workspace-layout-removal'
 import { groupShowsTabFile } from '../editor-tabs/workspace-layout-workspace-move'
 import { withGroupSplitRatios } from '../tab-groups/split-ratio-intents'
@@ -130,6 +130,41 @@ function withMovedPin(workspace: WorkspaceLayout, command: CommandOf<'moveTab'>)
   }
 }
 
+function splitAtEdge(
+  model: WorkspaceLayoutModel,
+  workspace: WorkspaceLayout,
+  source: LayoutGroup,
+  command: CommandOf<'splitGroup'>,
+  share: number,
+  context: LayoutContext
+): Applied {
+  // A group's only tab takes its group along, so the group keeps its id.
+  const alone = source.tabOrder.length === 1
+  const groupId = alone ? source.id : context.mintId()
+  const groupLayout = moveGroupLeafToEdge(
+    workspace.groupLayout ?? { type: 'leaf', groupId: source.id },
+    groupId,
+    command.direction,
+    share
+  )
+  if (!groupLayout) {
+    return refuse('invalid_params')
+  }
+  const groups = alone
+    ? workspace.groups
+    : [
+        ...workspace.groups.map((group) =>
+          group.id === source.id
+            ? { ...group, tabOrder: group.tabOrder.filter((id) => id !== command.tabId) }
+            : group
+        ),
+        { id: groupId, tabOrder: [command.tabId] }
+      ]
+  return applied(withWorkspace(model, command.workspace, { ...workspace, groups, groupLayout }), {
+    groupId
+  })
+}
+
 export function splitGroup(
   model: WorkspaceLayoutModel,
   command: CommandOf<'splitGroup'>,
@@ -148,6 +183,9 @@ export function splitGroup(
     if (source.tabOrder.filter((id) => visibleIds.has(id)).length === 1) {
       return refuse('invalid_params')
     }
+  }
+  if (command.edgeShare !== undefined) {
+    return splitAtEdge(model, workspace, source, command, command.edgeShare, context)
   }
   if (source.tabOrder.length === 1 && source.id !== command.besideGroupId) {
     // Moving a group’s sole tab beside another group preserves the source group ID.
