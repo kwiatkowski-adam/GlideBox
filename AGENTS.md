@@ -1,5 +1,3 @@
-This is GlideBox, a personal app built from Orca. Read [`glidebox/HANDOFF.md`](./glidebox/HANDOFF.md) first; Orca's rules below still apply.
-
 # Never steal focus
 
 - Run tests and agent-launched apps with `ORCA_BACKGROUND_LAUNCH=1`. Never show, focus or activate windows on the user's desktop; use CDP screenshots of hidden renderers.

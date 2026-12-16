@@ -1,5 +1,5 @@
 // A file browser is saved as a terminal tab whose shell has this name, though no program runs in it. Saving,
-// restoring, splitting and dragging it are therefore the terminal's own. See glidebox/FILES.md.
+// restoring, splitting and dragging it are therefore the terminal's own.
 
 const SHELL = 'glidebox-files'
 
