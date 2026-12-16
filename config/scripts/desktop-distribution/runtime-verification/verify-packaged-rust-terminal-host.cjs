@@ -56,7 +56,8 @@ function verifyPackagedRustTerminalHostBoots(
     return
   }
   const cmd = [...prefix, binaryPath, '--version']
-  const result = run(cmd[0], cmd.slice(1), { encoding: 'utf8', timeout: 30_000 })
+  // macOS scans a freshly signed program on its first start, which took over 30 seconds on a busy Mac.
+  const result = run(cmd[0], cmd.slice(1), { encoding: 'utf8', timeout: 120_000 })
   if (result.error) {
     throw new Error(
       `[verify-packaged-rust-terminal-host] could not launch ${binaryPath}: ${result.error.message}`
