@@ -1,7 +1,9 @@
+import { FILE_ICON_FAMILIES } from './file-icons'
 import type { GlideboxOption } from './glidebox-options'
 
 const FILES = 'File browser'
 const LOOK = 'File browser look'
+const ICONS = 'File browser icons'
 
 const px = (
   key: string,
@@ -28,6 +30,17 @@ const color = (key: string, label: string, css: string, help?: string): Glidebox
   label,
   help,
   kind: 'color',
+  fallback: '',
+  css
+})
+
+const iconColor = (key: string, label: string, css: string, help?: string): GlideboxOption => ({
+  key,
+  group: ICONS,
+  label,
+  help,
+  kind: 'color',
+  placeholder: 'Colour per type',
   fallback: '',
   css
 })
@@ -66,6 +79,19 @@ export const FILE_BROWSER_OPTIONS: readonly GlideboxOption[] = [
       ['same', "The file browser's split"]
     ],
     fallback: 'own'
+  },
+  {
+    key: 'files.terminalSide',
+    group: FILES,
+    label: '"Open terminal here" splits to the',
+    kind: 'choice',
+    choices: [
+      ['down', 'Below'],
+      ['right', 'Right'],
+      ['left', 'Left'],
+      ['up', 'Above']
+    ],
+    fallback: 'down'
   },
   {
     key: 'files.openWith',
@@ -208,10 +234,35 @@ export const FILE_BROWSER_OPTIONS: readonly GlideboxOption[] = [
   color('text', 'Text', '--gb-files-text-color'),
   color('muted', 'Quiet text', '--gb-files-muted-color', 'Dates, sizes and hints.'),
   color('line', 'Lines', '--gb-files-line-color'),
-  color('icon', 'File icons', '--gb-files-icon-color'),
-  color('folder', 'Folder icons', '--gb-files-folder-color'),
   color('hover', 'Under the mouse', '--gb-files-hover-color'),
   color('selection', 'Highlighted file', '--gb-files-selection-color'),
   color('outline', 'Line around the highlighted file', '--gb-files-outline-color'),
-  color('marked', 'Selected files', '--gb-files-marked-color')
+  color('marked', 'Selected files', '--gb-files-marked-color'),
+  {
+    key: 'files.icons',
+    group: ICONS,
+    label: 'Icons',
+    help: "An icon theme from a plugin replaces GlideBox's own.",
+    kind: 'choice',
+    choices: [
+      ['color', 'A colour per file type'],
+      ['plain', 'One quiet colour'],
+      ['app', 'Same as the rest of the app']
+    ],
+    fallback: 'color'
+  },
+  iconColor('files.folderColor', 'Folders', '--gb-files-folder-color'),
+  iconColor('files.iconColor', 'All files', '--gb-files-icon-color', 'One colour for every type.'),
+  ...FILE_ICON_FAMILIES.map(([family, label]) =>
+    iconColor(`files.icon.${family}`, label, `--gb-icon-${family}`)
+  ),
+  {
+    key: 'files.iconTypes',
+    group: ICONS,
+    label: 'Single file types',
+    help: 'An ending or file name with a colour, a Nerd Font character, or both. Commas between them.',
+    kind: 'text',
+    placeholder: 'psd=#31a8ff, blend=orange',
+    fallback: ''
+  }
 ]

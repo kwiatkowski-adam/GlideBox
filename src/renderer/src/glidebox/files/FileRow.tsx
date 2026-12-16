@@ -1,9 +1,10 @@
-import { memo, useLayoutEffect, useRef } from 'react'
+import { memo, useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { ChevronRight, Link } from 'lucide-react'
 import { FileTypeIcon, FolderIcon } from '@/components/icons/FileTypeIcon'
 import { STATUS_COLORS } from '@/lib/source-control/paths/git-path-decoration'
 import {
   changedLabel,
+  fileName,
   fileSize,
   itemCount,
   kindLabel,
@@ -11,6 +12,9 @@ import {
 } from '../../../../shared/glidebox/file-browser'
 import type { GitFileStatus } from '../../../../shared/git/status/git-status-types'
 import { STATUS_LABELS } from '../../../../shared/git/status/git-status-labels'
+import { fileIcon, readIconTypes } from '../../../../shared/glidebox/file-icons'
+import { useActivePluginIconTheme } from '@/store/plugins/appearance/plugin-icon-themes'
+import { useGlideboxSetting } from '../glidebox-store'
 import { finishNaming } from './file-operations'
 
 export type EntryMarks = {
@@ -23,6 +27,15 @@ export type EntryMarks = {
   namingIn: string | null
 }
 
+let iconTypes = { setting: '', own: readIconTypes('') }
+/** Every row asks, so the setting is only read again when it changed. */
+function ownIconTypes(setting: string): typeof iconTypes.own {
+  if (iconTypes.setting !== setting) {
+    iconTypes = { setting, own: readIconTypes(setting) }
+  }
+  return iconTypes.own
+}
+
 export function EntryIcon({
   entry,
   open = false
@@ -30,6 +43,35 @@ export function EntryIcon({
   entry: Pick<FileEntry, 'path' | 'directory'>
   open?: boolean
 }): React.JSX.Element {
+  const style = useGlideboxSetting<string>('files.icons')
+  const types = useGlideboxSetting<string>('files.iconTypes')
+  const pluginIcons = useActivePluginIconTheme(({ theme }) => theme !== null)
+  if (style !== 'app' && !pluginIcons) {
+    const { directory } = entry
+    const { glyph, color, family, own } = fileIcon(
+      fileName(entry.path),
+      { directory, open },
+      ownIconTypes(types)
+    )
+    // The stylesheet picks: the type's own colour from Settings, its family's, then this one.
+    const colors: CSSProperties & Record<`--${string}`, string> = {
+      '--icon-type': color,
+      '--icon-family': directory
+        ? 'var(--gb-files-folder-color)'
+        : `var(--gb-icon-${family}, var(--gb-files-icon-color))`,
+      ...(own?.color ? { '--icon-own': own.color } : {})
+    }
+    return (
+      <span
+        aria-hidden
+        className={`gbf-icon gbf-glyph${directory ? ' gbf-folder' : ''}`}
+        data-vivid={style === 'color' ? '' : undefined}
+        style={colors}
+      >
+        {own?.glyph ?? glyph}
+      </span>
+    )
+  }
   return entry.directory ? (
     <FolderIcon folderPath={entry.path} open={open} className="gbf-icon gbf-folder" />
   ) : (

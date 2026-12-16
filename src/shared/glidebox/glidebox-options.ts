@@ -8,6 +8,8 @@ export type GlideboxOption = {
   group: string
   label: string
   help?: string
+  /** What an empty colour or text field says. */
+  placeholder?: string
   /** What the app does when the key is absent; the app then looks and behaves like stock Orca. */
   fallback: string | number | boolean
 } & (

@@ -119,7 +119,17 @@ export function useFileBrowserMouse(
         }
       },
       onClick: (event) => {
-        const found = under(event.target)
+        const { target } = event
+        // A click in the preview keeps its selected text but leaves the keys to the list, unless it was on
+        // something that uses them itself.
+        if (
+          target instanceof Element &&
+          target.closest('.gbf-preview-body') &&
+          !target.closest(`${TYPING}, a, button, video, audio, iframe`)
+        ) {
+          focusFileList(tabId)
+        }
+        const found = under(target)
         if (!found || event.shiftKey || event.metaKey || event.ctrlKey) {
           return
         }

@@ -79,11 +79,13 @@ function DraftInput({
 function ColorRow({
   label,
   help,
+  placeholder = 'From the theme',
   value,
   onSave
 }: {
   label: string
   help?: string
+  placeholder?: string
   value: string
   onSave: (value: string | null) => void
 }): React.JSX.Element {
@@ -104,7 +106,7 @@ function ColorRow({
             label={label}
             className="w-32 text-xs"
             value={value}
-            placeholder="From the theme"
+            placeholder={placeholder}
             onSave={onSave}
           />
         </div>
@@ -167,6 +169,7 @@ function OptionRow({ option }: { option: GlideboxOption }): React.JSX.Element {
         <ColorRow
           label={option.label}
           help={option.help}
+          placeholder={option.placeholder}
           value={(value as string | undefined) ?? ''}
           onSave={set}
         />
@@ -181,7 +184,7 @@ function OptionRow({ option }: { option: GlideboxOption }): React.JSX.Element {
               label={option.label}
               className="w-52"
               value={(value as string | undefined) ?? ''}
-              placeholder="Orca default"
+              placeholder={option.placeholder ?? 'Orca default'}
               onSave={set}
             />
           }

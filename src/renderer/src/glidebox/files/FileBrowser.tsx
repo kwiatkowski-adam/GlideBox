@@ -25,7 +25,7 @@ import {
   type FileBrowserState
 } from './file-browser-state'
 import { reportFailure } from './file-browser-tabs'
-import { focusNewFileList } from './file-list-focus'
+import { focusFileList, focusNewFileList } from './file-list-focus'
 import { FileContextMenu, type MenuTarget } from './FileContextMenu'
 import { FileKeyBar, FileKeysDialog } from './FileKeys'
 import { FilePlaces } from './FilePlaces'
@@ -208,6 +208,13 @@ function Browser({
     <div
       className="gbf"
       data-glidebox-file-browser={tabId}
+      // A click on anything that cannot hold the keyboard itself ends here, and the list takes it.
+      tabIndex={-1}
+      onFocus={(event) => {
+        if (event.target === event.currentTarget) {
+          focusFileList(tabId)
+        }
+      }}
       data-view={view}
       data-narrow={narrow ? '' : undefined}
       {...mouse}
@@ -223,6 +230,10 @@ function Browser({
           return
         }
         const found = commandFor(event, view)
+        // Text selected in the preview is what Cmd+C means then.
+        if (found?.command === 'copy' && window.getSelection()?.toString()) {
+          return
+        }
         if (found) {
           event.preventDefault()
           event.stopPropagation()

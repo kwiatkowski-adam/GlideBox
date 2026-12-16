@@ -104,7 +104,8 @@ const fileBrowserTabs = (page: Page): Promise<{ id: string; ptys: number }[]> =>
   })
 
 test('browses, previews, opens files in their own split and offers the menu', async ({
-  orcaPage: page
+  orcaPage: page,
+  electronApp
 }) => {
   // Starts the whole app, and drives it at a person's pace.
   test.setTimeout(120_000)
@@ -122,6 +123,14 @@ test('browses, previews, opens files in their own split and offers the menu', as
     })
   const menu = page.locator('[data-glidebox-file-menu]')
   try {
+    // The real one would open a Finder window in front of whoever runs the tests.
+    await electronApp.evaluate(({ shell }) => {
+      const seen: string[] = []
+      shell.showItemInFolder = (item) => {
+        seen.push(item)
+        process.env.GLIDEBOX_TEST_REVEALED = JSON.stringify(seen)
+      }
+    })
     await waitForSessionReady(page)
     await waitForActiveWorktree(page)
     await waitForActiveTerminalManager(page)
@@ -181,7 +190,8 @@ test('browses, previews, opens files in their own split and offers the menu', as
     await expect(menu.getByRole('menuitem')).toHaveText([
       /Preview in GlideBox/,
       /Refer to agent/,
-      /Open in finder/
+      /Reveal in Finder/,
+      /Open terminal here/
     ])
     expect((await layout(page)).groups).toHaveLength(3)
     await shoot(page, '4-menu')
@@ -235,9 +245,48 @@ test('browses, previews, opens files in their own split and offers the menu', as
     await expect(menu).toBeVisible()
     await page.keyboard.press('3')
     const fileBrowsers = async (): Promise<number> => (await fileBrowserTabs(page)).length
-    await expect.poll(fileBrowsers).toBe(2)
-    await expect(frame.getByRole('button', { name: 'a-folder' }).first()).toBeVisible()
-    await shoot(page, '6-second-browser')
+    const revealed = (): Promise<string[]> =>
+      electronApp.evaluate(() => JSON.parse(process.env.GLIDEBOX_TEST_REVEALED ?? '[]'))
+    await expect.poll(revealed).toEqual([path.join(folder, 'a-folder', 'inner.txt')])
+    expect(await fileBrowsers()).toBe(1)
+    await expect(frame.getByRole('listbox')).toBeFocused()
+    // A folder is highlighted in the one around it, from the right-click menu too.
+    await page.keyboard.press('ArrowLeft')
+    await frame
+      .locator(`.gbf-main [data-path="${path.join(folder, 'a-folder')}"]`)
+      .click({ button: 'right' })
+    await page.getByRole('menuitem', { name: 'Reveal in Finder' }).click()
+    await expect.poll(revealed).toContain(path.join(folder, 'a-folder'))
+    expect(await fileBrowsers()).toBe(1)
+    await shoot(page, '6-revealed')
+
+    // A terminal below the browser that is already in the highlighted folder, and for a file in the one around it.
+    const groupsBefore = (await layout(page)).groups.map(({ id }) => id)
+    const openTerminalHere = async (expected: string): Promise<void> => {
+      const known = groupsBefore.length
+      await page.keyboard.press('Space')
+      await expect(menu).toBeVisible()
+      await page.keyboard.press('4')
+      await expect.poll(async () => (await layout(page)).groups.length).toBe(known + 1)
+      const now = await layout(page)
+      expect(neighborSplit(now.tree, browser, 'down')).toBe(now.focused)
+      await expect.poll(() => getTerminalContent(page), { timeout: 20_000 }).toContain('%')
+      await page.keyboard.type('echo "at:$PWD:"')
+      await page.keyboard.press('Enter')
+      await expect
+        .poll(async () => (await getTerminalContent(page)).replace(/\s/g, ''))
+        .toContain(`at:${expected}:`.replace(/\s/g, ''))
+      await shoot(page, `6-terminal-${path.basename(expected)}`)
+      await page.keyboard.type('exit')
+      await page.keyboard.press('Enter')
+      await expect.poll(async () => (await layout(page)).groups.length).toBe(known)
+      await frame.locator('.gbf-bar').click({ position: { x: 120, y: 3 } })
+      await expect(frame.getByRole('listbox')).toBeFocused()
+    }
+    await openTerminalHere(path.join(folder, 'a-folder'))
+    await page.keyboard.press('ArrowDown')
+    await shows('b.ts')
+    await openTerminalHere(folder)
 
     // An open file's tab offers the same hand-over, aimed at the agent that is running.
     await page.getByRole('button', { name: 'b.ts Close tab' }).click({ button: 'right' })
@@ -253,10 +302,10 @@ test('browses, previews, opens files in their own split and offers the menu', as
     await expect(visible.locator('[data-glidebox-file-preview$="README.md"]')).toBeVisible({
       timeout: 20_000
     })
-    expect(await fileBrowsers()).toBe(2)
+    expect(await fileBrowsers()).toBe(1)
 
     // A file browser runs no program, and a reloaded window remembers where each one was.
-    expect((await fileBrowserTabs(page)).map(({ ptys }) => ptys)).toEqual([0, 0])
+    expect((await fileBrowserTabs(page)).map(({ ptys }) => ptys)).toEqual([0])
     await page.reload()
     await waitForSessionReady(page)
     await expect(visible.locator('[data-glidebox-file-preview$="README.md"]')).toBeVisible({
@@ -522,6 +571,124 @@ test('follows the theme in every view', async ({ orcaPage: page, electronApp }) 
     await heading.scrollIntoViewIfNeeded()
     await expect(heading).toBeVisible()
     await shoot(page, 't-settings')
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
+})
+
+test('keeps the keyboard wherever it is clicked, and colours icons by type', async ({
+  orcaPage: page
+}) => {
+  // Starts the whole app, and drives it at a person's pace.
+  test.setTimeout(120_000)
+  const folder = sampleFolder()
+  for (const name of [
+    'clip.mov',
+    'title.aep',
+    'cut.prproj',
+    'cover.psd',
+    'data.json',
+    'song.wav'
+  ]) {
+    writeFileSync(path.join(folder, name), '')
+  }
+  for (const name of [
+    'run.sh',
+    'app.py',
+    'page.html',
+    'look.css',
+    'conf.yml',
+    'doc.pdf',
+    'App.tsx'
+  ]) {
+    writeFileSync(path.join(folder, name), 'text\n')
+  }
+  try {
+    await waitForSessionReady(page)
+    await waitForActiveWorktree(page)
+    await waitForActiveTerminalManager(page)
+    const browser = await openBrowser(page, folder)
+    const list = browser.getByRole('listbox')
+    const row = (name: string): Locator =>
+      browser.locator(`.gbf-browse [data-path="${path.join(folder, name)}"]`)
+    await row('c.md').click()
+    await expect(browser.getByRole('heading', { name: 'Heading from c' })).toBeVisible()
+
+    // After a click on each part of the tab, 2 and 1 still switch the view.
+    const crumbs = browser.locator('.gbf-path')
+    const parts: [string, () => Promise<void>][] = [
+      ['the top bar', () => browser.locator('.gbf-bar').click({ position: { x: 120, y: 3 } })],
+      [
+        'the space behind the path',
+        async () => {
+          const box = (await crumbs.boundingBox())!
+          await page.mouse.click(box.x + box.width - 4, box.y + box.height / 2)
+        }
+      ],
+      ['a view button', () => browser.getByRole('radio', { name: /List/ }).click()],
+      ['the preview heading', () => browser.locator('.gbf-preview header').click()],
+      ['the preview', () => browser.getByRole('heading', { name: 'Heading from c' }).click()],
+      [
+        'the tab itself',
+        () => page.getByRole('button', { name: `${path.basename(folder)} Close tab` }).click()
+      ]
+    ]
+    for (const [part, click] of parts) {
+      await test.step(part, async () => {
+        await click()
+        await expect(list).toBeFocused()
+        await page.keyboard.press('2')
+        await expect(browser).toHaveAttribute('data-view', 'columns')
+        await page.keyboard.press('1')
+        await expect(browser).toHaveAttribute('data-view', 'list')
+      })
+    }
+    // Back where it started, the Back button is disabled, and a click on it still keeps the keys here.
+    const back = browser.getByRole('button', { name: 'Back to where you were' })
+    await back.click()
+    await expect(back).toBeDisabled()
+    await back.click({ force: true })
+    await expect(list).toBeFocused()
+    await goTo(page, browser, folder)
+
+    await page.keyboard.press('3')
+    await browser.locator('.gbf-slider [role="slider"]').click()
+    await expect(list).toBeFocused()
+    await page.keyboard.press('1')
+
+    const color = (name: string): Promise<string> =>
+      row(name)
+        .locator('.gbf-icon')
+        .evaluate((icon) => getComputedStyle(icon).color)
+    const shown = await Promise.all(
+      ['b.ts', 'c.md', 'clip.mov', 'data.json', 'a-folder'].map(color)
+    )
+    expect(new Set(shown).size).toBe(shown.length)
+    await shoot(page, 'i1-icons')
+    await configure(page, {
+      'files.icon.video': 'rgb(1, 2, 3)',
+      'files.iconTypes': 'md=#040506',
+      'files.folderColor': 'rgb(7, 8, 9)'
+    })
+    await expect.poll(() => color('clip.mov')).toBe('rgb(1, 2, 3)')
+    await expect.poll(() => color('c.md')).toBe('rgb(4, 5, 6)')
+    await expect.poll(() => color('a-folder')).toBe('rgb(7, 8, 9)')
+    expect(await color('b.ts')).toBe(shown[0])
+    await configure(page, {
+      'files.icon.video': null,
+      'files.iconTypes': null,
+      'files.folderColor': null,
+      'files.icons': 'plain'
+    })
+    await expect.poll(() => color('clip.mov')).toBe(await color('b.ts'))
+    await configure(page, { 'files.icons': 'app' })
+    await expect(row('b.ts').locator('svg.gbf-icon')).toBeVisible()
+    await configure(page, { 'files.icons': null })
+    await page.evaluate(() => window.__store!.getState().updateSettings({ theme: 'light' }))
+    await page.keyboard.press('3')
+    await shoot(page, 'i2-gallery-light')
+    await page.keyboard.press('1')
+    await shoot(page, 'i3-list-light')
   } finally {
     rmSync(folder, { recursive: true, force: true })
   }

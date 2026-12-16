@@ -45,6 +45,23 @@ export function openFileBrowser(
   }).catch(reportFailure)
 }
 
+/** A terminal in its own split beside the file browser, already in `folder`. */
+export function openTerminalAt(worktreeId: string, folder: string, browserTabId?: string): void {
+  const state = useAppStore.getState()
+  const groupId =
+    (browserTabId && unifiedTab(worktreeId, browserTabId)?.groupId) ||
+    state.activeGroupIdByWorktree[worktreeId]
+  void openNewTerminalTabInWorkspace(useAppStore.getState, worktreeId, groupId, {
+    split: groupId
+      ? {
+          sourceGroupId: groupId,
+          splitDirection: glideboxSetting<TabSplitTarget['splitDirection']>('files.terminalSide')
+        }
+      : undefined,
+    startupCwd: folder
+  }).catch(reportFailure)
+}
+
 /** Shows a path in the workspace's file browser, opening one when there is none. */
 export function showInFileBrowser(worktreeId: string, path: string): void {
   const state = useAppStore.getState()

@@ -84,7 +84,7 @@ export const FILE_KEYS: readonly { group: string; keys: readonly Key[] }[] = [
         command: 'menu',
         keys: [' '],
         show: ['Space'],
-        label: 'Preview, refer to agent, open in finder'
+        label: 'Preview, refer to agent, Finder, terminal'
       },
       {
         command: 'newFile',

@@ -1,4 +1,4 @@
-import { Bot, Eye, FolderSearch } from 'lucide-react'
+import { Bot, Eye, FolderOpen, FolderSearch, SquareTerminal } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,20 +11,27 @@ import { ContextMenuItem } from '@/components/ui/context-menu'
 import { focusFileList } from './file-list-focus'
 import {
   FILE_ACTIONS,
+  OUTSIDE_FILE_ACTIONS,
   runFileAction,
   useFileMenu,
   type FileAction,
   type FileTarget
 } from './file-actions'
 
-const ICONS: Record<FileAction, typeof Eye> = { preview: Eye, agent: Bot, finder: FolderSearch }
+const ICONS: Record<FileAction, typeof Eye> = {
+  preview: Eye,
+  agent: Bot,
+  finder: FolderOpen,
+  terminal: SquareTerminal,
+  browser: FolderSearch
+}
 
 // The menu opens from a key the terminal handled, so it does not know to highlight its first row itself.
 const highlight = (row: HTMLElement | null): void => {
   requestAnimationFrame(() => row?.focus())
 }
 
-/** The window Space opens on the highlighted file: arrows and Enter, or 1, 2, 3. */
+/** The window Space opens on the highlighted file: arrows and Enter, or 1 to 4. */
 export function FileActionsMenuHost(): React.JSX.Element | null {
   const menu = useFileMenu((state) => state.menu)
   if (!menu) {
@@ -94,10 +101,12 @@ export function FileActionItems({
   omit,
   ...target
 }: FileTarget & { omit?: FileAction }): React.JSX.Element {
+  const actions = target.browserTabId ? FILE_ACTIONS : OUTSIDE_FILE_ACTIONS
   return (
     <>
-      {FILE_ACTIONS.filter(({ id }) => id !== omit && !(id === 'preview' && target.directory)).map(
-        ({ id, label }) => {
+      {actions
+        .filter(({ id }) => id !== omit && !(id === 'preview' && target.directory))
+        .map(({ id, label }) => {
           const Icon = ICONS[id]
           return (
             <ContextMenuItem
@@ -110,12 +119,10 @@ export function FileActionItems({
               }}
             >
               <Icon />
-              {/* These menus also offer macOS's Finder. */}
-              {id === 'finder' ? 'Open in GlideBox Finder' : label}
+              {label}
             </ContextMenuItem>
           )
-        }
-      )}
+        })}
     </>
   )
 }

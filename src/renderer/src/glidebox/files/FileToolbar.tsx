@@ -121,7 +121,7 @@ export function FileToolbar({ tab, state, view, order, home, narrow }: Props): R
         ))}
       </nav>
       <SearchField tab={tab} query={query} narrow={narrow} />
-      {view === 'gallery' && !narrow ? <TileSizeSlider /> : null}
+      {view === 'gallery' && !narrow ? <TileSizeSlider tabId={tabId} /> : null}
       <div className="gbf-switch" role="radiogroup" aria-label="View">
         {VIEWS.map(({ view: name, label, Icon }) => (
           <BarButton
@@ -218,10 +218,11 @@ function SearchField({
   )
 }
 
-function TileSizeSlider(): React.JSX.Element {
+function TileSizeSlider({ tabId }: { tabId: string }): React.JSX.Element {
   const size = useGlideboxSetting<number>('files.tileSize')
   return (
-    <div className="gbf-slider" title="Tile size">
+    // The handle takes the keyboard when it is dragged; the list gets it back afterwards.
+    <div className="gbf-slider" title="Tile size" onPointerUp={() => focusFileList(tabId)}>
       <Image aria-hidden />
       <Slider
         aria-label="Tile size"

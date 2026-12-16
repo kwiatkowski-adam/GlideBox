@@ -345,6 +345,24 @@
   color: var(--gb-files-folder-color, color-mix(in srgb, var(--f-text) 45%, var(--f-muted)));
 }
 
+/* A character of the bundled Nerd Font, whose box is exactly one font size square. */
+.gbf-glyph {
+  overflow: hidden;
+  font: 400 var(--f-icon) / 1 'Orca Nerd Font Symbols';
+  text-align: center;
+}
+
+.gbf-glyph[data-vivid] {
+  --icon-shade: var(--icon-type);
+
+  color: var(--icon-own, var(--icon-family, var(--icon-shade)));
+}
+
+/* The colours are picked for dark; on light they need more depth to stay readable. */
+:root:not(.dark) .gbf-glyph[data-vivid] {
+  --icon-shade: color-mix(in oklab, var(--icon-type), black 14%);
+}
+
 .gbf-name {
   flex: 1;
   min-width: 0;
@@ -615,6 +633,7 @@
 .gbf-thumbnail > .gbf-icon {
   width: calc(var(--f-icon) * 2);
   height: calc(var(--f-icon) * 2);
+  font-size: calc(var(--f-icon) * 2);
 }
 
 .gbf-thumbnail img {
