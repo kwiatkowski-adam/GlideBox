@@ -163,3 +163,7 @@ ci-shards/
 /.build/windows-native-benchmark/
 
 .local/static-analysis-research/
+
+# GlideBox: spf source, compiler and built program (glidebox/spf/build.sh)
+/.build/spf/
+/resources/glidebox/bin/

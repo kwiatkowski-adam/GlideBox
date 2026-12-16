@@ -65,6 +65,7 @@ type TabBarNewTabMenuBodyProps = {
   onNewBrowserTab: TabBarStaticCreateMenuActions['onNewBrowserTab']
   onNewSimulatorTab: TabBarStaticCreateMenuActions['onNewSimulatorTab']
   onNewFileTab: TabBarStaticCreateMenuActions['onNewFileTab']
+  onNewFileBrowserTab: TabBarStaticCreateMenuActions['onNewFileBrowserTab']
   onOpenFileTab: TabBarStaticCreateMenuActions['onOpenFileTab']
   onOpenEntry: TabBarProps['onOpenEntry']
   bot: Bot | null
@@ -102,6 +103,7 @@ const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
   onNewBrowserTab,
   onNewSimulatorTab,
   onNewFileTab,
+  onNewFileBrowserTab,
   onOpenFileTab,
   onOpenEntry,
   bot,
@@ -130,6 +132,7 @@ const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
     onNewBrowserTab,
     onNewSimulatorTab,
     onNewFileTab,
+    onNewFileBrowserTab,
     onOpenFileTab,
     queueNewActiveTerminalFocusAfterNewTabMenuClose,
     queueTerminalTabFocusAfterNewTabMenuClose,
@@ -155,6 +158,7 @@ const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
     onNewBrowserTab,
     onNewSimulatorTab,
     onNewFileTab,
+    onNewFileBrowserTab,
     onOpenFileTab
   }
 
@@ -329,6 +333,7 @@ export function TabBarNewTabMenuContent({
         onNewBrowserTab={props.onNewBrowserTab}
         onNewSimulatorTab={props.onNewSimulatorTab}
         onNewFileTab={props.onNewFileTab}
+        onNewFileBrowserTab={props.onNewFileBrowserTab}
         onOpenFileTab={
           floatingPanel
             ? () => floatingTerminalCreateActions.openFloatingMarkdownTab(runtime.resolvedGroupId)

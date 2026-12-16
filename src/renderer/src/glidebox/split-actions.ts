@@ -15,9 +15,10 @@ import { activateWorkspaceTab } from '@/lib/keyboard/tab-number-shortcuts'
 import { setGroupRatioThroughLayoutOwner } from '@/runtime/workspace-layout/commands/tab-group-layout-owner-commands'
 import { useAppStore } from '@/store/index'
 import { openNewTerminalTabInWorkspace } from '@/store/terminals/tabs/creation/terminal-active-workspace-creation'
+import { openFileBrowser } from './files/file-browser-tabs'
 import { glideboxSetting } from './glidebox-store'
 
-export type NewSplitContent = 'chooser' | 'terminal' | 'browser' | 'markdown'
+export type NewSplitContent = 'chooser' | 'terminal' | 'browser' | 'markdown' | 'files'
 type Place = { worktreeId: string; groupId: string }
 
 /** The focused split of a workspace; the visible one when none is named. */
@@ -239,6 +240,8 @@ export function openSplit(
         split,
         startupCwd: options.startupCwd
       })
+    } else if (opens === 'files') {
+      openFileBrowser(worktreeId, groupId, { split })
     } else if (opens === 'browser') {
       await state.openNewBrowserTabInActiveWorkspace(groupId, direction)
     } else if (opens === 'markdown') {

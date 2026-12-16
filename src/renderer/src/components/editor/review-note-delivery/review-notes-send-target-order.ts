@@ -6,10 +6,11 @@ export type OrderedSendTarget = {
   agent: DashboardAgentRowData | null
 }
 
-/** Send targets in the worktree's agent-row order, then any targets without a row. */
+/** Send targets in the worktree's agent-row order, then any targets without a row; `onlyAgent` keeps one agent's. */
 export function orderSendTargetsByWorktreeAgentRows(
   sendTargets: NotesSendAgentTarget[],
-  agentRows: DashboardAgentRowData[]
+  agentRows: DashboardAgentRowData[],
+  onlyAgent?: string
 ): OrderedSendTarget[] {
   const targetsByPaneKey = new Map(sendTargets.map((target) => [target.paneKey, target]))
   const usedPaneKeys = new Set<string>()
@@ -30,5 +31,5 @@ export function orderSendTargetsByWorktreeAgentRows(
     }
   }
 
-  return ordered
+  return onlyAgent ? ordered.filter(({ target }) => target.agentType === onlyAgent) : ordered
 }

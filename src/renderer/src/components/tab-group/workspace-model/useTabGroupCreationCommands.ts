@@ -1,3 +1,4 @@
+import { openFileBrowser } from '@/glidebox/files/file-browser-tabs'
 import { toast } from 'sonner'
 import { placeNewTab } from '@/glidebox/open-placement'
 import type { GlideboxTabType } from '../../../../../shared/glidebox/glidebox-options'
@@ -110,6 +111,7 @@ export function useTabGroupCreationCommands({
     newFileTab: async () => {
       await openNewMarkdownInActiveWorkspace(placed('markdown'))
     },
+    newFileBrowserTab: () => openFileBrowser(worktreeId, placed('files')),
     newTerminalTab: () => {
       void openNewTerminalTabInWorkspace(useAppStore.getState, worktreeId, placed('terminal'))
     },

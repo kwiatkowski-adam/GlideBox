@@ -38,6 +38,8 @@ export type QuickLaunchAgentMenuItemsProps = {
   onPromptDelivered?: () => void
   /** Given the launch's own delivery result while the prompt is still on its way. */
   onPromptHandedOff?: (delivered: Promise<unknown>) => void
+  /** Lists just this agent. */
+  onlyAgent?: TuiAgent
   /** Nothing to send: e.g. every note is already on its way, so no agent is started. */
   disabled?: boolean
 }

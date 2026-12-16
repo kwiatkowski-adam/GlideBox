@@ -50,6 +50,7 @@ import {
 } from './file-explorer-row-action-visibility'
 import { copyFileToOsClipboard, downloadRemoteFile } from './file-explorer-row-file-transfer'
 import { fileExplorerNodeTabRelativePath } from '../tree/file-explorer-directory-listing'
+import { FileActionItems } from '@/glidebox/files/FileActionsMenuHost'
 import { appStoreActions } from '@/store/actions'
 
 const isMac = navigator.userAgent.includes('Mac')
@@ -267,6 +268,13 @@ export function FileExplorerRowContextMenu({
         {getRevealInFileManagerLabel(t)}
         {revealBlocked ? <LocalOnlyMenuHint /> : null}
       </ContextMenuItem>
+      {activeWorktreeId && !revealBlocked ? (
+        <FileActionItems
+          worktreeId={activeWorktreeId}
+          paths={[node.path]}
+          directory={node.isDirectory}
+        />
+      ) : null}
       <ContextMenuSeparator />
       <ContextMenuItem disabled={writesBlocked} onSelect={() => onStartRename(node)}>
         <Pencil />

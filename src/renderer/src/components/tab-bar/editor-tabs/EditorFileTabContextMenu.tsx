@@ -20,6 +20,7 @@ import { formatClipboardFilePath } from '@/lib/clipboard/clipboard-file-path'
 import { TabWorkspaceLayoutMenuSection } from '../pane-actions/TabWorkspaceLayoutMenuSection'
 import { CopyTabIdMenuItem } from '../pane-actions/CopyTabIdMenuItem'
 import { isVirtualEditorFile } from '@/store/slices/editor/tabs/editor-tab-content-type'
+import { FileActionItems } from '@/glidebox/files/FileActionsMenuHost'
 import { CloseSplitPaneMenuItem } from '../pane-actions/CloseSplitPaneMenuItem'
 
 type EditorFileTabContextMenuProps = {
@@ -211,6 +212,15 @@ export function EditorFileTabContextMenu({
             {getRevealInFileManagerLabel(t)}
             {revealBlocked ? <LocalOnlyMenuHint /> : null}
           </ContextMenuItem>
+          {revealBlocked ? null : (
+            <FileActionItems
+              worktreeId={file.worktreeId}
+              paths={[file.filePath]}
+              directory={false}
+              // The tab already shows it.
+              omit="preview"
+            />
+          )}
         </>
       )}
     </ContextMenuContent>

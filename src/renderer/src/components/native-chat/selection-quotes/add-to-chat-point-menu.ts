@@ -1,8 +1,15 @@
 // Which Add to chat target list is open at a screen point; kept apart from the menu so editors
 // can open it without loading the menu's components.
+import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { LaunchSource } from '../../../../../shared/telemetry/schemas/telemetry-property-schemas'
 
-export type AddToChatSource = { worktreeId: string; quote: string; launchSource: LaunchSource }
+export type AddToChatSource = {
+  worktreeId: string
+  quote: string
+  launchSource: LaunchSource
+  /** Lists just this agent: GlideBox's "Refer to agent". */
+  onlyAgent?: TuiAgent
+}
 
 type PointMenu = AddToChatSource & { x: number; y: number }
 export type OpenPointMenu = PointMenu & { returnFocus: HTMLElement | null; cancelled: boolean }

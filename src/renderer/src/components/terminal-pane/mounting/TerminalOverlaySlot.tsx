@@ -4,6 +4,7 @@ import { useAppStore } from '../../../store/index'
 import { isProvenProcessExit } from '../../../../../shared/terminal/pty/lifecycle/terminal-exit-cause'
 import { RetainedPaneHost } from '../../tab-group/retained-pane/RetainedPaneHost'
 import type { ActivityTerminalPortalTarget } from '../../activity/terminal-portal/activity-terminal-portal'
+import { FileBrowserFrame } from '@/glidebox/files/FileBrowserFrame'
 import TerminalPane from '../TerminalPane'
 import type { HiddenTerminalPrewarm } from '../controller/terminal-pane-types'
 import { closeTerminalTab } from '../../terminal/tab-lifecycle/terminal-tab-actions'
@@ -114,7 +115,9 @@ export const TerminalOverlaySlot = memo(function TerminalOverlaySlot({
       data-terminal-overlay-tab-id={terminalTabId}
       onFocusOwningGroup={onFocusOwningGroup}
     >
-      {terminalPane}
+      <FileBrowserFrame tabId={terminalTabId} worktreeId={worktreeId}>
+        {terminalPane}
+      </FileBrowserFrame>
     </RetainedPaneHost>
   )
 })

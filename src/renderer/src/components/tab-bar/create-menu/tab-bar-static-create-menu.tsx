@@ -1,5 +1,5 @@
 import React from 'react'
-import { FilePlus, FileText, Globe, Smartphone, TerminalSquare } from 'lucide-react'
+import { FilePlus, FileText, Folder, Globe, Smartphone, TerminalSquare } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { MobileEmulatorTabIntroCallout } from '../../emulator-pane/tab-intro/MobileEmulatorTabIntroCallout'
 import { NewTabMenuTipSlot } from '../menu-fit/NewTabMenuTipSlot'
@@ -31,6 +31,7 @@ export type TabBarStaticCreateMenuActions = Pick<
   | 'onNewBrowserTab'
   | 'onNewSimulatorTab'
   | 'onNewFileTab'
+  | 'onNewFileBrowserTab'
   | 'onOpenFileTab'
 > & {
   /** Which + menu this is; the floating panel leads with Markdown and keeps its own layout. */
@@ -70,6 +71,7 @@ export function TabBarStaticCreateMenu({
     onNewBrowserTab,
     onNewSimulatorTab,
     onNewFileTab,
+    onNewFileBrowserTab,
     onOpenFileTab
   } = props
   const pluginNewFiles = usePluginNewFiles()
@@ -113,6 +115,20 @@ export function TabBarStaticCreateMenu({
             icon: <Globe className={ICON_CLASS} />,
             actionId: 'tab.newBrowser',
             run: onNewBrowserTab
+          }
+        ]
+      : []
+  const fileBrowserItems: TabBarCreateRowItem[] =
+    !terminalOnly && onNewFileBrowserTab
+      ? [
+          {
+            id: 'file-browser',
+            label: 'New File Browser',
+            icon: <Folder className={ICON_CLASS} />,
+            run: () => {
+              queueNewActiveTerminalFocusAfterNewTabMenuClose()
+              onNewFileBrowserTab()
+            }
           }
         ]
       : []
@@ -195,6 +211,7 @@ export function TabBarStaticCreateMenu({
       : [
           ...terminalItems,
           ...browserItems,
+          ...fileBrowserItems,
           ...markdownItems,
           ...openMarkdownItems,
           ...simulatorItems

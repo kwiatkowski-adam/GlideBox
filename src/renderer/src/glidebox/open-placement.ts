@@ -6,6 +6,7 @@ import {
 import type { GlideboxTabType } from '../../../shared/glidebox/glidebox-options'
 import type { Tab } from '../../../shared/workspace-layout/tab-groups/tab-types'
 import type { AppState } from '@/store/types'
+import { isFileBrowserTab } from './files/file-browser-tabs'
 import { glideboxSetting, useGlideboxStore } from './glidebox-store'
 
 const CONTENT: Record<GlideboxTabType, readonly Tab['contentType'][]> = {
@@ -13,6 +14,7 @@ const CONTENT: Record<GlideboxTabType, readonly Tab['contentType'][]> = {
   browser: ['browser'],
   markdown: ['editor'],
   file: ['editor', 'diff'],
+  files: ['terminal'],
   simulator: ['simulator']
 }
 
@@ -25,7 +27,12 @@ export function placeNewTab(
   sourceGroupId: string
 ): string {
   const place = glideboxSetting<string>(`open.${type}`)
-  const tabs = state.unifiedTabsByWorktree[worktreeId] ?? []
+  // A file browser is a terminal tab underneath, but never counts as one here.
+  const tabs = (state.unifiedTabsByWorktree[worktreeId] ?? []).filter(
+    (tab) =>
+      tab.contentType !== 'terminal' ||
+      isFileBrowserTab(worktreeId, tab.entityId) === (type === 'files')
+  )
   const groups = state.groupsByWorktree[worktreeId] ?? []
   const shows = (groupId: string): boolean => {
     const activeId = groups.find((group) => group.id === groupId)?.activeTabId

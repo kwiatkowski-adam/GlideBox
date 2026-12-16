@@ -968,6 +968,8 @@ module.exports = {
         from: 'resources/darwin/bin/orca',
         to: 'bin/orca'
       },
+      { from: 'resources/glidebox/bin/glidebox-spf', to: 'glidebox/glidebox-spf' },
+      { from: 'glidebox/spf/LICENSE-superfile', to: 'glidebox/LICENSE-superfile' },
       {
         from: 'node_modules/@agent-browser/cli-darwin-${arch}/bin/agent-browser',
         to: 'agent-browser-darwin-${arch}'

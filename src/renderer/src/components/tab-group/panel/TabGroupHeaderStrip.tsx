@@ -166,6 +166,7 @@ export function TabGroupHeaderStrip({
               onNewSimulatorTab={commands.newSimulatorTab}
               onOpenEntry={commands.openEntry}
               onNewFileTab={commands.newFileTab}
+              onNewFileBrowserTab={commands.newFileBrowserTab}
               onSetCustomTitle={commands.setTabCustomTitle}
               onSetTabColor={commands.setTabColor}
               onTogglePaneExpand={commands.toggleTerminalPaneExpand}

@@ -86,16 +86,27 @@ With "Reduce motion" on in macOS nothing pulses.
 
 ### Where things open
 
-| Key                    | What                                                                                             | Values                                               | Default |
-| ---------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------- | ------- |
-| `open.newSplit`        | A new split starts with. Automatic: a terminal when you split a terminal, otherwise the chooser. | `auto`, `chooser`, `terminal`, `browser`, `markdown` | `auto`  |
-| `open.side`            | Links and previews open to the. Used when the workspace has no second split yet.                 | `right`, `left`, `down`, `up`                        | `right` |
-| `open.terminal`        | Terminal                                                                                         | `same`, `last`, `right`, `left`, `down`, `up`        | `same`  |
-| `open.browser`         | Browser                                                                                          | `same`, `last`, `right`, `left`, `down`, `up`        | `same`  |
-| `open.markdown`        | New markdown file                                                                                | `same`, `last`, `right`, `left`, `down`, `up`        | `same`  |
-| `open.file`            | File from the file list                                                                          | `same`, `last`, `right`, `left`, `down`, `up`        | `same`  |
-| `open.simulator`       | Mobile emulator                                                                                  | `same`, `last`, `right`, `left`, `down`, `up`        | `right` |
-| `splits.terminalPanes` | Split terminals inside one tab. Orca's older behaviour. Those panes can only hold terminals.     | `true`, `false`                                      | `false` |
+| Key                    | What                                                                                             | Values                                                        | Default |
+| ---------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- | ------- |
+| `open.newSplit`        | A new split starts with. Automatic: a terminal when you split a terminal, otherwise the chooser. | `auto`, `chooser`, `terminal`, `browser`, `markdown`, `files` | `auto`  |
+| `open.side`            | Links and previews open to the. Used when the workspace has no second split yet.                 | `right`, `left`, `down`, `up`                                 | `right` |
+| `open.terminal`        | Terminal                                                                                         | `same`, `last`, `right`, `left`, `down`, `up`                 | `same`  |
+| `open.browser`         | Browser                                                                                          | `same`, `last`, `right`, `left`, `down`, `up`                 | `same`  |
+| `open.markdown`        | New markdown file                                                                                | `same`, `last`, `right`, `left`, `down`, `up`                 | `same`  |
+| `open.file`            | File from the file list                                                                          | `same`, `last`, `right`, `left`, `down`, `up`                 | `same`  |
+| `open.files`           | File browser                                                                                     | `same`, `last`, `right`, `left`, `down`, `up`                 | `same`  |
+| `open.simulator`       | Mobile emulator                                                                                  | `same`, `last`, `right`, `left`, `down`, `up`                 | `right` |
+| `splits.terminalPanes` | Split terminals inside one tab. Orca's older behaviour. Those panes can only hold terminals.     | `true`, `false`                                               | `false` |
+
+### File browser
+
+| Key                 | What                                                                                                | Values                          | Default |
+| ------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------- | ------- |
+| `files.openIn`      | An opened file goes to its own split, one split shared by all files, or the file browser's split    | `own`, `shared`, `same`         | `own`   |
+| `files.preview`     | Preview of the highlighted file. Automatic: beside the list when there is room, otherwise below it. | `auto`, `right`, `below`, `off` | `auto`  |
+| `files.previewSize` | Preview size. Dragging the divider changes it too.                                                  | 20–80 %                         | `50`    |
+
+The keys inside the file browser are in [FILES.md](FILES.md).
 
 ### Text
 
@@ -117,16 +128,16 @@ In "Where things open", `same` is the focused split, `last` is the split that ho
 
 All can be changed in **Settings > Shortcuts**, group "Splits". They work from every tab type, web pages included.
 
-| Keys                        | Does                                                                                           |
-| --------------------------- | ---------------------------------------------------------------------------------------------- |
-| `Cmd+D` / `Cmd+Shift+D`     | Split right / down                                                                             |
-| `Cmd+Alt+Shift+Left` / `Up` | Split left / up                                                                                |
-| `Cmd+Ctrl+Arrow`            | Focus the split on that side                                                                   |
-| `Cmd+Ctrl+Shift+Arrow`      | Move the tab to the split on that side, or into a new one at the edge                          |
-| `Ctrl+Alt+Shift+Arrow`      | Swap two splits                                                                                |
-| `Ctrl+Alt+Arrow`            | Move the divider                                                                               |
-| `Cmd+Ctrl+=`                | Make all splits the same size                                                                  |
-| no keys set                 | New terminal, browser or markdown file in a split on any side; turn terminal panes into splits |
+| Keys                        | Does                                                                                                         |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `Cmd+D` / `Cmd+Shift+D`     | Split right / down                                                                                           |
+| `Cmd+Alt+Shift+Left` / `Up` | Split left / up                                                                                              |
+| `Cmd+Ctrl+Arrow`            | Focus the split on that side                                                                                 |
+| `Cmd+Ctrl+Shift+Arrow`      | Move the tab to the split on that side, or into a new one at the edge                                        |
+| `Ctrl+Alt+Shift+Arrow`      | Swap two splits                                                                                              |
+| `Ctrl+Alt+Arrow`            | Move the divider                                                                                             |
+| `Cmd+Ctrl+=`                | Make all splits the same size                                                                                |
+| no keys set                 | New terminal, browser, markdown file or file browser in a split on any side; turn terminal panes into splits |
 
 `Cmd+D` no longer selects the next match in the file editor. Windows and Linux have no keys set for the new commands.
 

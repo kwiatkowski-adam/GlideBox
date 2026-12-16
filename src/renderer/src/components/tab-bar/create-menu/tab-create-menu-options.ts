@@ -8,6 +8,7 @@ export type TabCreateMenuOptionKind =
   | 'go-to-simulator'
   | 'new-browser'
   | 'new-markdown'
+  | 'new-file-browser'
   | 'new-simulator'
   | 'new-terminal'
   | 'new-terminal-shell'
@@ -37,6 +38,7 @@ export type TabCreateMenuOption = {
 export type TabCreateMenuOptionsContext = {
   hasNewBrowser: boolean
   hasNewMarkdown: boolean
+  hasNewFileBrowser?: boolean
   hasOpenMarkdown: boolean
   hasSimulator: boolean
   simulatorIsGoTo: boolean
@@ -133,6 +135,15 @@ export function buildTabCreateMenuOptions(
         t('auto.components.tab.bar.tab.create.menu.options.c87ad57785', 'browser tab'),
         t('auto.components.tab.bar.tab.create.menu.options.cce7ef1d2c', 'web')
       ]
+    })
+  }
+
+  if (context.hasNewFileBrowser) {
+    options.push({
+      id: 'new-file-browser',
+      kind: 'new-file-browser',
+      label: 'New File Browser',
+      keywords: ['file browser', 'finder', 'files', 'folder', 'spf', 'superfile']
     })
   }
 

@@ -43,6 +43,7 @@ export function useTabBarCreateMenuController({
   onNewBrowserTab,
   onNewSimulatorTab,
   onNewFileTab,
+  onNewFileBrowserTab,
   onOpenFileTab,
   queueNewActiveTerminalFocusAfterNewTabMenuClose,
   queueTerminalTabFocusAfterNewTabMenuClose,
@@ -71,6 +72,7 @@ export function useTabBarCreateMenuController({
   onNewBrowserTab: () => void
   onNewSimulatorTab?: () => void
   onNewFileTab?: () => void
+  onNewFileBrowserTab?: () => void
   onOpenFileTab?: () => void
 } & Pick<
   TabBarCreateMenuShell,
@@ -135,6 +137,7 @@ export function useTabBarCreateMenuController({
         windowsShellEntries,
         hasNewBrowser: !terminalOnly && managedBrowserCreationEnabled,
         hasNewMarkdown: !terminalOnly && Boolean(onNewFileTab),
+        hasNewFileBrowser: !terminalOnly && Boolean(onNewFileBrowserTab),
         hasOpenMarkdown: !terminalOnly && Boolean(onOpenFileTab),
         hasSimulator:
           !terminalOnly &&
@@ -148,6 +151,7 @@ export function useTabBarCreateMenuController({
       managedBrowserCreationEnabled,
       mobileEmulatorCreationEnabled,
       onNewFileTab,
+      onNewFileBrowserTab,
       onNewSimulatorTab,
       onOpenFileTab,
       terminalOnly,
@@ -180,6 +184,10 @@ export function useTabBarCreateMenuController({
         break
       case 'new-browser':
         onNewBrowserTab()
+        break
+      case 'new-file-browser':
+        queueNewActiveTerminalFocusAfterNewTabMenuClose()
+        onNewFileBrowserTab?.()
         break
       case 'new-markdown':
         onNewFileTab?.()

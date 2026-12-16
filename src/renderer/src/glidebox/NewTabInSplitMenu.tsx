@@ -5,6 +5,7 @@ import {
   ArrowUp,
   Columns2,
   FileText,
+  Folder,
   Globe,
   LayoutGrid,
   SplitSquareHorizontal,
@@ -20,6 +21,7 @@ import { openSplit, type NewSplitContent } from './split-actions'
 const CONTENT: readonly [NewSplitContent, string, typeof Globe][] = [
   ['terminal', 'Terminal', SquareTerminal],
   ['browser', 'Browser', Globe],
+  ['files', 'File browser', Folder],
   ['markdown', 'Markdown file', FileText],
   ['chooser', 'Choose there', LayoutGrid]
 ]

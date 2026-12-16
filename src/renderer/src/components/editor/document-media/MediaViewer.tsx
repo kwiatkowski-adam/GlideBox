@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import type { RuntimeFileReadArgs } from '@/runtime/files/runtime-file-client-types'
+import { QuickLookPicture } from '@/glidebox/files/QuickLookPicture'
 import { BinaryFileDefaultAppButton } from './BinaryFileDefaultAppButton'
 import {
   mediaPlaybackStateCache,
@@ -26,6 +27,7 @@ export default function MediaViewer({
   const t = useTranslate()
   const mediaRef = useRef<HTMLMediaElement>(null)
   const [failed, setFailed] = useState(false)
+  const [soundOnly, setSoundOnly] = useState(false)
   useEffect(() => {
     const media = mediaRef.current
     if (!media) {
@@ -50,6 +52,10 @@ export default function MediaViewer({
         media.currentTime = Math.min(saved.currentTime, media.duration)
       }
     }
+    // ProRes and DNxHR play their sound here with no picture.
+    const noticeMissingPicture = (): void =>
+      setSoundOnly(media instanceof HTMLVideoElement && media.videoWidth === 0)
+    media.addEventListener('loadedmetadata', noticeMissingPicture)
     media.addEventListener('volumechange', saveVolume)
     media.addEventListener('loadedmetadata', restorePlayback, { once: true })
     // Strict Mode replays cleanup while retaining the DOM element.
@@ -57,6 +63,7 @@ export default function MediaViewer({
     return () => {
       media.removeEventListener('volumechange', saveVolume)
       media.removeEventListener('loadedmetadata', restorePlayback)
+      media.removeEventListener('loadedmetadata', noticeMissingPicture)
       // volumechange is queued, so a change made right before leaving may not have fired yet.
       if (media.volume !== lastSyncedVolume.volume || media.muted !== lastSyncedVolume.muted) {
         saveVolume()
@@ -86,7 +93,8 @@ export default function MediaViewer({
   }
   return (
     <div className="flex h-full min-h-0 flex-col bg-background" data-orca-media-viewer>
-      <div className="flex min-h-0 flex-1 items-center justify-center p-4">
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 p-4">
+        {failed || soundOnly ? <QuickLookPicture path={filePath} fallback={null} /> : null}
         {failed ? (
           <p className="text-sm text-muted-foreground" role="alert">
             {t(
@@ -97,8 +105,17 @@ export default function MediaViewer({
         ) : mimeType.startsWith('audio/') ? (
           <audio {...playerProps} className="w-full max-w-lg" />
         ) : (
-          <video {...playerProps} playsInline className="max-h-full max-w-full" />
+          <video
+            {...playerProps}
+            playsInline
+            className={soundOnly ? 'h-10 w-full max-w-lg shrink-0' : 'max-h-full max-w-full'}
+          />
         )}
+        {soundOnly && !failed ? (
+          <p className="text-sm text-muted-foreground">
+            This video codec plays sound only here. The picture is a still from macOS.
+          </p>
+        ) : null}
       </div>
       {source && !isPairedWebClientWindow() && (
         <div className="flex items-center justify-end border-t px-3 py-2">

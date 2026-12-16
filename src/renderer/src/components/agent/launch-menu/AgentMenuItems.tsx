@@ -79,7 +79,12 @@ function QuickLaunchAgentMenuItemsInner(props: QuickLaunchAgentMenuItemsProps): 
   const detectionTarget = useAgentDetectionTargetForWorktree(props.worktreeId)
   const model = useNewTabAgentMenuRows(props.worktreeId, true, detectionTarget)
   const runLaunch = useTabAgentMenuLaunch(props)
-  return <ProjectedAgentMenuItems {...props} model={model} runLaunch={runLaunch} />
+  const { onlyAgent } = props
+  const listed =
+    onlyAgent && model.state === 'settled'
+      ? { ...model, rows: model.rows.filter((row) => row.agent === onlyAgent) }
+      : model
+  return <ProjectedAgentMenuItems {...props} model={listed} runLaunch={runLaunch} />
 }
 
 export function ProjectedAgentMenuItems({

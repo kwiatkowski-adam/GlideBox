@@ -16,7 +16,7 @@ On a new machine, the first build also needs `pnpm install`, `pnpm -C mobile ins
 glidebox/build.sh
 ```
 
-It ends with `BUILD_OK` and writes `dist/mac-arm64/GlideBox.app`. Quit GlideBox before replacing a copy in Applications. The app is signed only for this Mac, so macOS may ask for permissions again after a rebuild.
+It ends with `BUILD_OK` and writes `dist/mac-arm64/GlideBox.app`. Do not build over a GlideBox that is open: use `glidebox/build.sh dist/next`, quit GlideBox, then swap the app. Quit it before replacing a copy in Applications too. The file browser's program is built first, see [FILES.md](FILES.md). The app is signed only for this Mac, so macOS may ask for permissions again after a rebuild.
 
 ## Test
 

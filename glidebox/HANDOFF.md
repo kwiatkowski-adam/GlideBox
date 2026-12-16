@@ -8,13 +8,14 @@ GlideBox is a personal coding app made from Orca. **Every tab, of any type, can 
 | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | [VISION.md](VISION.md)                                                             | The idea, the core rule, decisions and their reasons, roadmap, open questions |
 | [SETTINGS.md](SETTINGS.md)                                                         | Every option in the settings file, shortcuts, mouse gestures                  |
+| [FILES.md](FILES.md)                                                               | The file browser: keys, menu, how it is built                                 |
 | [ARCHITECTURE.md](ARCHITECTURE.md)                                                 | Where the code is, and what cost time to learn                                |
 | [WORKFLOW.md](WORKFLOW.md)                                                         | Build, test, take updates from Orca                                           |
 | [../docs/designs/glidebox-tab-control.md](../docs/designs/glidebox-tab-control.md) | The approved design                                                           |
 
 ## Where it stands
 
-Stages 1 to 3 are built: the separate app, equal tabs, and custom layout and theme. Dragging is animated, and a tab held at an outer edge takes that whole side. A split whose agent finished or needs input gets a ring. Based on Orca commit `a23293adc0`.
+Stages 1 to 4 are built: the separate app, equal tabs, custom layout and theme, and the file browser. Dragging is animated, and a tab held at an outer edge takes that whole side. A split whose agent finished or needs input gets a ring. Based on Orca commit `a23293adc0`.
 
 Checked in a hidden app:
 
@@ -25,10 +26,12 @@ Checked in a hidden app:
 - Terminal panes turn into splits with the same sessions.
 - Tab bar on every side, gaps, corners, focus border, colours and the Settings page change the open app. So does editing the file by hand. A broken file keeps the last good look.
 - A mixed layout with its sizes comes back after a restart.
+- The file browser: open from the `+` menu, path bar, previews of code, markdown, images, video, PSD, Word and ProRes stills, files into their own splits, the `Space` menu by keys, the path arriving in a running agent's prompt, the menu on an open file's tab and on a file in the side panel, and a reloaded window. The agent was a stand-in program named `claude`.
 - 2,146 unit tests beside the changed files pass. The packaged app starts and reads the settings file.
 
 Not checked:
 
+- "Refer to agent" with a real Claude, and with "New agent". The menu on links in a terminal or chat.
 - How the drag animation feels on a busy workspace, with many splits and heavy web pages.
 - Every pair of tab types by drag. Diff, emulator and agent chat tabs in the new commands.
 - Many tabs in a side tab bar, where Orca only draws the tabs it thinks are visible.
@@ -40,12 +43,13 @@ Not checked:
 - For about 0.1 s after a tab opens it can still take the keyboard, so two shortcuts faster than that may act on the wrong split.
 - Two splits cannot be swapped while one of them is empty.
 - Many texts still say "Orca", and new GlideBox texts are English only.
+- The file browser shows this computer's files only, and is built for Apple Silicon only.
 - There is no Apple certificate, so macOS may ask for permissions again after each build.
 - GlideBox and Orca share the Claude and Codex hook scripts in `~/.orca`. The app started last writes its own version.
 
 ## Next
 
 1. Use it daily for a while and collect what gets in the way.
-2. Stage 4, agent layout commands. Plan: let the `glidebox` command line read the layout and run the actions in `split-actions.ts`. Settle the agent-teams question in `VISION.md` first.
+2. Stage 5, agent layout commands. Plan: let the `glidebox` command line read the layout and run the actions in `split-actions.ts`. Settle the agent-teams question in `VISION.md` first.
 3. First merge from Orca, following `WORKFLOW.md`. The longer it waits, the harder it gets.
 4. Then Scenes, then canvas.

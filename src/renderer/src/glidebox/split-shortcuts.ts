@@ -26,7 +26,8 @@ const RUN: Record<SplitCommand, (direction: SplitDirection) => Run> = {
   resize: (direction) => (place) => moveDivider(place, direction),
   newTerminal: (direction) => (place) => openSplit(place, direction, 'terminal'),
   newBrowser: (direction) => (place) => openSplit(place, direction, 'browser'),
-  newMarkdown: (direction) => (place) => openSplit(place, direction, 'markdown')
+  newMarkdown: (direction) => (place) => openSplit(place, direction, 'markdown'),
+  newFiles: (direction) => (place) => openSplit(place, direction, 'files')
 }
 
 const ACTIONS: readonly (readonly [SplitActionId, Run])[] = [

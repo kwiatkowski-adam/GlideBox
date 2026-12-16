@@ -1,3 +1,4 @@
+import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import {
   useAppStateValue,
   useAppStateView,
@@ -30,6 +31,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator
 } from '@/components/ui/dropdown-menu'
+import { SendMenuHeading } from '@/glidebox/files/SendMenuHeading'
 import { focusTerminalTabSurface } from '@/components/terminal-pane/input/focus/focus-terminal-tab-surface'
 import '@/lib/agent-session/messaging/terminal/active-agent-note-send'
 import {
@@ -68,13 +70,16 @@ export function ReviewNotesSendMenuContent({
   canSendPrompt,
   onPromptDelivered,
   onPromptHandedOff,
-  mode = 'send'
+  mode = 'send',
+  onlyAgent
 }: {
   worktreeId: string
   groupId: string
   prompt: string
   /** 'add-to-chat' puts the prompt where the picked or new agent takes input, never sending it. */
   mode?: 'send' | 'add-to-chat'
+  /** Lists just this agent, running or new. */
+  onlyAgent?: TuiAgent
   promptDelivery?: 'auto-submit' | 'draft' | 'submit-after-ready'
   launchSource?: LaunchSource
   canSendPrompt?: () => boolean
@@ -146,8 +151,8 @@ export function ReviewNotesSendMenuContent({
   }, [worktreeId, chatNames])
   const sendTargets = useAppStateValueWithHostStatuses(selectTargets)
   const orderedSendTargets = useMemo(
-    () => orderSendTargetsByWorktreeAgentRows(sendTargets, agentRows),
-    [agentRows, sendTargets]
+    () => orderSendTargetsByWorktreeAgentRows(sendTargets, agentRows, onlyAgent),
+    [agentRows, onlyAgent, sendTargets]
   )
 
   const runNotesSend = useCallback(
@@ -252,11 +257,7 @@ export function ReviewNotesSendMenuContent({
 
   return (
     <>
-      <DropdownMenuLabel>
-        {mode === 'add-to-chat'
-          ? t('components.native-chat.addSelectionToChat', 'Add to chat')
-          : t('auto.components.editor.ReviewNotesSendMenuContent.03378aea75', 'Send notes to')}
-      </DropdownMenuLabel>
+      <SendMenuHeading mode={mode} referring={Boolean(onlyAgent)} />
       {orderedSendTargets.map(({ target, agent }) => {
         const itemProps = {
           target,
@@ -285,6 +286,7 @@ export function ReviewNotesSendMenuContent({
         onPromptDelivered={onPromptDelivered}
         onPromptHandedOff={onPromptHandedOff}
         disabled={!hasPrompt}
+        onlyAgent={onlyAgent}
       />
     </>
   )

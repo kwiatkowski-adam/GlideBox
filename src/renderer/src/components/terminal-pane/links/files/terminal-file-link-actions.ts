@@ -1,3 +1,4 @@
+import { fileLinkActions } from '@/glidebox/files/file-actions'
 import {
   buildHttpLinkActions,
   httpLinkDestinationLabel
@@ -220,7 +221,12 @@ export function buildFileLinkActions(
             })
         }
       : null
-  const secondaryActions = [downloadRow, openInGroupRow, revealRow].filter((row) => row !== null)
+  const secondaryActions = [
+    downloadRow,
+    openInGroupRow,
+    revealRow,
+    ...(canReveal ? fileLinkActions(deps.worktreeId, mappedPath) : [])
+  ].filter((row) => row !== null)
   const canPreviewRemoteHtml =
     !worktreeRoot &&
     !canOpenWithSystemDefault &&

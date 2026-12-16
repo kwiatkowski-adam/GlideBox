@@ -1,0 +1,397 @@
+diff --git a/src/cmd/main.go b/src/cmd/main.go
+index 5e9eb0f..1350814 100644
+--- a/src/cmd/main.go
++++ b/src/cmd/main.go
+@@ -149,18 +149,14 @@ func spfAppAction(_ context.Context, c *cli.Command) error {
+ 
+ 	InitConfigFile()
+ 
+-	firstUse := checkFirstUse()
+-
+-	p := tea.NewProgram(internal.InitialModel(firstPanelPaths, firstUse))
++	p := tea.NewProgram(internal.InitialModel(firstPanelPaths, false))
+ 	if _, err := p.Run(); err != nil {
+ 		utils.PrintfAndExitf("Alas, there's been an error: %v", err)
+ 	}
+ 
+ 	// This must be after calling internal.InitialModel()
+ 	// so that we know `common.Config` is loaded
+-	// Should not be a goroutine, Otherwise the main
+-	// goroutine will exit first, and this will not be able to finish
+-	CheckForUpdates()
++	// GlideBox ships its own copy, so there is no update to look for.
+ 
+ 	if variable.PrintLastDir {
+ 		fmt.Println(variable.LastDir)
+diff --git a/src/internal/glidebox.go b/src/internal/glidebox.go
+new file mode 100644
+index 0000000..cb3d3f9
+--- /dev/null
++++ b/src/internal/glidebox.go
+@@ -0,0 +1,168 @@
++package internal
++
++// Everything GlideBox adds to superfile. GlideBox draws its own frame and previews around it, so
++// superfile tells it what is highlighted and hands over opening files. Messages to GlideBox are
++// OSC 7717 sequences holding base64 JSON; messages from it are pastes that start with "glidebox:".
++
++import (
++	"encoding/base64"
++	"encoding/json"
++	"log/slog"
++	"os"
++	"path/filepath"
++	"strings"
++	"time"
++
++	tea "charm.land/bubbletea/v2"
++
++	"github.com/yorukot/superfile/src/internal/ui/filepanel"
++)
++
++const (
++	glideboxMessage     = "glidebox:"
++	glideboxDoubleClick = 400 * time.Millisecond
++)
++
++type glideboxState struct {
++	pending   string
++	last      string
++	clickItem string
++	clickTime time.Time
++}
++
++type glideboxEvent struct {
++	Event     string   `json:"event"`
++	Folder    string   `json:"folder"`
++	Path      string   `json:"path,omitempty"`
++	Directory bool     `json:"directory,omitempty"`
++	Selected  []string `json:"selected,omitempty"`
++	Row       int      `json:"row"`
++	Column    int      `json:"column"`
++}
++
++// glideboxReport sends a waiting request (open, menu, preview), or the highlighted item if it changed.
++func (m *model) glideboxReport() tea.Cmd {
++	panel := m.getFocusedFilePanel()
++	event := glideboxEvent{Event: "focus", Folder: panel.Location, Column: m.sidebarModel.GlideboxWidth()}
++	for i := range m.fileModel.FocusedPanelIndex {
++		event.Column += m.fileModel.FilePanels[i].GetWidth()
++	}
++	if !panel.EmptyOrInvalid() {
++		item := panel.GetFocusedItem()
++		event.Path = item.Location
++		event.Directory = item.Directory
++		event.Row = panel.GlideboxCursorRow()
++	}
++	if panel.PanelMode == filepanel.SelectMode && panel.SelectedCount() > 0 {
++		event.Selected = panel.GetSelectedLocationsSortedAsVisible()
++	}
++	focus, err := json.Marshal(event)
++	if err != nil {
++		slog.Error("Error while reporting to GlideBox", "error", err)
++		return nil
++	}
++	message := focus
++	if m.glidebox.pending != "" {
++		event.Event = m.glidebox.pending
++		m.glidebox.pending = ""
++		if message, err = json.Marshal(event); err != nil {
++			return nil
++		}
++	} else if string(focus) == m.glidebox.last {
++		return nil
++	}
++	m.glidebox.last = string(focus)
++	return tea.Raw("\x1b]7717;" + base64.StdEncoding.EncodeToString(message) + "\x07")
++}
++
++// glideboxReceive handles a message from GlideBox; false means it was an ordinary paste.
++func (m *model) glideboxReceive(content string) bool {
++	message, found := strings.CutPrefix(content, glideboxMessage)
++	if !found {
++		return false
++	}
++	m.glidebox.last = ""
++	encoded, found := strings.CutPrefix(message, "go:")
++	if !found || m.glideboxBusy() {
++		return true
++	}
++	path, err := base64.StdEncoding.DecodeString(encoded)
++	if err != nil {
++		return true
++	}
++	m.glideboxGo(string(path))
++	return true
++}
++
++// glideboxGo shows a folder, or a file highlighted in its folder.
++func (m *model) glideboxGo(path string) {
++	info, err := os.Stat(path)
++	if err != nil {
++		return
++	}
++	panel := m.getFocusedFilePanel()
++	m.focusPanel = nonePanelFocus
++	panel.IsFocused = true
++	folder := path
++	if !info.IsDir() {
++		folder = filepath.Dir(path)
++	}
++	if err = m.updateCurrentFilePanelDir(folder); err != nil {
++		slog.Error("Error while going to a folder for GlideBox", "error", err)
++		return
++	}
++	if !info.IsDir() {
++		panel.TargetFile = filepath.Base(path)
++	}
++	panel.UpdateElementsIfNeeded(true, m.fileModel.DisplayDotFiles)
++}
++
++// glideboxBusy is true while superfile shows a dialog or takes typed text.
++func (m *model) glideboxBusy() bool {
++	return m.firstUse || m.spfError.IsOpen() || m.typingModal.open || m.promptModal.IsOpen() ||
++		m.zoxideModal.IsOpen() || m.notifyModel.IsOpen() || m.fileModel.Renaming ||
++		m.sidebarModel.IsRenaming() || m.sortModal.IsOpen() || m.helpMenu.IsOpen()
++}
++
++// glideboxClick highlights what was clicked; a second click opens it and a right click asks for the menu.
++func (m *model) glideboxClick(msg tea.MouseClickMsg) {
++	if m.glideboxBusy() || (msg.Button != tea.MouseLeft && msg.Button != tea.MouseRight) {
++		return
++	}
++	left := m.sidebarModel.GlideboxWidth()
++	if msg.X < left {
++		if m.sidebarModel.GlideboxSelectAt(msg.Y, m.focusPanel == sidebarFocus) {
++			m.sidebarSelectDirectory()
++		}
++		return
++	}
++	for i := range m.fileModel.FilePanels {
++		panel := &m.fileModel.FilePanels[i]
++		left += panel.GetWidth()
++		if msg.X >= left {
++			continue
++		}
++		item := panel.GlideboxItemAt(msg.Y)
++		if item < 0 {
++			return
++		}
++		if m.getFocusedFilePanel().SearchBar.Focused() {
++			m.confirmSearch()
++		}
++		m.focusPanel = nonePanelFocus
++		m.fileModel.MoveFocusedPanelBy(i - m.fileModel.FocusedPanelIndex)
++		panel.SetCursorPosition(item)
++		location := panel.GetFocusedItem().Location
++		switch {
++		case msg.Button == tea.MouseRight:
++			m.glidebox.pending = "menu"
++		case m.glidebox.clickItem == location && time.Since(m.glidebox.clickTime) < glideboxDoubleClick:
++			m.glidebox.clickItem = ""
++			m.enterPanel()
++		default:
++			m.glidebox.clickItem = location
++			m.glidebox.clickTime = time.Now()
++		}
++		return
++	}
++}
+diff --git a/src/internal/handle_panel_movement.go b/src/internal/handle_panel_movement.go
+index f16d5f6..567a7d0 100644
+--- a/src/internal/handle_panel_movement.go
++++ b/src/internal/handle_panel_movement.go
+@@ -64,7 +64,7 @@ func (m *model) enterPanel() {
+ 		// Continue with preview if file is not writable
+ 		slog.Error("Error while writing to chooser file, continuing with file open", "error", chooserErr)
+ 	}
+-	m.executeOpenCommand()
++	m.glidebox.pending = "open"
+ }
+ 
+ func (m *model) executeOpenCommand() {
+diff --git a/src/internal/key_function.go b/src/internal/key_function.go
+index 60582b8..d468f16 100644
+--- a/src/internal/key_function.go
++++ b/src/internal/key_function.go
+@@ -24,6 +24,9 @@ import (
+ // updates and fixes in key handling code
+ func (m *model) mainKey(msg string) tea.Cmd { //nolint: gocyclo,cyclop,funlen,gocognit // See above
+ 	switch {
++	case msg == "space" && m.focusPanel == nonePanelFocus:
++		m.glidebox.pending = "menu"
++
+ 	// If move up Key is pressed, check the current state and executes
+ 	case slices.Contains(common.Hotkeys.ListUp, msg):
+ 		switch m.focusPanel {
+@@ -102,7 +105,7 @@ func (m *model) mainKey(msg string) tea.Cmd { //nolint: gocyclo,cyclop,funlen,go
+ 		}
+ 		return cmd
+ 	case slices.Contains(common.Hotkeys.ToggleFilePreviewPanel, msg):
+-		return m.fileModel.ToggleFilePreviewPanel()
++		m.glidebox.pending = "preview"
+ 
+ 	case slices.Contains(common.Hotkeys.FocusOnSidebar, msg):
+ 		m.focusOnSideBar()
+@@ -158,7 +161,7 @@ func (m *model) mainKey(msg string) tea.Cmd { //nolint: gocyclo,cyclop,funlen,go
+ 		m.getFocusedFilePanel().ToggleReverseSort()
+ 
+ 	case slices.Contains(common.Hotkeys.OpenFileWithEditor, msg):
+-		return m.openFileWithEditor()
++		m.glidebox.pending = "open"
+ 
+ 	case slices.Contains(common.Hotkeys.OpenCurrentDirectoryWithEditor, msg):
+ 		return m.openDirectoryWithEditor()
+diff --git a/src/internal/model.go b/src/internal/model.go
+index 7e420b7..32ab51f 100644
+--- a/src/internal/model.go
++++ b/src/internal/model.go
+@@ -4,6 +4,7 @@ import (
+ 	"errors"
+ 	"log/slog"
+ 	"os"
++	"path/filepath"
+ 	"reflect"
+ 	"slices"
+ 	"strings"
+@@ -62,6 +63,10 @@ func (m *model) Init() tea.Cmd {
+ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+ 	slog.Debug("model.Update() called", "msgType", reflect.TypeOf(msg))
+ 
++	if paste, ok := msg.(tea.PasteMsg); ok && m.glideboxReceive(paste.Content) {
++		return m, m.glideboxReport()
++	}
++
+ 	var sidebarCmd, inputCmd, updateCmd, panelCmd,
+ 		metadataCmd, filePreviewCmd, helpMenuCmd, resizeCmd tea.Cmd
+ 
+@@ -108,10 +113,14 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+ 	metadataCmd = m.getMetadataCmd()
+ 
+ 	return m, tea.Batch(sidebarCmd, helpMenuCmd, inputCmd, updateCmd,
+-		panelCmd, metadataCmd, filePreviewCmd, resizeCmd)
++		panelCmd, metadataCmd, filePreviewCmd, resizeCmd, m.glideboxReport())
+ }
+ 
+ func (m *model) handleMouseMsg(msg tea.MouseMsg) {
++	if click, ok := msg.(tea.MouseClickMsg); ok {
++		m.glideboxClick(click)
++		return
++	}
+ 	msgStr := msg.String()
+ 	if msgStr == "wheelup" || msgStr == "wheeldown" {
+ 		wheelMainAction(msgStr, m)
+@@ -508,7 +517,7 @@ func (m *model) View() tea.View {
+ 	v := tea.NewView(m.viewContent())
+ 	v.AltScreen = true
+ 	v.MouseMode = tea.MouseModeCellMotion
+-	v.WindowTitle = "superfile"
++	v.WindowTitle = filepath.Base(m.getFocusedFilePanel().Location)
+ 	return v
+ }
+ 
+diff --git a/src/internal/type.go b/src/internal/type.go
+index 6ff3d4a..7abe5f0 100644
+--- a/src/internal/type.go
++++ b/src/internal/type.go
+@@ -51,6 +51,8 @@ const (
+ // issues like race conditions and whatnot, which are hidden since we are creating
+ // new model in each tea update.
+ type model struct {
++	glidebox glideboxState
++
+ 	// Main Panels
+ 	fileModel       filemodel.Model
+ 	sidebarModel    sidebar.Model
+diff --git a/src/internal/ui/filepanel/glidebox.go b/src/internal/ui/filepanel/glidebox.go
+new file mode 100644
+index 0000000..2767f0e
+--- /dev/null
++++ b/src/internal/ui/filepanel/glidebox.go
+@@ -0,0 +1,27 @@
++package filepanel
++
++import "github.com/yorukot/superfile/src/internal/common"
++
++// GlideboxFirstRow is the screen row of the first item: border, path, divider, search bar, headers.
++func (m *Model) GlideboxFirstRow() int {
++	row := contentPadding + common.BorderPadding/2
++	if m.NeedRenderHeaders() {
++		row += ColumnHeaderHeight
++	}
++	return row
++}
++
++// GlideboxItemAt gives the item drawn on a screen row, or -1.
++func (m *Model) GlideboxItemAt(row int) int {
++	line := row - m.GlideboxFirstRow()
++	item := m.renderIndex + line
++	if line < 0 || line >= m.PanelElementHeight() || item >= m.ElemCount() {
++		return -1
++	}
++	return item
++}
++
++// GlideboxCursorRow is the screen row the highlighted item is drawn on.
++func (m *Model) GlideboxCursorRow() int {
++	return m.GlideboxFirstRow() + m.cursor - m.renderIndex
++}
+diff --git a/src/internal/ui/preview/model.go b/src/internal/ui/preview/model.go
+index 3eb616f..7f3c537 100644
+--- a/src/internal/ui/preview/model.go
++++ b/src/internal/ui/preview/model.go
+@@ -3,8 +3,6 @@ package preview
+ import (
+ 	"log/slog"
+ 
+-	"github.com/yorukot/superfile/src/internal/common"
+-
+ 	filepreview "github.com/yorukot/superfile/src/pkg/file_preview"
+ )
+ 
+@@ -31,7 +29,7 @@ func New() Model {
+ 	}
+ 
+ 	return Model{
+-		open: common.Config.DefaultOpenFilePreview,
++		open: false, // GlideBox draws the preview
+ 		// TODO: This causes unnecessary terminal cell size detection
+ 		// logs in tests, we should not be initializing it in tests
+ 		// when  `DefaultOpenFilePreview` is false
+diff --git a/src/internal/ui/sidebar/glidebox.go b/src/internal/ui/sidebar/glidebox.go
+new file mode 100644
+index 0000000..c11480e
+--- /dev/null
++++ b/src/internal/ui/sidebar/glidebox.go
+@@ -0,0 +1,31 @@
++package sidebar
++
++import "github.com/yorukot/superfile/src/internal/common"
++
++// GlideboxWidth is the width the sidebar takes on screen.
++func (s *Model) GlideboxWidth() int {
++	if s.Disabled() {
++		return 0
++	}
++	return s.width
++}
++
++// GlideboxSelectAt moves the cursor to the folder drawn on a screen row; false when there is none.
++func (s *Model) GlideboxSelectAt(row int, focused bool) bool {
++	line := common.BorderPadding/2 + 2 //nolint:mnd // Title and the blank line under it
++	if s.searchBar.Focused() || s.searchBar.Value() != "" || focused {
++		line++
++	}
++	for i := s.renderIndex; i < len(s.directories) && line <= row; i++ {
++		height := s.directories[i].requiredHeight()
++		if row < line+height {
++			if s.directories[i].isDivider() {
++				return false
++			}
++			s.cursor = i
++			return true
++		}
++		line += height
++	}
++	return false
++}
