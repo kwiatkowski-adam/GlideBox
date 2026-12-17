@@ -122,7 +122,7 @@ test('any choice of lines is staged, unstaged and discarded exactly', async () =
     }
     git('reset', '-q', '--hard')
   }
-}, 60_000)
+})
 
 test('remembered answers never outlive a change made elsewhere', async () => {
   const other = `${repo}-tree`
