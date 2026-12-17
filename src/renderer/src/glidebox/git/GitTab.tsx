@@ -16,7 +16,7 @@ import { groupRows, useAway, useRows, type Row } from './git-rows'
 import {
   closeRepo,
   fetchMoved,
-  loadDetails,
+  pollDetails,
   loadHub,
   loadRepos,
   refreshAll,
@@ -100,7 +100,7 @@ function useLooking(tabId: string, workspace: string, shown: boolean, repo: stri
       return
     }
     return installWindowVisibilityInterval({
-      run: () => void loadDetails(repo),
+      run: () => void pollDetails(repo),
       intervalMs: DETAILS_MS,
       slowWhileUnfocused: true
     })
@@ -126,10 +126,12 @@ function Shown({
     () =>
       view === 'tracks'
         ? rows
-        : groupRows(view === 'table' ? rows : inboxOrder(rows)).flatMap((group) => group.rows),
+        : view === 'inbox'
+          ? inboxOrder(rows)
+          : groupRows(rows).flatMap((group) => group.rows),
     [rows, view]
   )
-  const shownRows = view === 'inbox' ? inboxOrder(rows) : ordered
+  const shownRows = ordered
   const cursor = shownRows.find(({ id }) => id === state.cursor) ?? shownRows[0]
   const loaded = useGit((git) => git.repos !== null)
   const news = useAway()

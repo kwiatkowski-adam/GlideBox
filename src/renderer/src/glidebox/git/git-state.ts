@@ -10,6 +10,7 @@ import {
 import { extractIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import { useAppStore } from '@/store/index'
 import { glideboxSetting } from '../glidebox-store'
+import { createReads } from './git-reads'
 
 // ---- Each tab
 
@@ -74,6 +75,9 @@ export function patchGitTab(tabId: string, changes: Partial<GitTabState>): void 
   const next = { ...now, ...changes }
   useGitTabs.setState({ [tabId]: next })
   const { view, repo, section } = next
+  if (view === now.view && repo === now.repo && section === now.section) {
+    return
+  }
   const { [tabId]: _previous, ...others } = rememberedTabs()
   const kept = Object.fromEntries(Object.entries(others).slice(1 - MAX_REMEMBERED))
   try {
@@ -153,26 +157,23 @@ function projectPaths(): string[] {
   return [...new Set([...workspaces.values(), ...projects])]
 }
 
+const reads = createReads()
+
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b)
 
-let reading: Promise<void> | null = null
+const ALL = ''
 
-export function loadRepos(): Promise<void> {
-  reading ??= (async () => {
-    try {
-      const folders = readFolders(glideboxSetting<string>('git.folders'))
-      const next = await window.api.glidebox?.git.repos(projectPaths(), folders)
-      const { repos } = useGit.getState()
-      useGit.setState({
-        at: Date.now(),
-        ...(next && !same(next, repos) ? { repos: next } : {})
-      })
-    } finally {
-      reading = null
-    }
-  })()
-  return reading
-}
+/** `fresh` is for after a change: a read that is already under way may have missed it. */
+export const loadRepos = (fresh = false): Promise<void> =>
+  reads.read(ALL, fresh, async () => {
+    const folders = readFolders(glideboxSetting<string>('git.folders'))
+    const next = await window.api.glidebox?.git.repos(projectPaths(), folders)
+    const { repos } = useGit.getState()
+    useGit.setState({
+      at: Date.now(),
+      ...(next && !same(next, repos) ? { repos: next } : {})
+    })
+  })
 
 export async function loadHub(now = false): Promise<void> {
   if (!glideboxSetting<boolean>('git.github')) {
@@ -205,7 +206,7 @@ export async function fetchMoved(): Promise<void> {
     await window.api.glidebox?.git.act(id, { do: 'fetch' }).catch(() => {})
   }
   if (moved.length > 0) {
-    await loadRepos()
+    await loadRepos(true)
   }
 }
 
@@ -214,7 +215,14 @@ export async function refreshAll(now = false): Promise<void> {
   await fetchMoved()
 }
 
-export async function loadDetails(repo: string): Promise<void> {
+/** For the timer: git needs a fifth of a second in a big repo, so there it looks less often. */
+export const pollDetails = (repo: string): Promise<void> =>
+  reads.isResting(repo) ? Promise.resolve() : loadDetails(repo)
+
+export const loadDetails = (repo: string, fresh = false): Promise<void> =>
+  reads.read(repo, fresh, () => readDetails(repo))
+
+async function readDetails(repo: string): Promise<void> {
   try {
     const next = await window.api.glidebox?.git.details(repo)
     const { details, errors } = useGit.getState()

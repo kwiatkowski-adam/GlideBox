@@ -42,18 +42,40 @@ function Picker({
   const [query, setQuery] = useState('')
   const card = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    // A click or the keyboard going anywhere else means the user has moved on.
-    const onElsewhere = (event: Event): void => {
-      if (event.target instanceof Node && !card.current?.contains(event.target)) {
+    // A click or a shortcut that leads anywhere else means the user has moved on.
+    const isElsewhere = ({ target }: Event): boolean =>
+      target instanceof Node && !card.current?.contains(target)
+    const onPointer = (event: Event): void => {
+      if (isElsewhere(event)) {
         close()
       }
     }
-    window.addEventListener('pointerdown', onElsewhere, true)
-    window.addEventListener('focusin', onElsewhere)
+    let usedShortcut = false
+    const onKey = ({ metaKey, ctrlKey, altKey }: KeyboardEvent): void => {
+      usedShortcut ||= metaKey || ctrlKey || altKey
+    }
+    // A tab that was still opening may take the keyboard late; the window takes it back so no key gets lost.
+    // Not forever: a dialog that insists on it wins. A new browser tab asks in six frames in a row.
+    let takenBack = 0
+    const onFocus = (event: Event): void => {
+      if (!isElsewhere(event)) {
+        return
+      }
+      takenBack += 1
+      if (usedShortcut || takenBack > 50) {
+        close()
+      } else {
+        card.current?.querySelector('input')?.focus()
+      }
+    }
+    window.addEventListener('pointerdown', onPointer, true)
+    window.addEventListener('keydown', onKey, true)
+    window.addEventListener('focusin', onFocus)
     window.addEventListener('resize', close)
     return () => {
-      window.removeEventListener('pointerdown', onElsewhere, true)
-      window.removeEventListener('focusin', onElsewhere)
+      window.removeEventListener('pointerdown', onPointer, true)
+      window.removeEventListener('keydown', onKey, true)
+      window.removeEventListener('focusin', onFocus)
       window.removeEventListener('resize', close)
     }
   }, [])

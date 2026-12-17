@@ -4,7 +4,8 @@ import type { GitAction, GitFile } from '../../shared/glidebox/git-tab'
 import { ghExecFileAsync } from '../git/command-runner/hosted-cli/gh-exec-file'
 import { bringBack, keepCommit, keepFiles } from './git-backup'
 import { remoteOf } from './git-repos'
-import { failureText, git, plainError } from './git-run'
+import { rm } from '../filesystem/asar-transparent-fs'
+import { failureText, git, inTurns, plainError } from './git-run'
 
 const NETWORK_MS = 10 * 60_000
 const FROM_STDIN = ['--pathspec-from-file=-', '--pathspec-file-nul']
@@ -54,19 +55,14 @@ async function discard(repo: string, wanted: readonly string[]): Promise<void> {
   }
   const paths = files.map(({ path }) => path)
   const backup = await keepFiles(repo, paths)
-  const pick = (untracked: boolean): string =>
-    files
-      .filter((file: GitFile) => file.untracked === untracked)
-      .map(({ path }) => path)
-      .join('\0')
-  const [tracked, fresh] = [pick(false), pick(true)]
+  const pick = (untracked: boolean): string[] =>
+    files.filter((file: GitFile) => file.untracked === untracked).map(({ path }) => path)
+  const tracked = pick(false)
   canUndo(repo, 'discard', () => bringBack(repo, backup, paths))
-  if (tracked) {
-    await git(repo, ['restore', '--worktree', ...FROM_STDIN], { stdin: tracked })
+  if (tracked.length > 0) {
+    await git(repo, ['restore', '--worktree', ...FROM_STDIN], { stdin: tracked.join('\0') })
   }
-  for (const path of fresh.split('\0').filter(Boolean)) {
-    await git(repo, ['clean', '--force', '--quiet', '--', path])
-  }
+  await inTurns(pick(true), 32, (path) => rm(join(repo, path), { force: true }))
 }
 
 async function commit(repo: string, message: string, amend: boolean): Promise<void> {
@@ -210,9 +206,16 @@ async function perform(repo: string, action: GitAction): Promise<void> {
       return
     }
     case 'stash': {
+      const newest = (): Promise<string> =>
+        git(repo, ['for-each-ref', '--format=%(objectname)', 'refs/stash'])
+      const before = await newest()
       const message = action.message || 'Changes put aside in GlideBox'
       await git(repo, ['stash', 'push', '--quiet', '--include-untracked', '--message', message])
-      const oid = await commitOf(repo, 'refs/stash')
+      const oid = (await newest()).trim()
+      // git calls it a success when there was nothing to put aside; the newest stash is an older one then.
+      if (oid === before.trim()) {
+        throw new Error('There are no changes to put aside.')
+      }
       canUndo(repo, 'stash', () => takeStash(repo, oid, true))
       return
     }

@@ -130,6 +130,20 @@ export function parseDiff(text: string): DiffFile[] {
 /** A changed line's name in a selection: hunk and place in it. */
 export const lineKey = (hunk: number, line: number): string => `${hunk}:${line}`
 
+/** A file's last line without a line break gets one when the chosen lines put another line after it. Git would
+ *  join the two otherwise. `made` is the side the patch makes. */
+function breakLines(lines: DiffLine[], made: 'add' | 'del'): DiffLine[] {
+  const last = lines.findLastIndex(({ kind }) => kind === 'same' || kind === made)
+  return lines.flatMap((line, i): DiffLine[] => {
+    if (!line.noBreak || i >= last || (line.kind !== 'same' && line.kind !== made)) {
+      return [line]
+    }
+    const broken = { ...line, kind: made, noBreak: false }
+    const before = { ...line, kind: made === 'add' ? 'del' : 'add' } as const
+    return line.kind === made ? [broken] : made === 'add' ? [before, broken] : [broken, before]
+  })
+}
+
 /** A patch with only the chosen lines of a file's diff, or null when none of them is a change.
  *  `undo` is for a patch that will be applied backwards: to unstage, or to discard. */
 export function patchOf(file: DiffFile, chosen: ReadonlySet<string>, undo: boolean): string | null {
@@ -140,12 +154,15 @@ export function patchOf(file: DiffFile, chosen: ReadonlySet<string>, undo: boole
     }
     // A change that is not chosen must look like it is not there, on the side the patch is applied to.
     const stays = undo ? 'add' : 'del'
-    const lines = hunk.lines.flatMap((line, i): DiffLine[] =>
-      taken[i] || line.kind === 'same'
-        ? [line]
-        : line.kind === stays
-          ? [{ ...line, kind: 'same' }]
-          : []
+    const lines = breakLines(
+      hunk.lines.flatMap((line, i): DiffLine[] =>
+        taken[i] || line.kind === 'same'
+          ? [line]
+          : line.kind === stays
+            ? [{ ...line, kind: 'same' }]
+            : []
+      ),
+      undo ? 'del' : 'add'
     )
     const size = (side: 'add' | 'del'): number =>
       lines.filter(({ kind }) => kind === 'same' || kind === side).length

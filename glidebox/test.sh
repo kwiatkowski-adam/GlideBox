@@ -6,4 +6,4 @@ for name in ${(k)parameters[(I)ORCA_*]}; do unset "$name"; done
 export ORCA_BACKGROUND_LAUNCH=1
 node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node > /dev/null || exit 2
 export HOME="$(mktemp -d)"
-node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts --maxWorkers=2 "${@:-src/shared/glidebox}"
+node config/scripts/test-runtime/execution-policy/run-vitest.mjs run --config config/vitest.config.ts --maxWorkers=2 "${@:-glidebox/}"

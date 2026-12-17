@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto'
-import { lstat, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { git } from './git-run'
+import { lstat, rm } from '../filesystem/asar-transparent-fs'
+import { git, inTurns } from './git-run'
 
 // Work that is about to be thrown away is first kept under a name of its own in the repo. No branch, push or
 // "git gc" touches those, and they go after a month.
@@ -16,22 +16,16 @@ export async function keepCommit(repo: string, oid: string): Promise<void> {
   const now = Date.now()
   const old = (await git(repo, ['for-each-ref', '--format=%(refname)', KEPT]))
     .split('\n')
-    .filter((name) => name && now - Number(name.slice(KEPT.length)) > KEEP_MS)
-  for (const name of old) {
-    await git(repo, ['update-ref', '-d', name])
-  }
-  await git(repo, ['update-ref', `${KEPT}${now}`, oid])
+    .filter((name) => name && now - Number.parseInt(name.slice(KEPT.length), 10) > KEEP_MS)
+  // Worktrees share these names, so two backups made at the same moment must not get the same one.
+  const changes = [`create ${KEPT}${now}-${oid} ${oid}`, ...old.map((name) => `delete ${name}`)]
+  await git(repo, ['update-ref', '--stdin'], { stdin: `${changes.join('\n')}\n` })
 }
 
 /** Keeps these files as they are now. Answers with the backup, which has only the files that exist. */
 export async function keepFiles(repo: string, paths: readonly string[]): Promise<string> {
-  const present: string[] = []
-  for (const path of paths) {
-    const there = await lstat(join(repo, path)).catch(() => null)
-    if (there) {
-      present.push(path)
-    }
-  }
+  const found = await inTurns(paths, 32, (path) => lstat(join(repo, path)).catch(() => null))
+  const present = paths.filter((_path, i) => found[i])
   const index = join(tmpdir(), `glidebox-index-${randomUUID()}`)
   try {
     const env = { ...process.env, GIT_INDEX_FILE: index }

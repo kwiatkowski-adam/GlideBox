@@ -58,6 +58,7 @@ export const useFileBrowsers = create<Record<string, FileBrowserState>>(() => ({
 export const fileBrowser = (tabId: string): FileBrowserState | undefined =>
   useFileBrowsers.getState()[tabId]
 
+const REMEMBERED = ['folder', 'view', 'sort', 'reverse', 'hidden', 'cursor'] as const
 const STORAGE_KEY = 'glidebox.fileBrowsers'
 const MAX_REMEMBERED = 100
 
@@ -87,7 +88,9 @@ export function patchFileBrowser(tabId: string, changes: Partial<FileBrowserStat
   if (now) {
     const next = { ...now, ...changes }
     useFileBrowsers.setState({ [tabId]: next })
-    remember(tabId, next)
+    if (REMEMBERED.some((key) => next[key] !== now[key])) {
+      remember(tabId, next)
+    }
   }
 }
 
@@ -197,20 +200,25 @@ export const highlighted = (
 /** Where the highlight was in each folder, so coming back lands on the same file. */
 const lastCursor = new Map<string, string>()
 
+/** The newest trip of each tab: a slow folder must not pull the user back after they went elsewhere. */
+const trips = new Map<string, symbol>()
+
 /** Shows a folder, or a file's folder with the file highlighted. */
 export async function goTo(
   tabId: string,
   path: string,
   step: 'new' | 'back' | 'forward' = 'new'
 ): Promise<void> {
+  const trip = Symbol(path)
+  trips.set(tabId, trip)
   const found = await window.api.glidebox?.files.find(path)
-  if (!found) {
+  if (!found || trips.get(tabId) !== trip) {
     return
   }
   // Read before it is shown, so a folder appears complete instead of flashing empty.
   await loadFolder(found.folder)
   const now = fileBrowser(tabId)
-  if (!now) {
+  if (!now || trips.get(tabId) !== trip) {
     return
   }
   const from = now.folder

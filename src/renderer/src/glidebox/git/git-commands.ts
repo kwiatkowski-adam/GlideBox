@@ -15,11 +15,17 @@ const DOING: Partial<Record<GitAction['do'], string>> = {
   commit: 'Committing'
 }
 
+const running = new Map<string, number>()
+const undoToast = (repo: string): string => `glidebox-undo:${repo}`
+
 /** Does it, shows the result, and answers whether it worked. */
 export async function act(repo: string, action: GitAction): Promise<boolean> {
   const setBusy = (doing: string): void =>
     useGit.setState(({ busy }) => ({ busy: { ...busy, [repo]: doing } }))
   setBusy(DOING[action.do] ?? 'Working')
+  running.set(repo, (running.get(repo) ?? 0) + 1)
+  // Undo takes back the newest thing, which is no longer the one that message is about.
+  toast.dismiss(undoToast(repo))
   try {
     await window.api.glidebox?.git.act(repo, action)
     return true
@@ -27,14 +33,18 @@ export async function act(repo: string, action: GitAction): Promise<boolean> {
     reportFailure(error)
     return false
   } finally {
-    await Promise.all([loadDetails(repo), loadRepos().catch(() => {})])
-    setBusy('')
+    await Promise.all([loadDetails(repo, true), loadRepos(true).catch(() => {})])
+    const left = (running.get(repo) ?? 1) - 1
+    running.set(repo, left)
+    if (left === 0) {
+      setBusy('')
+    }
   }
 }
 
 const undo = (repo: string): void => void act(repo, { do: 'undo' })
 const saidWithUndo = (repo: string, text: string): void => {
-  toast(text, { action: { label: 'Undo', onClick: () => undo(repo) } })
+  toast(text, { id: undoToast(repo), action: { label: 'Undo', onClick: () => undo(repo) } })
 }
 
 const files = (n: number): string => `${n} ${n === 1 ? 'file' : 'files'}`

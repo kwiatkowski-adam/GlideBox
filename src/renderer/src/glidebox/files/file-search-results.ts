@@ -165,7 +165,8 @@ export function shownEntries(tabId: string): FileEntry[] {
 export function targets(tabId: string): FileEntry[] {
   const state = fileBrowser(tabId)
   const entries = shownEntries(tabId)
-  const marked = entries.filter(({ path }) => state?.marked.includes(path))
+  const names = new Set(state?.marked)
+  const marked = entries.filter(({ path }) => names.has(path))
   const one = highlighted(entries, state?.cursor)
   return marked.length > 0 ? marked : one ? [one] : []
 }

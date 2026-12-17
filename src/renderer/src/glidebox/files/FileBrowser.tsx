@@ -159,7 +159,8 @@ function Browser({
   }, [draft, entries, order.foldersFirst])
   const cursor = draft?.path ?? cursorEntry?.path
   const marks = useEntryMarks(tabId, worktreeId, state, cursor)
-  const marked = entries.filter(({ path }) => state.marked.includes(path))
+  const names = new Set(state.marked)
+  const marked = entries.filter(({ path }) => names.has(path))
   const chosen = marked.length > 0 ? marked : cursorEntry ? [cursorEntry] : []
 
   const note = !listing

@@ -191,8 +191,9 @@ async function trash(tab: FileBrowserTab): Promise<void> {
     }
   }
   const entries = shownEntries(tabId)
-  const last = entries.findLastIndex(({ path }) => paths.includes(path))
-  const next = entries[last + 1] ?? entries.findLast(({ path }) => !paths.includes(path))
+  const going = new Set(paths)
+  const last = entries.findLastIndex(({ path }) => going.has(path))
+  const next = entries[last + 1] ?? entries.findLast(({ path }) => !going.has(path))
   await trashFiles(tabId, paths, next?.path ?? null)
 }
 

@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom'
 import { toast } from 'sonner'
 import { create } from 'zustand'
 import {
@@ -118,9 +119,9 @@ export async function finishNaming(tabId: string, name: string): Promise<void> {
   if (!state || !naming) {
     return
   }
-  patchFileBrowser(tabId, { naming: null })
-  // The field is gone with the next frame; the keyboard goes back to the list unless it was taken elsewhere.
-  requestAnimationFrame(() => focusFileList(tabId, true))
+  // Removes the field at once, so no key is lost before the keyboard is back in the list.
+  flushSync(() => patchFileBrowser(tabId, { naming: null }))
+  focusFileList(tabId, true)
   if (name.trim() === '') {
     return
   }

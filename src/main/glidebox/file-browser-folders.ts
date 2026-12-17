@@ -16,6 +16,7 @@ import { lstat, readdir, readdirWithFileTypes, rename, rm } from '../filesystem/
 
 const AT_ONCE = 32
 const MAX_COUNTED = 300
+const MAX_KNOWN = 5000
 
 const statOrNull = (path: string, read: (path: string) => Promise<Stats> = stat) =>
   read(path).catch(() => null)
@@ -33,6 +34,9 @@ async function countItems(path: string, changed: number): Promise<number | undef
     () => undefined
   )
   if (items !== undefined) {
+    if (counts.size >= MAX_KNOWN) {
+      counts.clear()
+    }
     counts.set(path, { changed, items })
   }
   return items

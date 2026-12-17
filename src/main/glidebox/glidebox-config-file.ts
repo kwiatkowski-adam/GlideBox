@@ -1,5 +1,13 @@
 import { BrowserWindow, ipcMain, shell } from 'electron'
-import { existsSync, mkdirSync, readFileSync, renameSync, watch, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  watch,
+  writeFileSync
+} from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { registerFileBrowser } from './file-browser-ipc'
@@ -22,9 +30,11 @@ function readRaw(path: string): Record<string, unknown> {
 /** Replaces the file in one step, so a reader never sees half of it. */
 function writeJson(path: string, value: unknown): void {
   mkdirSync(dirname(path), { recursive: true })
-  const draft = `${path}.${process.pid}.tmp`
+  // Dotfiles are often links to a folder elsewhere; the link stays one.
+  const file = existsSync(path) ? realpathSync(path) : path
+  const draft = `${file}.${process.pid}.tmp`
   writeFileSync(draft, `${JSON.stringify(value, null, 2)}\n`)
-  renameSync(draft, path)
+  renameSync(draft, file)
 }
 
 export class GlideboxConfigFile {

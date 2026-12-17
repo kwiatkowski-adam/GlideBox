@@ -6,13 +6,15 @@ type Options = { stdin?: string; env?: NodeJS.ProcessEnv; timeout?: number }
  *  "git stash" then leaves new files behind, and commit hooks inherit it. */
 const TAKES_FILES = new Set(['add', 'reset', 'restore', 'clean', 'diff'])
 
+/** The user's own settings must not change the answers that are read here. */
+const PLAIN = ['core.quotePath=false', 'diff.suppressBlankEmpty=false', 'log.showSignature=false']
+
 /** Runs git in a repo. */
 export async function git(repo: string, args: string[], options: Options = {}): Promise<string> {
   const { stdout } = await gitExecFileAsync(
     [
       ...(TAKES_FILES.has(args[0]) ? ['--literal-pathspecs'] : []),
-      '-c',
-      'core.quotePath=false',
+      ...PLAIN.flatMap((setting) => ['-c', setting]),
       ...args
     ],
     { cwd: repo, ...options }

@@ -5,9 +5,11 @@ import type {
   DiffFile,
   DiffRequest,
   GitOperation,
+  GitStatus,
   RepoDetails,
   RepoSummary
 } from '../../shared/glidebox/git-tab'
+import { gitFolders, refsMark, remembered, stamp } from './git-memory'
 import { failureText, git, inTurns, plainError } from './git-run'
 
 const exists = (path: string): Promise<boolean> =>
@@ -59,8 +61,11 @@ export async function remoteOf(repo: string, upstream: string | null): Promise<R
   )
 }
 
-async function summary(path: string): Promise<RepoSummary> {
-  const { files, ...status } = parseStatus(await git(path, STATUS))
+type FromRefs = Pick<RepoSummary, 'unpushed' | 'onlyHere' | 'remote' | 'seen' | 'lastCommit'>
+const rememberRefs = remembered<FromRefs>()
+
+/** What a repo's branches say about it. */
+async function fromRefs(path: string, status: Omit<GitStatus, 'files'>): Promise<FromRefs> {
   const [remote, refs] = await Promise.all([
     remoteOf(path, status.upstream),
     git(path, [
@@ -90,11 +95,6 @@ async function summary(path: string): Promise<RepoSummary> {
         ])
   const date = heads.find(([, oid]) => oid === status.head)?.[2]
   return {
-    ...status,
-    path,
-    name: basename(path),
-    changes: files.length,
-    conflicts: files.filter(({ unstaged }) => unstaged === 'U').length,
     unpushed,
     onlyHere: [...new Set(only.split('\n').filter(Boolean))].map((ref) =>
       ref.replace(/^refs\/heads\//, '')
@@ -106,6 +106,19 @@ async function summary(path: string): Promise<RepoSummary> {
         .map(([name, oid]) => [name.slice(prefix.length), oid])
     ),
     lastCommit: date ? Number(date) * 1000 : null
+  }
+}
+
+async function summary(path: string): Promise<RepoSummary> {
+  const mark = await refsMark(path)
+  const { files, ...status } = parseStatus(await git(path, STATUS))
+  return {
+    ...status,
+    path,
+    name: basename(path),
+    changes: files.length,
+    conflicts: files.filter(({ unstaged }) => unstaged === 'U').length,
+    ...(await rememberRefs(path, mark, () => fromRefs(path, status)))
   }
 }
 
@@ -141,9 +154,9 @@ const OPERATIONS: readonly [string, GitOperation][] = [
 ]
 
 async function operationIn(repo: string): Promise<GitOperation | null> {
-  const folder = (await git(repo, ['rev-parse', '--absolute-git-dir'])).trim()
+  const { own } = await gitFolders(repo)
   for (const [name, operation] of OPERATIONS) {
-    if (await exists(join(folder, name))) {
+    if (await exists(join(own, name))) {
       return operation
     }
   }
@@ -173,42 +186,35 @@ function counts(text: string): Map<string, [number, number]> {
   return found
 }
 
-export async function details(repo: string): Promise<Omit<RepoDetails, 'undo'>> {
-  const status = parseStatus(await git(repo, STATUS))
-  const history = status.head !== null
+type History = Omit<RepoDetails, keyof GitStatus | 'operation' | 'undo'>
+const rememberHistory = remembered<History>()
+
+/** Everything about a repo that its files on disk do not change. */
+async function historyOf(repo: string, history: boolean): Promise<History> {
   const ask = (wanted: boolean, args: string[]): Promise<string> =>
     wanted ? git(repo, args) : Promise.resolve('')
-  const [numbers, log, local, heads, remotes, stashes, tags, worktrees, operation] =
-    await Promise.all([
-      ask(history, ['diff', '--no-ext-diff', '--numstat', '-z', '-M', 'HEAD']),
-      ask(history, ['log', `-${COMMITS}`, '--format=%H%x00%s%x00%an%x00%ct%x00%D']),
-      ask(history, ['rev-list', `--max-count=${COMMITS}`, 'HEAD', '--not', '--remotes']),
-      git(repo, [
-        'for-each-ref',
-        '--sort=-committerdate',
-        '--format=%(refname:short)%00%(HEAD)%00%(upstream:short)%00%(upstream:track,nobracket)%00%(committerdate:unix)',
-        'refs/heads'
-      ]),
-      git(repo, ['for-each-ref', '--format=%(refname:lstrip=2)%00%(symref)', 'refs/remotes']),
-      ask(history, ['stash', 'list', '--format=%gd%x00%H%x00%gs%x00%ct']),
-      git(repo, [
-        'for-each-ref',
-        '--count=100',
-        '--sort=-creatordate',
-        '--format=%(refname:short)%00%(creatordate:unix)',
-        'refs/tags'
-      ]),
-      git(repo, ['worktree', 'list', '--porcelain']),
-      operationIn(repo)
-    ])
-  const lines = counts(numbers)
+  const [log, local, heads, remotes, stashes, tags, worktrees] = await Promise.all([
+    ask(history, ['log', `-${COMMITS}`, '--format=%H%x00%s%x00%an%x00%ct%x00%D']),
+    ask(history, ['rev-list', `--max-count=${COMMITS}`, 'HEAD', '--not', '--remotes']),
+    git(repo, [
+      'for-each-ref',
+      '--sort=-committerdate',
+      '--format=%(refname:short)%00%(HEAD)%00%(upstream:short)%00%(upstream:track,nobracket)%00%(committerdate:unix)',
+      'refs/heads'
+    ]),
+    git(repo, ['for-each-ref', '--format=%(refname:lstrip=2)%00%(symref)', 'refs/remotes']),
+    ask(history, ['stash', 'list', '--format=%gd%x00%H%x00%gs%x00%ct']),
+    git(repo, [
+      'for-each-ref',
+      '--count=100',
+      '--sort=-creatordate',
+      '--format=%(refname:short)%00%(creatordate:unix)',
+      'refs/tags'
+    ]),
+    git(repo, ['worktree', 'list', '--porcelain'])
+  ])
   const onlyHere = new Set(local.split('\n'))
   return {
-    ...status,
-    files: status.files.map((file) => {
-      const [added, removed] = lines.get(file.path) ?? [0, 0]
-      return { ...file, added, removed }
-    }),
     commits: fields(log).map(([oid, title, author, date, refs]) => ({
       oid,
       title,
@@ -242,20 +248,64 @@ export async function details(repo: string): Promise<Omit<RepoDetails, 'undo'>> 
       .map((block) => ({
         path: /^worktree (.*)$/m.exec(block)?.[1] ?? '',
         branch: /^branch refs\/heads\/(.*)$/m.exec(block)?.[1] ?? null
-      })),
+      }))
+  }
+}
+
+const rememberCounts = remembered<ReturnType<typeof counts>>()
+
+async function lineCounts(repo: string, text: string, status: GitStatus) {
+  const known = status.head === null ? [] : status.files.filter(({ untracked }) => !untracked)
+  if (known.length === 0) {
+    return new Map<string, [number, number]>()
+  }
+  const stamps = await inTurns(known, 32, ({ path }) => stamp(join(repo, path)))
+  return rememberCounts(repo, [text, ...stamps].join('\n'), async () =>
+    counts(await git(repo, ['diff', '--no-ext-diff', '--numstat', '-z', '-M', 'HEAD']))
+  )
+}
+
+export async function details(repo: string): Promise<Omit<RepoDetails, 'undo'>> {
+  const mark = await refsMark(repo)
+  const text = await git(repo, STATUS)
+  const status = parseStatus(text)
+  const [lines, history, operation] = await Promise.all([
+    lineCounts(repo, text, status),
+    rememberHistory(repo, mark, () => historyOf(repo, status.head !== null)),
+    operationIn(repo)
+  ])
+  return {
+    ...status,
+    ...history,
+    files: status.files.map((file) => {
+      const [added, removed] = lines.get(file.path) ?? [0, 0]
+      return { ...file, added, removed }
+    }),
     operation
   }
 }
 
-const DIFF = ['--no-ext-diff', '--no-color', '--src-prefix=a/', '--dst-prefix=b/']
+// Whatever the user's git settings make of a diff, its lines must fit the file they are staged from.
+const DIFF = [
+  '--no-ext-diff',
+  '--no-textconv',
+  '--no-color',
+  '--unified=3',
+  '--submodule=short',
+  '--src-prefix=a/',
+  '--dst-prefix=b/'
+]
 
 export async function diff(repo: string, request: DiffRequest): Promise<DiffFile[]> {
   if (request.of === 'commit') {
-    return parseDiff(await git(repo, ['show', '--format=', '-M', ...DIFF, request.oid]))
+    // A merge is shown as what it brought into the branch.
+    const show = ['show', '--format=', '--diff-merges=first-parent', '-M', ...DIFF]
+    return parseDiff(await git(repo, [...show, request.oid]))
   }
   const { path, staged, untracked } = request
   if (!untracked) {
-    const side = staged ? ['--cached'] : []
+    // `--ours` only matters in a conflict, which otherwise has two old sides at once.
+    const side = staged ? ['--cached'] : ['--ours']
     return parseDiff(await git(repo, ['diff', ...side, ...DIFF, '--', path]))
   }
   try {

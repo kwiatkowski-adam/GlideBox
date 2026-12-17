@@ -11,6 +11,7 @@ const ICON = { width: 32, height: 32 }
 const MAX_WAIT_MS = 5000
 const AT_ONCE = 4
 const MAX_KEPT = 400
+const MAX_KEPT_SIZE = 48 * 1024 * 1024
 const TEXT_BYTES = 3000
 // Text inside, but a picture to anyone who opens them.
 const DRAWN = new Set(['.svg', '.pdf', '.rtf', '.eps', '.ai'])
@@ -54,14 +55,20 @@ const waiting: (() => void)[] = []
 /** A gallery asks for every picture at once; only a few programs may draw at the same time. */
 async function inTurn<T>(work: () => Promise<T>): Promise<T> {
   if (running >= AT_ONCE) {
+    // Whoever is done hands over its place, so nobody can slip in between.
     await new Promise<void>((resolve) => waiting.push(resolve))
+  } else {
+    running += 1
   }
-  running += 1
   try {
     return await work()
   } finally {
-    running -= 1
-    waiting.shift()?.()
+    const next = waiting.shift()
+    if (next) {
+      next()
+    } else {
+      running -= 1
+    }
   }
 }
 
@@ -70,8 +77,10 @@ async function lookAt(path: unknown, size: number): Promise<string | null> {
     return null
   }
   try {
-    const isFile = (await stat(path)).isFile()
-    return isFile && (await hasPicture(path)) ? await inTurn(() => draw(path, size)) : null
+    if (!(await stat(path)).isFile()) {
+      return null
+    }
+    return await inTurn(async () => ((await hasPicture(path)) ? await draw(path, size) : null))
   } catch {
     return null
   }
@@ -104,7 +113,7 @@ async function seconds(path: string): Promise<number | undefined> {
   return Number.parseFloat(String(stdout)) || undefined
 }
 
-const kept = new Map<string, Promise<FileThumbnail | null>>()
+const kept = new Map<string, { made: Promise<FileThumbnail | null>; size: number }>()
 
 async function makeThumbnail(path: string): Promise<FileThumbnail | null> {
   const end = extname(path).toLowerCase()
@@ -114,7 +123,7 @@ async function makeThumbnail(path: string): Promise<FileThumbnail | null> {
   }
   const [picture, length] = await Promise.all([
     lookAt(path, THUMBNAIL_SIZE),
-    TIMED.has(end) ? seconds(path).catch(() => undefined) : undefined
+    TIMED.has(end) ? inTurn(() => seconds(path)).catch(() => undefined) : undefined
   ])
   return picture ? { picture, ...(length ? { seconds: length } : {}) } : null
 }
@@ -128,9 +137,19 @@ async function thumbnail(path: unknown): Promise<FileThumbnail | null> {
     return null
   }
   const key = `${path}\0${found.mtimeMs}`
-  const made = kept.get(key) ?? makeThumbnail(path).catch(() => null)
+  const one = kept.get(key) ?? { made: makeThumbnail(path).catch(() => null), size: 0 }
   kept.delete(key)
-  kept.set(key, made)
+  kept.set(key, one)
+  const made = await one.made
+  one.size = made && 'picture' in made ? made.picture.length : 0
+  let total = 0
+  // The newest ones stay, as far as there is room.
+  for (const [name, { size }] of [...kept].toReversed()) {
+    total += size
+    if (total > MAX_KEPT_SIZE) {
+      kept.delete(name)
+    }
+  }
   if (kept.size > MAX_KEPT) {
     kept.delete(kept.keys().next().value ?? key)
   }
