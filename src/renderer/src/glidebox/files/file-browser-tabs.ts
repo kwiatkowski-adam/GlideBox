@@ -15,12 +15,6 @@ import { glideboxSetting } from '../glidebox-store'
 import { fileBrowser, goTo } from './file-browser-state'
 import { focusFileList } from './file-list-focus'
 
-export const isFileBrowserTab = (worktreeId: string, tabId: string): boolean =>
-  isFileBrowserShell(
-    useAppStore.getState().tabsByWorktree[worktreeId]?.find((tab) => tab.id === tabId)
-      ?.shellOverride
-  )
-
 export const reportFailure = (error: unknown): void => {
   toast.error(extractIpcErrorMessage(error, 'That did not work.'))
 }

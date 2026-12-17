@@ -98,6 +98,7 @@ describe('BrowserTabContextMenu', () => {
 
     expect(entries).toEqual([
       { kind: 'item', label: 'Move to split', disabled: false },
+      { kind: 'item', label: 'New Tab in Split', disabled: true },
       { kind: 'item', label: 'Pin', disabled: false },
       { kind: 'item', label: 'Duplicate', disabled: false },
       { kind: 'item', label: 'Open in browser', disabled: false },
@@ -119,6 +120,7 @@ describe('BrowserTabContextMenu', () => {
         .map((e) => e.label)
     ).toEqual([
       'Move to split',
+      'New Tab in Split',
       'Pin',
       'Mute',
       'Duplicate',
@@ -140,6 +142,7 @@ describe('BrowserTabContextMenu', () => {
         .map((e) => e.label)
     ).toEqual([
       'Move to split',
+      'New Tab in Split',
       'Unpin',
       'Unmute',
       'Duplicate',

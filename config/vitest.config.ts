@@ -175,6 +175,7 @@ const testOptions = {
     'src/main/native-chat/agent-session-journal/journal-legacy-retirement-relay.test.ts',
     'src/main/telemetry/automatic-account-switch-telemetry.test.ts',
     'src/main/telemetry/client-team-policy.test.ts',
+    'src/main/updater/lifecycle/electron-updater-proxy-session.test.ts',
     'src/main/updater/mac-install/updater-mac-install.test.ts',
     'src/main/updater/lifecycle/updater-{appimage-without-target,automatic-install-hold,off-and-rollout}.test.ts'
   ],

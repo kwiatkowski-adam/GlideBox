@@ -6,8 +6,8 @@ import {
 import type { GlideboxTabType } from '../../../shared/glidebox/glidebox-options'
 import type { Tab } from '../../../shared/workspace-layout/tab-groups/tab-types'
 import type { AppState } from '@/store/types'
-import { terminalTabKind } from './git/git-tabs'
 import { glideboxSetting, useGlideboxStore } from './glidebox-store'
+import { kindOfTerminalTab } from './terminal-tab-kind'
 
 const CONTENT: Record<GlideboxTabType, readonly Tab['contentType'][]> = {
   terminal: ['terminal'],
@@ -31,7 +31,9 @@ export function placeNewTab(
   // File browsers and Git tabs are terminal tabs underneath, but never count as one here.
   const wanted = type === 'files' || type === 'git' ? type : 'terminal'
   const tabs = (state.unifiedTabsByWorktree[worktreeId] ?? []).filter(
-    (tab) => tab.contentType !== 'terminal' || terminalTabKind(worktreeId, tab.entityId) === wanted
+    (tab) =>
+      tab.contentType !== 'terminal' ||
+      kindOfTerminalTab(state, worktreeId, tab.entityId) === wanted
   )
   const groups = state.groupsByWorktree[worktreeId] ?? []
   const shows = (groupId: string): boolean => {
