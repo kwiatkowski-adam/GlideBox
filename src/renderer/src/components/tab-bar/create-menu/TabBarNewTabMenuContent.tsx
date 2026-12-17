@@ -118,6 +118,7 @@ const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
     newTabMenuOpen,
     terminalOnly,
     showAgentLaunchItems,
+    includeChatOnlyInstalled: Boolean(bot && !sharedBot),
     mobileEmulatorEnabled,
     managedBrowserCreationEnabled,
     mobileEmulatorCreationEnabled,

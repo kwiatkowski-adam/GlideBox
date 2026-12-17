@@ -7,7 +7,7 @@ import type { ActivityTerminalPortalTarget } from '../../activity/terminal-porta
 import { FileBrowserOr } from '@/glidebox/files/FileBrowser'
 import { GitTabOr } from '@/glidebox/git/GitTab'
 import TerminalPane from '../TerminalPane'
-import type { HiddenTerminalPrewarm } from '../controller/terminal-pane-types'
+import type { SchedulePanePrewarm } from '@/lib/pane-manager/terminal-rendering/pane-webgl-prewarm'
 import { closeTerminalTab } from '../../terminal/tab-lifecycle/terminal-tab-actions'
 import { shouldDeferParkedPtyExitTabClose } from '../parking/output-watchers/terminal-parked-tab-watchers'
 
@@ -22,7 +22,7 @@ type TerminalOverlaySlotProps = {
   isVisible: boolean
   isActive: boolean
   /** Hover prewarm of a hidden reveal target. */
-  hiddenPrewarm?: HiddenTerminalPrewarm | null
+  hiddenPrewarm?: 'layout' | SchedulePanePrewarm | null
   /** Its group is one of several and not the focused one. */
   unfocusedSplitGroup?: boolean
   activityTerminalPortal: ActivityTerminalPortalTarget | null
@@ -70,7 +70,7 @@ export const TerminalOverlaySlot = memo(function TerminalOverlaySlot({
       isWorktreeActive={isWorktreeActive || activityTerminalPortal !== null}
       isolatedPaneKey={activityTerminalPortal?.paneKey ?? null}
       measureWhileHidden={prewarm !== null}
-      warmRendererWhileHidden={prewarm === 'warm'}
+      warmRendererWhileHidden={typeof prewarm === 'function' ? prewarm : undefined}
       onPtyExit={(ptyId, exitCode) => {
         if (consumeSuppressedPtyExit(ptyId)) {
           return

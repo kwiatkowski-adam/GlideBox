@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
+import { useActiveEditorTransientDraft } from '@/components/diff-comments/active-diff-comment-drafts'
 import type { RuntimeFileReadArgs } from '@/runtime/files/runtime-file-client-types'
 import { QuickLookPicture } from '@/glidebox/files/QuickLookPicture'
 import { BinaryFileDefaultAppButton } from './BinaryFileDefaultAppButton'
 import {
+  type EditorTabViewStateOwner,
   mediaPlaybackStateCache,
   mediaVolumePreference,
   setWithLRU
@@ -15,7 +17,8 @@ export default function MediaViewer({
   mimeType,
   filePath,
   source,
-  playbackCacheKey = null
+  playbackCacheKey = null,
+  viewStateOwner
 }: {
   src: string
   mimeType: string
@@ -23,16 +26,25 @@ export default function MediaViewer({
   /** Where the bytes were read from; a remote file is downloaded before the default app opens it. */
   source?: RuntimeFileReadArgs
   playbackCacheKey?: string | null
+  viewStateOwner?: EditorTabViewStateOwner
 }): React.JSX.Element {
   const t = useTranslate()
+  const containerRef = useRef<HTMLDivElement>(null)
   const mediaRef = useRef<HTMLMediaElement>(null)
   const [failed, setFailed] = useState(false)
   const [soundOnly, setSoundOnly] = useState(false)
+  const [isPlaying, setIsPlaying] = useState(false)
+  // Keep hidden tabs with actively playing audio/video mounted so parking never cuts playback.
+  useActiveEditorTransientDraft(isPlaying, containerRef)
   useEffect(() => {
     const media = mediaRef.current
     if (!media) {
       return
     }
+    const syncPlaying = (): void => {
+      setIsPlaying(!media.paused && !media.ended)
+    }
+    syncPlaying()
     let lastSyncedVolume = { ...mediaVolumePreference }
     media.volume = lastSyncedVolume.volume
     media.muted = lastSyncedVolume.muted
@@ -58,28 +70,43 @@ export default function MediaViewer({
     media.addEventListener('loadedmetadata', noticeMissingPicture)
     media.addEventListener('volumechange', saveVolume)
     media.addEventListener('loadedmetadata', restorePlayback, { once: true })
+    media.addEventListener('play', syncPlaying)
+    media.addEventListener('playing', syncPlaying)
+    media.addEventListener('pause', syncPlaying)
+    media.addEventListener('ended', syncPlaying)
     // Strict Mode replays cleanup while retaining the DOM element.
     media.src = src
     return () => {
       media.removeEventListener('volumechange', saveVolume)
       media.removeEventListener('loadedmetadata', restorePlayback)
       media.removeEventListener('loadedmetadata', noticeMissingPicture)
+      media.removeEventListener('play', syncPlaying)
+      media.removeEventListener('playing', syncPlaying)
+      media.removeEventListener('pause', syncPlaying)
+      media.removeEventListener('ended', syncPlaying)
+      setIsPlaying(false)
       // volumechange is queued, so a change made right before leaving may not have fired yet.
       if (media.volume !== lastSyncedVolume.volume || media.muted !== lastSyncedVolume.muted) {
         saveVolume()
       }
       // NaN duration means metadata never loaded, so currentTime and playbackRate are still defaults.
       if (playbackCacheKey && !Number.isNaN(media.duration)) {
-        setWithLRU(mediaPlaybackStateCache, playbackCacheKey, {
-          currentTime: media.ended ? 0 : media.currentTime,
-          playbackRate: media.playbackRate
-        })
+        setWithLRU(
+          mediaPlaybackStateCache,
+          playbackCacheKey,
+          {
+            currentTime: media.ended ? 0 : media.currentTime,
+            playbackRate: media.playbackRate
+          },
+          undefined,
+          viewStateOwner
+        )
       }
       media.pause()
       media.removeAttribute('src')
       media.load()
     }
-  }, [src, playbackCacheKey])
+  }, [src, playbackCacheKey, viewStateOwner])
 
   const playerProps = {
     ref: (element: HTMLMediaElement | null): void => {
@@ -92,7 +119,11 @@ export default function MediaViewer({
     onError: (): void => setFailed(true)
   }
   return (
-    <div className="flex h-full min-h-0 flex-col bg-background" data-orca-media-viewer>
+    <div
+      ref={containerRef}
+      className="flex h-full min-h-0 flex-col bg-background"
+      data-orca-media-viewer
+    >
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 p-4">
         {failed || soundOnly ? <QuickLookPicture path={filePath} fallback={null} /> : null}
         {failed ? (
