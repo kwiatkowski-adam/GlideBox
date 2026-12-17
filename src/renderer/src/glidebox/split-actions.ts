@@ -19,7 +19,7 @@ import { openFileBrowser } from './files/file-browser-tabs'
 import { glideboxSetting } from './glidebox-store'
 
 export type NewSplitContent = 'chooser' | 'terminal' | 'browser' | 'markdown' | 'files'
-type Place = { worktreeId: string; groupId: string }
+export type Place = { worktreeId: string; groupId: string }
 
 /** The focused split of a workspace; the visible one when none is named. */
 export function focusedSplit(worktreeId = useAppStore.getState().activeWorktreeId): Place | null {
@@ -33,7 +33,7 @@ export function focusedSplit(worktreeId = useAppStore.getState().activeWorktreeI
 }
 
 /** A split's tabs in the order its tab bar shows them, and the one on screen. */
-function tabsIn({ worktreeId, groupId }: Place): { tabs: Tab[]; active: Tab | undefined } {
+export function tabsIn({ worktreeId, groupId }: Place): { tabs: Tab[]; active: Tab | undefined } {
   const state = useAppStore.getState()
   const group = state.groupsByWorktree[worktreeId]?.find((candidate) => candidate.id === groupId)
   const own = (state.unifiedTabsByWorktree[worktreeId] ?? []).filter(
@@ -83,7 +83,7 @@ function focusContent({ worktreeId, groupId }: Place): void {
   })
 }
 
-function showSplit(place: Place): void {
+export function showSplit(place: Place): void {
   const { active } = tabsIn(place)
   // An editor still loading in the split just left would take the keyboard back once it is ready.
   const { pendingEditorFocusRequest: waiting, consumeEditorFocusRequest } = useAppStore.getState()

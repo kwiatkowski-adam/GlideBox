@@ -1,8 +1,14 @@
 import { toast } from 'sonner'
 import { create } from 'zustand'
-import { fileName, parentFolder, pathsForPrompt } from '../../../../shared/glidebox/file-browser'
+import {
+  fileName,
+  isInside,
+  parentFolder,
+  pathsForPrompt
+} from '../../../../shared/glidebox/file-browser'
 import { extractIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import { fileBrowser, loadFolder, patchFileBrowser } from './file-browser-state'
+import { updateFound } from './file-search-results'
 import { focusFileList } from './file-list-focus'
 
 /** Files copied or cut, for every file browser in this window. */
@@ -28,6 +34,11 @@ async function change<T>(
     await Promise.all([...new Set(folders)].map((folder) => loadFolder(folder).catch(() => {})))
   }
 }
+
+const without =
+  (gone: readonly string[]) =>
+  (path: string): string | null =>
+    gone.some((one) => isInside(path, one)) ? null : path
 
 const highlight = (tabId: string, paths: readonly string[]): void =>
   patchFileBrowser(tabId, { cursor: paths[0], marked: paths.length > 1 ? [...paths] : [] })
@@ -60,6 +71,9 @@ export async function moveFiles(
   const made = await change([folder, ...(move ? paths.map(parentFolder) : [])], () =>
     window.api.glidebox?.files.transfer(paths, folder, move)
   )
+  if (made && move) {
+    updateFound(without(paths))
+  }
   if (made?.length && fileBrowser(tabId)?.folder === folder) {
     highlight(tabId, made)
   } else if (made?.length) {
@@ -91,6 +105,7 @@ export async function trashFiles(
     return true
   })
   if (done) {
+    updateFound(without(paths))
     patchFileBrowser(tabId, { cursor: next, marked: [], selecting: false })
     toast.success(`Moved ${countLabel(paths)} to the Trash`)
   }
@@ -118,6 +133,11 @@ export async function finishNaming(tabId: string, name: string): Promise<void> {
       : files?.create(state.folder, name.replace(/\/$/, ''), directory)
   )
   if (path) {
+    if ('path' in naming) {
+      updateFound((other) =>
+        isInside(other, naming.path) ? path + other.slice(naming.path.length) : other
+      )
+    }
     highlight(tabId, [path])
   }
 }

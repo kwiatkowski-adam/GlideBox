@@ -1,6 +1,11 @@
 import { ipcRenderer } from 'electron'
 import { subscribeToIpc } from '../subscribe-to-ipc'
-import type { FilePlace, FileThumbnail, FolderListing } from '../../../shared/glidebox/file-browser'
+import type {
+  FileEntry,
+  FilePlace,
+  FileThumbnail,
+  FolderListing
+} from '../../../shared/glidebox/file-browser'
 import type { GlideboxSnapshot } from '../../../shared/glidebox/glidebox-config'
 
 const files = {
@@ -10,6 +15,15 @@ const files = {
   /** The folder to show for a path, and the file in it. `~` is the home folder. */
   find: (path: string): Promise<{ folder: string; file?: string }> =>
     ipcRenderer.invoke('glidebox:files:find', path),
+  /** Names below a folder, best first. Null when the tab has searched again since; an empty query only stops. */
+  search: (
+    tabId: string,
+    folder: string,
+    query: string,
+    pass: 'quick' | 'full',
+    hidden: boolean
+  ): Promise<FileEntry[] | null> =>
+    ipcRenderer.invoke('glidebox:files:search', tabId, folder, query, pass, hidden),
   places: (): Promise<FilePlace[]> => ipcRenderer.invoke('glidebox:files:places'),
   thumbnail: (path: string): Promise<FileThumbnail | null> =>
     ipcRenderer.invoke('glidebox:files:thumbnail', path),

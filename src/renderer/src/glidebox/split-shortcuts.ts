@@ -16,6 +16,7 @@ import {
   swapSplit
 } from './split-actions'
 import { requestPanesToSplits } from './panes-to-splits'
+import { toggleTurnPicker } from './turn-into'
 
 type Run = (place: NonNullable<ReturnType<typeof focusedSplit>>) => void
 
@@ -34,6 +35,7 @@ const ACTIONS: readonly (readonly [SplitActionId, Run])[] = [
   ['split.left', (place) => openSplit(place, 'left')],
   ['split.up', (place) => openSplit(place, 'up')],
   ['split.equalize', equalizeSplits],
+  ['split.turnInto', toggleTurnPicker],
   ['split.panesToSplits', requestPanesToSplits],
   ...(Object.keys(SPLIT_COMMANDS) as SplitCommand[]).flatMap((command) =>
     SPLIT_DIRECTIONS.map(

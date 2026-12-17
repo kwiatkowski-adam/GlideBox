@@ -18,11 +18,11 @@ import {
   fileBrowser,
   goTo,
   highlighted,
+  orderNow,
   patchFileBrowser,
-  shownEntries,
-  targets,
   viewOf
 } from './file-browser-state'
+import { shownEntries, targets } from './file-search-results'
 import { openFilesInGlidebox, reportFailure } from './file-browser-tabs'
 import { fileListElement, focusFileList } from './file-list-focus'
 import { copyFiles, countLabel, pasteFiles, trashFiles } from './file-operations'
@@ -108,7 +108,7 @@ function step(tabId: string, command: FileCommand, extend: boolean): void {
       ? gridStep(index, key, {
           columns,
           // Without folders first they are mixed in, and the gallery draws them as tiles.
-          folders: glideboxSetting<boolean>('files.foldersFirst')
+          folders: orderNow(state).foldersFirst
             ? entries.filter(({ directory }) => directory).length
             : 0,
           total: entries.length
@@ -223,6 +223,14 @@ export function runFileCommand(tab: FileBrowserTab, command: FileCommand, extend
     }
     case 'parent':
       return state.full ? patch({ full: false }) : go(parentFolder(folder))
+    case 'enclosing': {
+      const one = highlighted(shownEntries(tabId), state.cursor)
+      return one
+        ? void goTo(tabId, parentFolder(one.path))
+            .then(() => patch({ cursor: one.path }))
+            .catch(reportFailure)
+        : undefined
+    }
     case 'back':
       return state.back.length > 0 ? go(state.back.at(-1) ?? folder, 'back') : undefined
     case 'forward':

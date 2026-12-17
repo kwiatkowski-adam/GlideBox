@@ -53,6 +53,7 @@ import { SpaceWindowStatePublisher } from './components/workspace-space/SpaceWin
 import { PlainSshTerminalPanels } from './components/plain-ssh-terminal/PlainSshTerminalPanels'
 import { PluginShotReplayMount } from './components/plugins/view/PluginShotReplayMount'
 import { FileActionsMenuHost } from './glidebox/files/FileActionsMenuHost'
+import { TurnIntoPickerHost } from './glidebox/TurnIntoPicker'
 import { AddToChatPointMenuHost } from './components/native-chat/selection-quotes/AddToChatPointMenuHost'
 import { installActiveWorktreeRemovalSuccessor } from './lib/workspace/activation/active-worktree-removal-successor'
 import { isManagedAuthBlocked } from '../../shared/orca-profiles/orca-managed-auth-gate'
@@ -171,6 +172,7 @@ function App(): React.JSX.Element {
               {desktop && <BrowserPagePrompts />}
               <AddToChatPointMenuHost />
               <FileActionsMenuHost />
+              <TurnIntoPickerHost />
               <LinkRoutingPreferenceDialogProvider>
                 <AppBackgroundServices />
                 {showsDockBadge && (

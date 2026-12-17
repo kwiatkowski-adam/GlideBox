@@ -110,6 +110,11 @@ export function EntryName({
       >
         {entry.name}
       </span>
+      {entry.below ? (
+        <span className="gbf-below" title={entry.path}>
+          {entry.below}
+        </span>
+      ) : null}
       {entry.link ? <Link aria-label="Link" className="gbf-link" /> : null}
       {marks.git && !entry.directory ? (
         <span className="gbf-git" style={{ color: STATUS_COLORS[marks.git] }}>

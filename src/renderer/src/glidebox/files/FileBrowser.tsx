@@ -16,7 +16,6 @@ import { DragLine } from './DragLine'
 import { runFileCommand, type FileBrowserTab } from './file-browser-commands'
 import { commandFor } from './file-browser-keys'
 import {
-  entriesOf,
   highlighted,
   startFileBrowser,
   useFileBrowsers,
@@ -24,6 +23,7 @@ import {
   useOrder,
   type FileBrowserState
 } from './file-browser-state'
+import { useShownEntries } from './file-search-results'
 import { reportFailure } from './file-browser-tabs'
 import { focusFileList, focusNewFileList } from './file-list-focus'
 import { FileContextMenu, type MenuTarget } from './FileContextMenu'
@@ -131,7 +131,7 @@ function Browser({
     return () => observer.disconnect()
   }, [])
 
-  const entries = entriesOf(listing, order, query)
+  const { entries, searching } = useShownEntries(tabId, state, listing, order)
   const cursorEntry = highlighted(entries, state.cursor)
   // Something new is typed into a row of its own, at the top of its kind.
   const draft = useMemo<FileEntry | null>(
@@ -168,7 +168,9 @@ function Browser({
       (rows.length > 0
         ? null
         : query
-          ? `Nothing here matches "${query}".`
+          ? searching
+            ? 'Searching…'
+            : `Nothing here matches "${query}".`
           : listing.entries.length > 0
             ? 'Only hidden files here. Press . to show them.'
             : 'This folder is empty.'))

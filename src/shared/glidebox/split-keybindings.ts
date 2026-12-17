@@ -18,6 +18,7 @@ export type SplitActionId =
   | 'split.up'
   | 'split.equalize'
   | 'split.panesToSplits'
+  | 'split.turnInto'
   | `split.${SplitCommand}.${SplitDirection}`
 
 const ARROW: Record<SplitDirection, string> = {
@@ -44,6 +45,7 @@ export const SPLIT_KEYBINDING_DEFINITIONS: readonly KeybindingDefinition[] = [
   define('split.left', 'Split left', 'Cmd+Alt+Shift+ArrowLeft'),
   define('split.up', 'Split up', 'Cmd+Alt+Shift+ArrowUp'),
   define('split.equalize', 'Make all splits the same size', 'Cmd+Ctrl+Equal'),
+  define('split.turnInto', 'Turn split into another type', 'Cmd+Ctrl+T'),
   define('split.panesToSplits', 'Turn terminal panes into splits', null),
   ...(Object.keys(SPLIT_COMMANDS) as SplitCommand[]).flatMap((command) =>
     SPLIT_DIRECTIONS.map((direction) => {

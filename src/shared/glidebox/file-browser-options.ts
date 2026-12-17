@@ -145,6 +145,12 @@ export const FILE_BROWSER_OPTIONS: readonly GlideboxOption[] = [
   },
   toggle('foldersFirst', 'Folders first', true),
   toggle('hidden', 'Show hidden files', false, 'Names that start with a dot.'),
+  toggle(
+    'searchBelow',
+    'Search the folders below too',
+    true,
+    'Uses the index macOS keeps for Spotlight. Off searches only the folder on screen.'
+  ),
   toggle('places', 'Show places', true, 'The column with Home, pinned folders and disks.'),
   {
     key: 'files.pinned',

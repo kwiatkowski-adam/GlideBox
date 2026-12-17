@@ -9,7 +9,8 @@ import { readPins } from '../../../../shared/glidebox/file-browser'
 import { useGlideboxSetting } from '../glidebox-store'
 import { runFileCommand, togglePin, type FileBrowserTab } from './file-browser-commands'
 import type { FileCommand } from './file-browser-keys'
-import { fileBrowser, targets } from './file-browser-state'
+import { fileBrowser } from './file-browser-state'
+import { targets } from './file-search-results'
 import { FileActionItems } from './FileActionsMenuHost'
 import { countLabel, useFileClipboard } from './file-operations'
 import { focusFileList } from './file-list-focus'
@@ -72,6 +73,7 @@ export function FileContextMenu({
     >
       {chosen.length > 1 ? <ContextMenuLabel>{countLabel(paths)}</ContextMenuLabel> : null}
       {target === 'files' ? row('open', 'Open', '↵') : null}
+      {chosen.length === 1 && chosen[0].below ? row('enclosing', 'Go to its folder', '⌘↵') : null}
       <FileActionItems
         worktreeId={worktreeId}
         paths={paths}

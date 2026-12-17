@@ -504,6 +504,65 @@ test('works with the mouse, changes files and keeps a view per tab', async ({
   }
 })
 
+test('finds files in the folders below and takes you to them', async ({ orcaPage: page }) => {
+  // Starts the whole app, and drives it at a person's pace.
+  test.setTimeout(120_000)
+  const folder = sampleFolder()
+  const deep = path.join(folder, 'work', 'scenes', 'night')
+  mkdirSync(deep, { recursive: true })
+  writeFileSync(path.join(deep, 'Opening shot.md'), '# Deep heading')
+  writeFileSync(path.join(deep, 'shotlist.txt'), 'one')
+  writeFileSync(path.join(folder, 'work', 'shot.png'), Buffer.from(PNG, 'base64'))
+  writeFileSync(path.join(folder, 'z-shot.txt'), 'own')
+  try {
+    await waitForSessionReady(page)
+    await waitForActiveWorktree(page)
+    await waitForActiveTerminalManager(page)
+    const browser = await openBrowser(page, folder)
+    const found = browser.locator('.gbf-main').getByRole('option')
+    const names = (): Promise<string[]> => found.locator('.gbf-name').allTextContents()
+    await page.keyboard.press('/')
+    await page.keyboard.type('shot')
+    // The folder's own match first, then the closest names below it.
+    await expect.poll(names).toEqual(['z-shot.txt', 'shot.png', 'shotlist.txt', 'Opening shot.md'])
+    await expect(found.nth(3)).toContainText('work/scenes/night')
+    await shoot(page, 's1-found')
+    await page.keyboard.type(' open')
+    await expect.poll(names).toEqual(['Opening shot.md'])
+    await page.keyboard.press('Enter')
+    await expect(browser.getByRole('heading', { name: 'Deep heading' })).toBeVisible()
+
+    // Renaming it keeps it in the list, although no index has heard of it yet.
+    await page.keyboard.press('Control+R')
+    await page.keyboard.type('Open shot 2')
+    await page.keyboard.press('Enter')
+    await expect.poll(names).toEqual(['Open shot 2.md'])
+    expect(existsSync(path.join(deep, 'Open shot 2.md'))).toBe(true)
+
+    await page.keyboard.press('3')
+    await expect(browser.locator('.gbf-tile')).toHaveCount(1)
+    await shoot(page, 's2-gallery')
+    await page.keyboard.press('1')
+    await page.keyboard.press('Meta+Enter')
+    await expect.poll(names).toEqual(['Open shot 2.md', 'shotlist.txt'])
+    await expect(
+      browser.locator(`.gbf-main [data-path="${path.join(deep, 'Open shot 2.md')}"]`)
+    ).toHaveAttribute('data-cursor', '')
+
+    await goTo(page, browser, folder)
+    await page.keyboard.press('/')
+    await page.keyboard.type('nowhere')
+    await expect(browser.getByText('Nothing here matches "nowhere".')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await configure(page, { 'files.searchBelow': false })
+    await page.keyboard.press('/')
+    await page.keyboard.type('shot')
+    await expect.poll(names).toEqual(['z-shot.txt'])
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
+})
+
 test('follows the theme in every view', async ({ orcaPage: page, electronApp }) => {
   // Starts the whole app, and drives it at a person's pace.
   test.setTimeout(180_000)

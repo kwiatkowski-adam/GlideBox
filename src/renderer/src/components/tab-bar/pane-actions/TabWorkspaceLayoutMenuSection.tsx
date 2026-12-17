@@ -100,7 +100,7 @@ export function TabWorkspaceLayoutMenuSection({
           </ContextMenuSubContent>
         </ContextMenuSub>
       ) : null}
-      <NewTabInSplitMenu groupId={groupId} kind="context" />
+      <NewTabInSplitMenu groupId={groupId} tabId={unifiedTabId} kind="context" />
       {windowModel ? <TabWindowMenuItems model={windowModel} menuKind="context" /> : null}
       {trailingSeparator ? <ContextMenuSeparator /> : null}
     </>

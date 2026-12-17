@@ -97,6 +97,9 @@ type Listed = { mark: string; listing: FolderListing }
 const useFolders = create<Record<string, Listed>>(() => ({}))
 const MAX_FOLDERS = 200
 
+export const listingOf = (folder: string): FolderListing | undefined =>
+  useFolders.getState()[folder]?.listing
+
 /** Reads a folder again and answers once it is on screen. */
 export async function loadFolder(folder: string): Promise<void> {
   const known = useFolders.getState()[folder]
@@ -152,20 +155,22 @@ function arrange(entries: readonly FileEntry[], shown: Shown): FileEntry[] {
 
 export function useOrder(state: FileBrowserState | undefined): FileOrder & { hidden: boolean } {
   const sort = useGlideboxSetting<FileSort>('files.sort')
+  const searching = state !== undefined && state.query.trim() !== ''
   const foldersFirst = useGlideboxSetting<boolean>('files.foldersFirst')
   const hidden = useGlideboxSetting<boolean>('files.hidden')
   return {
     sort: state?.sort ?? sort,
     reverse: state?.reverse ?? false,
-    foldersFirst,
+    // The best match comes first then, whatever it is.
+    foldersFirst: foldersFirst && !searching,
     hidden: state?.hidden ?? hidden
   }
 }
 
-const orderNow = (state: FileBrowserState): FileOrder & { hidden: boolean } => ({
+export const orderNow = (state: FileBrowserState): FileOrder & { hidden: boolean } => ({
   sort: state.sort ?? glideboxSetting<FileSort>('files.sort'),
   reverse: state.reverse ?? false,
-  foldersFirst: glideboxSetting<boolean>('files.foldersFirst'),
+  foldersFirst: glideboxSetting<boolean>('files.foldersFirst') && state.query.trim() === '',
   hidden: state.hidden ?? glideboxSetting<boolean>('files.hidden')
 })
 
@@ -181,28 +186,11 @@ export function entriesOf(
   return listing ? arrange(listing.entries, { ...order, query }) : NO_ENTRIES
 }
 
-/** What the keys move through, as it is on screen now. */
-export function shownEntries(tabId: string): FileEntry[] {
-  const state = fileBrowser(tabId)
-  return state
-    ? entriesOf(useFolders.getState()[state.folder]?.listing, orderNow(state), state.query)
-    : NO_ENTRIES
-}
-
 /** The highlighted entry; the first one when the remembered one is gone. */
 export const highlighted = (
   entries: readonly FileEntry[],
   cursor: string | null | undefined
 ): FileEntry | undefined => entries.find(({ path }) => path === cursor) ?? entries[0]
-
-/** What an action is about: the marked files, or else the highlighted one. */
-export function targets(tabId: string): FileEntry[] {
-  const state = fileBrowser(tabId)
-  const entries = shownEntries(tabId)
-  const marked = entries.filter(({ path }) => state?.marked.includes(path))
-  const one = highlighted(entries, state?.cursor)
-  return marked.length > 0 ? marked : one ? [one] : []
-}
 
 // ---- Going places
 

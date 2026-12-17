@@ -11,6 +11,7 @@ export type FileCommand =
   | 'last'
   | 'open'
   | 'parent'
+  | 'enclosing'
   | 'back'
   | 'forward'
   | 'menu'
@@ -58,6 +59,12 @@ export const FILE_KEYS: readonly { group: string; keys: readonly Key[] }[] = [
         keys: ['Backspace', 'Cmd+ArrowUp'],
         show: ['⌫', '←', 'h'],
         label: 'Back to the folder above'
+      },
+      {
+        command: 'enclosing',
+        keys: ['Cmd+Enter'],
+        show: ['⌘↵'],
+        label: 'To the folder a found file is in'
       },
       {
         command: 'left',
@@ -121,7 +128,12 @@ export const FILE_KEYS: readonly { group: string; keys: readonly Key[] }[] = [
       { command: 'list', keys: ['1'], show: ['1'], label: 'List' },
       { command: 'columns', keys: ['2'], show: ['2'], label: 'Columns' },
       { command: 'gallery', keys: ['3'], show: ['3'], label: 'Gallery' },
-      { command: 'search', keys: ['/', 'Cmd+f'], show: ['/'], label: 'Search this folder' },
+      {
+        command: 'search',
+        keys: ['/', 'Cmd+f'],
+        show: ['/'],
+        label: 'Search here and in the folders below'
+      },
       { command: 'preview', keys: ['f'], show: ['f'], label: 'Preview on or off' },
       { command: 'hidden', keys: ['.'], show: ['.'], label: 'Hidden files on or off' },
       { command: 'places', keys: ['s'], show: ['s'], label: 'Places on or off' },

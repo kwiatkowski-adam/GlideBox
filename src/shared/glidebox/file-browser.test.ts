@@ -7,7 +7,9 @@ import {
   fileSize,
   gridStep,
   isFileBrowserShell,
+  nameFilter,
   nameProblem,
+  nameRank,
   parentFolder,
   pathsBetween,
   pathsForPrompt,
@@ -120,4 +122,18 @@ it('handles paths and names', () => {
   expect(pathsForPrompt(['/a/b.md', '/a b.md'])).toBe('/a/b.md "/a b.md"')
   expect(readPins(writePins(['/a', '/b c']) ?? '')).toEqual(['/a', '/b c'])
   expect(writePins([])).toBeNull()
+})
+
+it('searches by words, without case or accents', () => {
+  const finds = (query: string, name: string): boolean => nameFilter(query)(name)
+  expect(finds('split TEST', 'test-of-Splits.ts')).toBe(true)
+  expect(finds('split foo', 'split.ts')).toBe(false)
+  // One spelled as the disk may do it, with the accent as a letter of its own.
+  expect(finds('żółw', 'Żółw.md'.normalize('NFD'))).toBe(true)
+  expect(finds('zo', 'Żółw.md')).toBe(true)
+  expect(
+    ['notes.md', 'notes-old.md', 'my notes.md', 'footnotes.md'].map((name) =>
+      nameRank(name, ['notes'])
+    )
+  ).toEqual([0, 1, 2, 3])
 })

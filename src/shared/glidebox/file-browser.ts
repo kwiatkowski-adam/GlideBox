@@ -23,6 +23,8 @@ export type FileEntry = {
   changed: number
   /** For a folder: how many things are in it, when that could be counted. */
   items?: number
+  /** Found by a search below the folder on screen: the folders in between. */
+  below?: string
 }
 
 export type FolderListing = { folder: string; entries: FileEntry[]; error?: string }
@@ -42,6 +44,10 @@ export const joinPath = (folder: string, name: string): string =>
 export const isInside = (path: string, folder: string): boolean =>
   path === folder || path.startsWith(folder === '/' ? '/' : `${folder}/`)
 
+/** The folders between `folder` and something below it: "src/icons". */
+export const foldersBetween = (path: string, folder: string): string =>
+  parentFolder(path).slice(folder === '/' ? 1 : folder.length + 1)
+
 const extension = (name: string): string => /[^.]\.([^.]+)$/.exec(name)?.[1]?.toLowerCase() ?? ''
 
 const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare
@@ -53,15 +59,42 @@ const COMPARE: Record<FileSort, (a: FileEntry, b: FileEntry) => number> = {
   kind: (a, b) => byName(extension(a.name), extension(b.name))
 }
 
+/** A name as a search sees it: without case and accents, however the disk spells them. */
+export const foldName = (name: string): string =>
+  name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+
+/** A search finds the names that hold all of its words, in any order. */
+export const searchWords = (query: string): string[] => query.split(/\s+/).filter(Boolean)
+
+/** Whether a name holds every word of a search; an empty search finds everything. */
+export function nameFilter(query: string): (name: string) => boolean {
+  const words = searchWords(foldName(query))
+  return (name) => {
+    const folded = words.length > 0 ? foldName(name) : ''
+    return words.every((word) => folded.includes(word))
+  }
+}
+
+/** How well a name that holds the words matches: 0 is the very name, then a start, a word's start, anywhere. */
+export function nameRank(name: string, words: readonly string[]): number {
+  const folded = foldName(name)
+  const query = foldName(words.join(' '))
+  if (folded === query || folded.replace(/(.)\.[^.]*$/, '$1') === query) {
+    return 0
+  }
+  const at = folded.indexOf(foldName(words[0] ?? ''))
+  return at === 0 ? 1 : at > 0 && !/[\p{L}\p{N}]/u.test(folded[at - 1]) ? 2 : 3
+}
+
 /** What a folder shows: filtered by the search text and hidden files, in the chosen order. */
 export function arrangeEntries(
   entries: readonly FileEntry[],
   order: FileOrder & { hidden: boolean; query: string }
 ): FileEntry[] {
-  const query = order.query.trim().toLowerCase()
+  const matches = nameFilter(order.query)
   const turn = order.reverse ? -1 : 1
   return entries
-    .filter(({ name }) => (order.hidden || !isHidden(name)) && name.toLowerCase().includes(query))
+    .filter(({ name }) => (order.hidden || !isHidden(name)) && matches(name))
     .sort(
       (a, b) =>
         (order.foldersFirst ? Number(b.directory) - Number(a.directory) : 0) ||
