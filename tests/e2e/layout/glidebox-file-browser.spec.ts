@@ -326,6 +326,32 @@ test('works with the mouse, changes files and keeps a view per tab', async ({
   test.setTimeout(120_000)
   const folder = sampleFolder()
   const file = (name: string): string => path.join(folder, name)
+  // A clipboard of its own, so a run neither reads nor replaces what the person at this Mac copied.
+  // It starts with another app's file and is slow, so a quick paste must wait for the copy.
+  const foreign = path.join(sampleFolder(), 'c.md')
+  await electronApp.evaluate(({ ipcMain }, copied) => {
+    let filePaths = [copied]
+    const answer = (channel: string, handler: (value: unknown) => unknown): void => {
+      ipcMain.removeHandler(channel)
+      ipcMain.handle(channel, (_event, value: unknown) => handler(value))
+    }
+    answer('clipboard:readPasteContent', () => ({
+      text: '',
+      filePaths,
+      linkHtml: '',
+      hasImage: null
+    }))
+    answer('clipboard:writeText', () => {
+      filePaths = []
+    })
+    answer('clipboard:writeFile', async (value) => {
+      // ast-grep-ignore: test-no-real-time-wait -- the slow clipboard is the point
+      await new Promise((done) => setTimeout(done, 300))
+      const { filePath } = Object(value)
+      filePaths = [filePath]
+      return { ok: true }
+    })
+  }, foreign)
   // The real one would leave every test run's files in this Mac's Trash.
   await electronApp.evaluate(({ shell }) => {
     shell.trashItem = async (item) => {
@@ -370,6 +396,7 @@ test('works with the mouse, changes files and keeps a view per tab', async ({
     await shoot(page, 'm2-naming')
     await page.keyboard.press('Enter')
     await expect(row('new.txt')).toHaveAttribute('data-cursor', '')
+    await expect(browser.getByRole('listbox')).toBeFocused()
     await page.keyboard.press('Control+R')
     await expect(name).toHaveValue('new.txt')
     // Only the name is selected, not the ending.

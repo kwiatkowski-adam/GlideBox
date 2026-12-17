@@ -32,14 +32,23 @@ async function change<T>(
 const highlight = (tabId: string, paths: readonly string[]): void =>
   patchFileBrowser(tabId, { cursor: paths[0], marked: paths.length > 1 ? [...paths] : [] })
 
+const systemFiles = (): Promise<readonly string[]> =>
+  window.api.ui.readClipboardPasteContent().then(
+    ({ filePaths }) => filePaths,
+    () => []
+  )
+
+/** The files on macOS's clipboard right after the last copy here; any others came later, from another app. */
+let afterCopy: Promise<readonly string[]> = Promise.resolve([])
+
 export function copyFiles(paths: readonly string[], cut: boolean): void {
   useFileClipboard.setState({ paths, cut })
   // macOS gets one copied file as a file, and several as their paths, so both can be pasted anywhere.
-  void (
+  const written: Promise<unknown> =
     !cut && paths.length === 1
       ? window.api.ui.writeClipboardFile(paths[0])
       : window.api.ui.writeClipboardText(pathsForPrompt(paths))
-  ).catch(() => {})
+  afterCopy = written.then(systemFiles, systemFiles)
 }
 
 export async function moveFiles(
@@ -62,11 +71,9 @@ export async function moveFiles(
 
 export async function pasteFiles(tabId: string, folder: string): Promise<void> {
   const own = useFileClipboard.getState()
-  // Files on macOS's clipboard that were not copied here come from another app, such as Finder, and are newer.
-  const others = await window.api.ui.readClipboardPasteContent().then(
-    ({ filePaths }) => filePaths.filter((path) => path !== own.paths[0]),
-    () => []
-  )
+  // Wait for a copy still on its way, or a quick paste takes whatever was on the clipboard before it.
+  const known = new Set([...own.paths, ...(await afterCopy)])
+  const others = (await systemFiles()).filter((path) => !known.has(path))
   const paths = others.length > 0 ? others : own.paths
   const cut = others.length === 0 && own.cut
   if (paths.length > 0 && (await moveFiles(tabId, paths, folder, cut)) && cut) {

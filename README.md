@@ -1,187 +1,213 @@
 <h1 align="center">
-  <a href="https://orca.dev"><img src="resources/build/icon.png" alt="Orca" width="64" valign="middle" /></a> Orca
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/glidebox/logo-on-dark.svg" />
+    <img src="docs/assets/glidebox/logo-on-light.svg" alt="GlideBox" width="420" />
+  </picture>
 </h1>
 
+<p align="center"><b>One workspace. Your terms.</b></p>
+
 <p align="center">
-  <a href="https://github.com/stablyai/orca"><img src="https://img.shields.io/github/stars/stablyai/orca?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub stars" /></a>
-  <a href="https://github.com/stablyai/orca/releases"><img src="docs/assets/readme-downloads.svg" alt="Total downloads across all releases" /></a>
-  <img src="https://img.shields.io/badge/license-MIT-08C?style=flat" alt="License: MIT" />
-  <a href="https://discord.gg/fzjDKHxv8Q"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Join the Orca Discord" /></a>
-  <a href="https://x.com/orca_build"><img src="https://img.shields.io/badge/X-000000?logo=x&logoColor=white" alt="Follow Orca on X" /></a>
-  <img src="https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-4493F8?style=flat-square" alt="Supported platforms: macOS, Windows, and Linux" />
+  Agents, terminals, files and browsers side by side in one app.<br />
+  Code and create with AI in the same place, and change the layout, the colours and the shortcuts until it fits how you work.
 </p>
 
 <p align="center">
-  <sub><a href="docs/readme/README.zh-CN.md">中文</a> · <a href="docs/readme/README.ja.md">日本語</a> · <a href="docs/readme/README.ko.md">한국어</a> · <a href="docs/readme/README.es.md">Español</a> · <a href="docs/readme/README.fr.md">Français</a> · <a href="docs/readme/README.pt.md">Português</a> · <a href="docs/readme/README.tr.md">Türkçe</a> · <a href="docs/readme/README.ru.md">Русский</a> · <a href="docs/readme/README.uk.md">Українська</a></sub>
+  <a href="#what-glidebox-adds">Features</a> &nbsp;·&nbsp; <a href="#install">Install</a> &nbsp;·&nbsp; <a href="#make-it-yours">Make it yours</a> &nbsp;·&nbsp; <a href="#credits">Credits</a>
 </p>
-
-<h2 align="center">Bots inside your agent IDE.</h2>
 
 <p align="center">
-  Open source. Bring your own everything: your Claude Code or Codex, your local or remote machines, your tools. Ask from Slack or your phone. When it needs you, it's one tab away.
+  <img src="docs/assets/glidebox/hero.webp" alt="GlideBox: shortcuts, a terminal, an agent, a browser and files in splits that keep rearranging" width="100%" />
 </p>
 
-<h3 align="center"><a href="https://orca.dev/download"><ins>Download Orca</ins></a> &nbsp;·&nbsp; <a href="https://orca.dev/bots"><ins>Explore bots →</ins></a></h3>
+## What GlideBox adds
 
-<p align="center">
-  <img src="docs/assets/readme-hero.jpg" alt="Orca desktop app with a coordinator agent running worker agents in parallel workspaces, and the Orca mobile app in the corner" width="960" />
-</p>
+<table>
+<tr>
+<td width="42%" valign="middle">
 
-## Features
+### Every tab, any split
+
+Terminals, agents, browsers, files and notes are all equal. Put any of them next to any other, on any side, and nothing running is lost when it moves.<br><br><kbd>⌘ D</kbd> splits right, <kbd>⌘ ⇧ D</kbd> splits below. Move, swap, focus, resize and equalize have shortcuts too.
+
+</td>
+<td width="58%">
+  <picture><source srcset="docs/assets/glidebox/every-tab.webp" type="image/webp"><img src="docs/assets/glidebox/every-tab.poster.jpg" alt="A browser, a terminal and a markdown note open in splits beside an agent" width="100%" /></picture>
+</td>
+</tr>
+<tr>
+<td width="42%" valign="middle">
+
+### Drag it where you want it
+
+Drop a tab on an edge for a new split, or in the middle to join one. The layout shows itself while you drag. Hold a tab at the outer edge of the window and it takes that whole side.
+
+</td>
+<td width="58%">
+  <picture><source srcset="docs/assets/glidebox/drag.webp" type="image/webp"><img src="docs/assets/glidebox/drag.poster.jpg" alt="A terminal dragged under an agent, then a browser dragged to the whole left side of the workspace" width="100%" /></picture>
+</td>
+</tr>
+<tr>
+<td width="42%" valign="middle">
+
+### Layout and Look
+
+Gaps, corners, tab bar on any side, colours, fonts, drag motion and where new tabs open. Change them in Settings or in one file, <code>~/.glidebox/glidebox.json</code>. The open app follows at once.
+
+</td>
+<td width="58%">
+  <picture><source srcset="docs/assets/glidebox/layout-look.webp" type="image/webp"><img src="docs/assets/glidebox/layout-look.poster.jpg" alt="The same workspace with new gaps, corners, tab bar sides and colours" width="100%" /></picture>
+</td>
+</tr>
+<tr>
+<td width="42%" valign="middle">
+
+### A ring when an agent needs you
+
+The split of an agent lights up. Still means it finished, turning means it waits for your answer. Go there and it clears. Colour, width, glow and pulse are yours to set.
+
+</td>
+<td width="58%">
+  <picture><source srcset="docs/assets/glidebox/agent-ring.webp" type="image/webp"><img src="docs/assets/glidebox/agent-ring.poster.jpg" alt="A still ring around a finished agent, then a turning ring around one that needs input" width="100%" /></picture>
+</td>
+</tr>
+<tr>
+<td width="42%" valign="middle">
+
+### File browser
+
+Browse in a list, in columns or in a gallery, with previews of code, markdown, pictures, video and PDF. Works fully by keyboard or fully by mouse, and lives in a split like every other tab.
+
+</td>
+<td width="58%">
+  <picture><source srcset="docs/assets/glidebox/file-browser.webp" type="image/webp"><img src="docs/assets/glidebox/file-browser.poster.jpg" alt="One folder shown as a list, as columns and as a gallery with previews" width="100%" /></picture>
+</td>
+</tr>
+<tr>
+<td width="42%" valign="middle">
+
+### From file to agent
+
+Press <kbd>Space</kbd> on a file to open it in its own split, hand it to a Claude agent, show it in Finder, or start a terminal right there.
+
+</td>
+<td width="58%">
+  <picture><source srcset="docs/assets/glidebox/file-menu.webp" type="image/webp"><img src="docs/assets/glidebox/file-menu.poster.jpg" alt="The file menu opening a picture in its own split" width="100%" /></picture>
+</td>
+</tr>
+</table>
+
+## What it builds on
+
+GlideBox starts from [Orca](#credits) and keeps its tools for working with agents.
 
 <table>
 <tr>
 <td width="50%" valign="middle">
 
-### Orca Bots
+### Chat or terminal
 
-Ask a bot in Slack, Linear, or GitHub to fix a bug, and come back to a tested pull request. It runs on your own Claude Code or Codex. Open its work in Orca to review it or step in.
-
-[Overview](https://orca.dev/bots) · [Security](https://orca.dev/docs/bots/security) · [Docs →](https://orca.dev/docs/bots)
+Run an agent in a chat or as the raw command line, and move a conversation between the two without losing context.
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/bots"><picture><source srcset="docs/assets/readme-features/bots.webp" type="image/webp"><img src="docs/assets/readme-features/bots.poster.jpg" alt="A bot in Orca that fixed a checkout bug with two workers, linked the pull request, and is waiting on a question under Needs you" width="100%" /></picture></a>
+  <picture><source srcset="docs/assets/readme-features/chat-or-terminal.webp" type="image/webp"><img src="docs/assets/readme-features/chat-or-terminal.poster.jpg" alt="The same agent conversation as a chat and in the terminal" width="100%" /></picture>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="middle">
 
-### Chat or Terminal
+### Orchestrate agents
 
-Run any agent in Chat UI or as the raw CLI, and move a conversation between the two without losing context.
-
-[Docs →](https://orca.dev/docs/agents/native-chat)
+Hand a big task to one agent. It splits the work, starts workers in their own workspaces and brings the results back.
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/agents/native-chat"><picture><source srcset="docs/assets/readme-features/chat-or-terminal.webp" type="image/webp"><img src="docs/assets/readme-features/chat-or-terminal.poster.jpg" alt="The same agent conversation in Chat UI and in the terminal, side by side" width="100%" /></picture></a>
+  <picture><source srcset="docs/assets/readme-features/orchestration.webp" type="image/webp"><img src="docs/assets/readme-features/orchestration.poster.jpg" alt="A coordinator agent splitting a task between two workers" width="100%" /></picture>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="middle">
 
-### Orchestrate Agents
+### Parallel worktrees
 
-Hand a big task to one agent. It splits the work, starts worker agents in their own workspaces, and brings their results back to you.
-
-[Docs →](https://orca.dev/docs/cli/orchestration)
+Give every task its own copy of the repo, so several agents work side by side without getting in each other's way.
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/cli/orchestration"><picture><source srcset="docs/assets/readme-features/orchestration.webp" type="image/webp"><img src="docs/assets/readme-features/orchestration.poster.jpg" alt="A coordinator agent splitting a task between two worker agents and reporting their results" width="100%" /></picture></a>
+  <picture><source srcset="docs/assets/glidebox/parallel-worktrees.webp" type="image/webp"><img src="docs/assets/glidebox/parallel-worktrees.poster.jpg" alt="Creating a worktree with its own agent" width="100%" /></picture>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="middle">
 
-### Run Anywhere
+### Run anywhere
 
-Pair a Remote Orca Server, work on any SSH host, or give a worktree its own cloud VM. Your agents keep running when your laptop sleeps.
-
-[Docs →](https://orca.dev/docs/ways-to-run)
+Work on this computer, on any SSH host, or on a paired server. Agents keep running there when your laptop sleeps.
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/ways-to-run"><picture><source srcset="docs/assets/readme-features/remote.webp" type="image/webp"><img src="docs/assets/readme-features/remote.poster.jpg" alt="Choosing which machine a new worktree runs on, from this computer to an SSH host or a per-workspace environment" width="100%" /></picture></a>
+  <picture><source srcset="docs/assets/glidebox/remote.webp" type="image/webp"><img src="docs/assets/glidebox/remote.poster.jpg" alt="Choosing which machine a new worktree runs on" width="100%" /></picture>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="middle">
 
-### Mobile App
+### Review AI output
 
-Pair Orca with the mobile app to get pinged when an agent needs you, reply in chat, and keep work moving on any of your machines when you are away from your desk.
-
-[iOS App Store](https://apps.apple.com/us/app/orca-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Android APK 0.0.78](https://github.com/stablyai/orca/releases/download/android-v0.0.78/app-release.apk) · [Docs →](https://orca.dev/docs/mobile)
+Read the diff, leave notes on exact lines, and send them back to the agent.
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/mobile"><picture><source srcset="docs/assets/readme-features/mobile-companion.webp" type="image/webp"><img src="docs/assets/readme-features/mobile-companion.poster.jpg" alt="The Orca mobile app getting a notification that Claude needs input, opening the session, and replying so the agent opens the PR" width="100%" /></picture></a>
+  <picture><source srcset="docs/assets/readme-features/annotate-ai-diffs.webp" type="image/webp"><img src="docs/assets/readme-features/annotate-ai-diffs.poster.jpg" alt="A note on a changed line sent back to the agent" width="100%" /></picture>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="middle">
 
-### Review AI Output
+### Git, built in
 
-Review diffs, leave notes on exact changed lines, and send focused feedback back to an agent.
-
-[Docs →](https://orca.dev/docs/review/annotate-ai-diff)
+Draft commits and pull requests from the diff, then send failing checks or review comments back to an agent.
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/review/annotate-ai-diff"><picture><source srcset="docs/assets/readme-features/annotate-ai-diffs.webp" type="image/webp"><img src="docs/assets/readme-features/annotate-ai-diffs.poster.jpg" alt="A note on a changed diff line sent back to the agent" width="100%" /></picture></a>
+  <picture><source srcset="docs/assets/readme-features/git-integration.webp" type="image/webp"><img src="docs/assets/readme-features/git-integration.poster.jpg" alt="Drafting a commit and a pull request" width="100%" /></picture>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="middle">
 
-### Git Integration
+### Design mode
 
-Draft commit messages and pull requests from the diff, then send failing checks or PR review comments back to an agent to fix.
-
-[Docs →](https://orca.dev/docs/review/commit-push)
+Click any element in the built-in browser and send its HTML, styles and selector to your agent.
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/review/commit-push"><picture><source srcset="docs/assets/readme-features/git-integration.webp" type="image/webp"><img src="docs/assets/readme-features/git-integration.poster.jpg" alt="Drafting a commit and pull request, then sending a review comment back to the agent" width="100%" /></picture></a>
+  <picture><source srcset="docs/assets/readme-features/design-mode.webp" type="image/webp"><img src="docs/assets/readme-features/design-mode.poster.jpg" alt="Picking a button in the browser and sending it to the agent" width="100%" /></picture>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="middle">
 
-### Parallel Worktrees
+### GitHub and Linear
 
-Quickly split tasks into isolated environments, so multiple agents can work side by side without interfering with each other.
-
-[Docs →](https://orca.dev/docs/model/worktrees)
+See your issues in one place and start a workspace from any of them.
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/model/worktrees"><picture><source srcset="docs/assets/readme-features/parallel-worktrees.webp" type="image/webp"><img src="docs/assets/readme-features/parallel-worktrees.poster.jpg" alt="Creating a new worktree with its own agent next to other running worktrees" width="100%" /></picture></a>
+  <picture><source srcset="docs/assets/readme-features/github-linear-tasks.webp" type="image/webp"><img src="docs/assets/readme-features/github-linear-tasks.poster.jpg" alt="Linear issues, with a workspace started from one" width="100%" /></picture>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="middle">
 
-### Design Mode
+### Command line
 
-Click any element in Orca's browser to copy its HTML, styles, and selector, then paste it into your agent's chat.
-
-[Docs →](https://orca.dev/docs/browser/design-mode)
+Agents can do what you can: create worktrees, start workers, drive the browser and schedule jobs. The command is still called <code>orca</code>.
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/browser/design-mode"><picture><source srcset="docs/assets/readme-features/design-mode.webp" type="image/webp"><img src="docs/assets/readme-features/design-mode.poster.jpg" alt="Picking a button in Orca's browser and sending it to the agent's chat" width="100%" /></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### GitHub &amp; Linear, Native
-
-See your GitHub and Linear tasks in one place, and start a workspace for each when you're ready to build.
-
-[Docs →](https://orca.dev/docs/review/linear)
-
-</td>
-<td width="50%">
-  <a href="https://orca.dev/docs/review/linear"><picture><source srcset="docs/assets/readme-features/github-linear-tasks.webp" type="image/webp"><img src="docs/assets/readme-features/github-linear-tasks.poster.jpg" alt="GitHub and Linear issues in Orca, with a workspace started from a Linear issue" width="100%" /></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### Orca CLI
-
-Anything you can do in Orca, your agents can do too: create worktrees, start workers, drive the browser and desktop apps, and schedule automations, all from the command line.
-
-[Docs →](https://orca.dev/docs/cli/overview)
-
-</td>
-<td width="50%">
-  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="docs/assets/readme-features/orca-cli.webp" type="image/webp"><img src="docs/assets/readme-features/orca-cli.poster.jpg" alt="An agent running orca worktree create to start a worker in a new worktree" width="100%" /></picture></a>
+  <picture><source srcset="docs/assets/readme-features/orca-cli.webp" type="image/webp"><img src="docs/assets/readme-features/orca-cli.poster.jpg" alt="An agent starting a worker in a new worktree from the command line" width="100%" /></picture>
 </td>
 </tr>
 <tr>
@@ -189,50 +215,31 @@ Anything you can do in Orca, your agents can do too: create worktrees, start wor
 
 ### Plugins
 
-Themes, editors, languages, and panels from the community, installed in a click.
-
-[Browse plugins →](https://orca.dev/plugins)
+Themes, editors, languages and panels, installed in a click.
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/plugins"><picture><source srcset="docs/assets/readme-features/plugins.webp" type="image/webp"><img src="docs/assets/readme-features/plugins.poster.jpg" alt="Installing the Orca Midnight theme from the plugin catalog" width="100%" /></picture></a>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### Split Anything
-
-Put agents, terminals, browsers, and diffs side by side in split panes shaped to the task.
-
-[Docs →](https://orca.dev/docs/model/tabs-panes-splits)
-
-</td>
-<td width="50%">
-  <a href="https://orca.dev/docs/model/tabs-panes-splits"><picture><source srcset="docs/assets/readme-features/split-anything.webp" type="image/webp"><img src="docs/assets/readme-features/split-anything.poster.jpg" alt="Dragging tabs into split panes with an agent, browser, terminal, and diff" width="100%" /></picture></a>
+  <picture><source srcset="docs/assets/readme-features/plugins.webp" type="image/webp"><img src="docs/assets/readme-features/plugins.poster.jpg" alt="Installing a theme from the plugin catalog" width="100%" /></picture>
 </td>
 </tr>
 </table>
 
-**Also in the box:**
+**Also inside**
 
-- **[Bot Schedules &amp; Triggers](https://orca.dev/docs/bots#put-it-on-a-schedule)**: run a bot every weekday at 9, or when a pull request opens, a check fails, or a webhook fires.
-- **[Bot Memory in Markdown](https://orca.dev/docs/bots/security#what-you-can-review)**: a bot's soul and memory are plain Markdown files (`SOUL.md`, `MEMORY.md`) you can read and edit.
-- **[Drag Files to Agents](https://orca.dev/docs/editing/file-explorer)**: drag files from the explorer, or images from your desktop, straight into an agent's prompt.
-- **[Jump Anywhere](https://orca.dev/docs/model/quick-open)**: one shortcut jumps to any workspace or tab across every repo and host.
-- **[Rich Previews](https://orca.dev/docs/editing/viewers)**: open images, PDFs, and Markdown right in the workspace, next to the agent that made them.
-- **[Mobile Emulator](https://orca.dev/docs/cli/overview#mobile-emulator)**: run an iOS Simulator or Android emulator beside your agent, and let it tap, type, and check its own work.
-- **[Dictation](https://orca.dev/docs/settings#voice)**: press a shortcut and talk. Orca types what you say into the agent's prompt or terminal.
-- **[Usage &amp; Accounts](https://orca.dev/docs/agents/usage-tracking)**: see how much of your agent limits you've used and when they reset, and switch accounts without logging out.
-- **[Automations](https://orca.dev/docs/cli/automations)**: schedule prompts to run on any repo: nightly dependency bumps, weekly triage, flaky-test sweeps.
-- **[Computer Use](https://orca.dev/docs/cli/computer-use)**: when there's no CLI or API, agents can see and drive desktop apps and external browsers.
-- **And many, many more**: we ship daily, so this list is perpetually behind. The [changelog](https://github.com/stablyai/orca/releases) is the real feature list.
+- **Jump anywhere.** One shortcut finds any workspace or tab, across every repo and machine.
+- **Rich previews.** Images, PDFs, notebooks and Markdown open next to the agent that made them.
+- **Drag files to agents.** From the file browser, the side panel or the desktop, straight into a prompt.
+- **Mobile emulator.** An iOS Simulator or Android emulator beside your agent, which can tap and type in it.
+- **Dictation.** Press a shortcut and talk into the prompt or the terminal.
+- **Usage and accounts.** See how much of your agent limits is left, and switch accounts without logging out.
+- **Automations.** Run a prompt on a schedule, on any repo.
+- **Computer use.** Agents can see and drive desktop apps when there is no command line for the job.
 
----
+The code for bots and for the phone app is still here, but neither has been tested in GlideBox.
 
-## Supported Agents
+## Works with any agent
 
-Works with **any CLI agent** — if it runs in a terminal, it runs in Orca.
+If it runs in a terminal, it runs in GlideBox.
 
 <p>
   <a href="https://docs.anthropic.com/claude/docs/claude-code"><kbd><img src="docs/assets/claude-logo.svg" alt="Claude Code logo" width="16" valign="middle" /> Claude Code</kbd></a> &nbsp;
@@ -257,7 +264,7 @@ Works with **any CLI agent** — if it runs in a terminal, it runs in Orca.
   <a href="https://github.com/autohandai/code-cli"><kbd><img src="https://www.google.com/s2/favicons?domain=autohand.ai&sz=64" alt="Autohand Code logo" width="16" valign="middle" /> Autohand Code</kbd></a> &nbsp;
   <a href="https://github.com/charmbracelet/crush"><kbd><img src="https://www.google.com/s2/favicons?domain=charm.sh&sz=64" alt="Charm logo" width="16" valign="middle" /> Charm</kbd></a> &nbsp;
   <a href="https://docs.cline.bot/cline-cli/overview"><kbd><img src="https://www.google.com/s2/favicons?domain=cline.bot&sz=64" alt="Cline logo" width="16" valign="middle" /> Cline</kbd></a> &nbsp;
-  <a href="https://www.codebuddy.ai/cli"><kbd><img src="https://www.google.com/s2/favicons?domain=codebuddy.ai&sz=64" alt="CodeBuddy logo" width="16" valign="middle" /> CodeBuddy</kbd></a> &nbsp;
+  <a href="https://www.codebuddy.ai/cli"><kbd>CodeBuddy</kbd></a> &nbsp;
   <a href="https://www.codebuff.com/docs/help/quick-start"><kbd><img src="https://www.google.com/s2/favicons?domain=codebuff.com&sz=64" alt="Codebuff logo" width="16" valign="middle" /> Codebuff</kbd></a> &nbsp;
   <a href="https://freebuff.com"><kbd><img src="src/shared/agent-icons/freebuff.png" alt="Freebuff logo" width="16" valign="middle" /> Freebuff</kbd></a> &nbsp;
   <a href="https://commandcode.ai/docs/quickstart"><kbd><img src="https://www.google.com/s2/favicons?domain=commandcode.ai&sz=64" alt="Command Code logo" width="16" valign="middle" /> Command Code</kbd></a> &nbsp;
@@ -272,69 +279,55 @@ Works with **any CLI agent** — if it runs in a terminal, it runs in Orca.
   <kbd>+ any CLI agent</kbd>
 </p>
 
----
-
 ## Install
 
-### Desktop — macOS, Windows, Linux
+There is no download yet. On a Mac with Apple silicon, build it from this repo. You need Node 24, pnpm, Bun, Rust and the Xcode command line tools.
 
-- **[Download from orca.dev](https://orca.dev/download)**
-- Or grab a build directly: [macOS Apple Silicon](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg) · [macOS Intel](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg) · [Windows (.exe)](https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe) · [Linux AppImage](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage) · [All builds](https://github.com/stablyai/orca/releases/latest)
-
-_Or via a package manager:_
-
-```bash
-# macOS (Homebrew)
-# Always use the full name; bare `orca` is an unrelated Plotly cask.
-brew install --cask stablyai/orca/orca
-# Upgrade an existing install
-brew upgrade --cask stablyai/orca/orca
-# Release candidates (conflicts with the stable cask; uninstall it first)
-brew install --cask stablyai/orca/orca@rc
-
-# Arch Linux (AUR) — or stably-orca-git to build from source
-yay -S stably-orca-bin
+```sh
+git clone https://github.com/kwiatkowski-adam/GlideBox.git
+cd GlideBox
+pnpm install
+pnpm -C mobile install --frozen-lockfile
+pnpm run build:native
+glidebox/build.sh
+open dist/mac-arm64/GlideBox.app
 ```
 
-### Mobile App — iOS, Android
+The app is signed only for the Mac that built it, so macOS may ask for permissions again after a rebuild. It does not update itself and sends no usage data. It keeps its own settings, so it can run next to Orca. The split shortcuts are set on macOS only, and Windows and Linux are untested.
 
-Pair with your desktop app to monitor and steer your agents from your phone.
+## Make it yours
 
-- **iOS:** [Download on the App Store](https://apps.apple.com/us/app/orca-ide/id6766130217)
-- **Android:** [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Download APK 0.0.78](https://github.com/stablyai/orca/releases/download/android-v0.0.78/app-release.apk) · [Install guide](https://orca.dev/docs/android-apk)
+Everything in **Settings > Layout & Look** is also one file. Save it and the open app changes. If the file has a mistake, the last good look stays.
 
----
+```json
+{
+  "$schema": "./glidebox.schema.json",
+  "splits.gap": 12,
+  "splits.radius": 16,
+  "tabBar.side": "left",
+  "open.markdown": "right",
+  "colors.dark": { "--background": "#10202a" }
+}
+```
 
-## Community &amp; Support
+The schema beside it lists every option with its range, so an editor or an agent can write the file for you.
 
-- **Discord:** Join the community on **[Discord](https://discord.gg/fzjDKHxv8Q)**.
-- **Twitter / X:** Follow **[@orca_build](https://x.com/orca_build)** for updates and announcements.
-- **WeChat:** Scan to join the Orca community WeChat group.
+## Develop
 
-  <img src="docs/assets/wechat-qr.png" alt="WeChat QR code for the Orca community group" width="160" />
+```sh
+glidebox/e2e.sh                  # splits, dragging, settings, files: in the real app, hidden
+glidebox/test.sh <test files>    # unit tests
+pnpm run typecheck
+node glidebox/icons.mjs          # draws every app icon from resources/glidebox
+glidebox/readme.sh               # films the animations on this page
+```
 
-- **Feedback &amp; Ideas:** We ship fast. Missing something? [Request a new feature](https://github.com/stablyai/orca/issues).
-- **Privacy:** See the [privacy &amp; telemetry docs](https://orca.dev/docs/telemetry) for what anonymous usage data Orca collects and how to opt out.
-- **Show Support:** [Star](https://github.com/stablyai/orca) this repo to follow along with our daily ships.
+GlideBox's own code is in folders named `glidebox`, such as `src/shared/glidebox`. The name and logo are swapped in while building, by [`glidebox-brand.ts`](config/build-plugins/glidebox-brand.ts), so updates from the original project still merge. Found a problem? [Open an issue](https://github.com/kwiatkowski-adam/GlideBox/issues).
 
----
+## Credits
 
-## Developing
-
-Want to contribute or run locally? See our [CONTRIBUTING.md](.github/CONTRIBUTING.md) guide.
-
-<a href="https://github.com/stablyai/orca/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=stablyai/orca&max=500&columns=30" alt="Orca contributors" />
-</a>
-
-<p align="center">
-  <img src="docs/assets/star-history.png" alt="GitHub star history chart for stablyai/orca" width="880" />
-</p>
-
-## Signed Builds
-
-Windows code signing sponsored/provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+GlideBox is a fork of [Orca](https://github.com/stablyai/orca) by Lovecast Inc., used under the MIT License. Most of the code is theirs. GlideBox is a separate project: Orca's makers do not run or support it.
 
 ## License
 
-Orca is free and open source under the [MIT License](LICENSE).
+[MIT](LICENSE)

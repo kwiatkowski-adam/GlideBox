@@ -3,6 +3,38 @@
    Rules are scoped to .tab-group-canvas (the main workspace); the floating panel and tab windows draw their own
    window buttons inside the tab bar and keep it on top. */
 
+/* ---- Default dark look: the brand's ground, panels and Chalk. Theme plugins write inline and the settings file uses
+   !important, so both still win. ---- */
+:root.dark {
+  --background: #050505;
+  --editor-surface: #0e0e0d;
+  --foreground: #f4f3f3;
+  --card: #0e0e0d;
+  --card-foreground: #f4f3f3;
+  --popover: #191817;
+  --popover-foreground: #f4f3f3;
+  --primary: #f4f3f3;
+  --primary-foreground: #050505;
+  --secondary: #191817;
+  --secondary-foreground: #f4f3f3;
+  --muted: #191817;
+  --muted-foreground: #b8b4ae;
+  --accent: #262523;
+  --accent-foreground: #f4f3f3;
+  --border: rgb(244 243 243 / 0.11);
+  --input: rgb(244 243 243 / 0.24);
+  --ring: #f4f3f3;
+  --sidebar: #0e0e0d;
+  --sidebar-foreground: #f4f3f3;
+  --sidebar-primary: #f4f3f3;
+  --sidebar-primary-foreground: #050505;
+  --sidebar-accent: #262523;
+  --sidebar-accent-foreground: #f4f3f3;
+  --sidebar-border: rgb(244 243 243 / 0.11);
+  --sidebar-ring: #f4f3f3;
+  --gb-drop-color: #f4f3f3;
+}
+
 /* ---- Splits ---- */
 .tab-group-canvas {
   padding: var(--gb-padding, 0);
@@ -165,6 +197,46 @@
 [data-agent-need]::after {
   background-color: var(--gb-attention-fill-color, var(--ring-color));
   opacity: var(--ring-fill);
+}
+
+/* Ink: the whole brand gradient around the split. Still means finished, turning means the agent needs you. */
+@property --gb-turn {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 225deg;
+}
+
+:root:not([data-gb-attention-style='theme'], [data-gb-attention-donecolor])
+  [data-agent-need='done']::before,
+:root:not([data-gb-attention-style='theme'], [data-gb-attention-inputcolor])
+  [data-agent-need='input']::before {
+  border: 0;
+  padding: var(--gb-attention-width, 3px);
+  box-shadow: none;
+  background: conic-gradient(
+    from var(--gb-turn),
+    #8fe85f 0%,
+    #f5c84a 19%,
+    #ffb592 33%,
+    #ffb0cd 50%,
+    #ffb592 67%,
+    #f5c84a 81%,
+    #8fe85f 100%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+:root:not([data-gb-attention-style='theme'], [data-gb-attention-inputcolor])
+  [data-agent-need='input'][data-lit]::before {
+  animation: gb-ink-turn 3s linear infinite;
+}
+
+@keyframes gb-ink-turn {
+  to {
+    --gb-turn: 585deg;
+  }
 }
 
 /* Choosing to pulse the fill already asks for a fill. */

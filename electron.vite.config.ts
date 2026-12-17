@@ -1,3 +1,4 @@
+import { createGlideboxBrandPlugin } from './config/build-plugins/glidebox-brand'
 import { markdownParserAliases } from './config/build-plugins/markdown-parser-exports'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
@@ -181,7 +182,7 @@ const mainChunkGrouping = createMainChunkGrouping()
 export const electronViteConfig: UserConfig = {
   main: {
     // A Vite `pre` plugin: Rollup-level plugins only see ids Vite's resolver leaves unresolved.
-    plugins: [createSucraseUnusedTransformersPlugin()],
+    plugins: [createGlideboxBrandPlugin(), createSucraseUnusedTransformersPlugin()],
     build: {
       // Use Rolldown’s in-process oxc minifier; esbuild mode depends on an undeclared hoisted package.
       minify: MAIN_MINIFY,
@@ -272,6 +273,7 @@ export const electronViteConfig: UserConfig = {
       }
     },
     plugins: [
+      createGlideboxBrandPlugin(),
       react(reactPluginOptions()),
       tailwindcss(),
       createKatexWoff2OnlyPlugin(),

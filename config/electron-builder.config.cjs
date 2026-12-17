@@ -361,6 +361,9 @@ module.exports = {
   },
   files: [
     '!**/.vscode/*',
+    // glidebox/build.sh dist/next would otherwise pack every earlier build into the new one.
+    '!{dist,test-results,glidebox}{,/**/*}',
+    '!*.log',
     // Repo inputs already bundled/copied through extraResources would bloat app.asar.
     '!src{,/**/*}',
     '!out/orcad{,/**/*}',
