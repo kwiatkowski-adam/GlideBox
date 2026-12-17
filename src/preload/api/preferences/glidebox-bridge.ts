@@ -6,6 +6,14 @@ import type {
   FileThumbnail,
   FolderListing
 } from '../../../shared/glidebox/file-browser'
+import type {
+  DiffFile,
+  DiffRequest,
+  GitAction,
+  Hub,
+  RepoDetails,
+  RepoSummary
+} from '../../../shared/glidebox/git-tab'
 import type { GlideboxSnapshot } from '../../../shared/glidebox/glidebox-config'
 
 const files = {
@@ -38,8 +46,25 @@ const files = {
     ipcRenderer.invoke('glidebox:files:trash', paths)
 }
 
+const git = {
+  /** The repos among these projects, and in these folders. */
+  repos: (projects: readonly string[], folders: readonly string[]): Promise<RepoSummary[]> =>
+    ipcRenderer.invoke('glidebox:git:repos', projects, folders),
+  /** Everything on GitHub, at most a minute old; `now` asks again at once. */
+  hub: (now: boolean): Promise<Hub> => ipcRenderer.invoke('glidebox:git:hub', now),
+  details: (repo: string): Promise<RepoDetails> => ipcRenderer.invoke('glidebox:git:details', repo),
+  diff: (repo: string, request: DiffRequest): Promise<DiffFile[]> =>
+    ipcRenderer.invoke('glidebox:git:diff', repo, request),
+  act: (repo: string, action: GitAction): Promise<void> =>
+    ipcRenderer.invoke('glidebox:git:act', repo, action),
+  /** Copies a GitHub repo into a folder and answers with the new one. */
+  clone: (slug: string, parent: string): Promise<string> =>
+    ipcRenderer.invoke('glidebox:git:clone', slug, parent)
+}
+
 export const glideboxApi = {
   files,
+  git,
   get: (): Promise<GlideboxSnapshot> => ipcRenderer.invoke('glidebox:get'),
   patch: (changes: Record<string, unknown>): Promise<GlideboxSnapshot> =>
     ipcRenderer.invoke('glidebox:patch', changes),

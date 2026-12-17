@@ -9,6 +9,7 @@ export type TabCreateMenuOptionKind =
   | 'new-browser'
   | 'new-markdown'
   | 'new-file-browser'
+  | 'new-git'
   | 'new-simulator'
   | 'new-terminal'
   | 'new-terminal-shell'
@@ -39,6 +40,7 @@ export type TabCreateMenuOptionsContext = {
   hasNewBrowser: boolean
   hasNewMarkdown: boolean
   hasNewFileBrowser?: boolean
+  hasNewGit?: boolean
   hasOpenMarkdown: boolean
   hasSimulator: boolean
   simulatorIsGoTo: boolean
@@ -144,6 +146,15 @@ export function buildTabCreateMenuOptions(
       kind: 'new-file-browser',
       label: 'New File Browser',
       keywords: ['file browser', 'finder', 'files', 'folder', 'spf', 'superfile']
+    })
+  }
+
+  if (context.hasNewGit) {
+    options.push({
+      id: 'new-git',
+      kind: 'new-git',
+      label: 'New Git Tab',
+      keywords: ['git', 'github', 'lazygit', 'repos', 'commit', 'push', 'pull', 'branches']
     })
   }
 

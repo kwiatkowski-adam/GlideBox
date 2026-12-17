@@ -1,5 +1,13 @@
 import React from 'react'
-import { FilePlus, FileText, Folder, Globe, Smartphone, TerminalSquare } from 'lucide-react'
+import {
+  FilePlus,
+  FileText,
+  Folder,
+  GitBranch,
+  Globe,
+  Smartphone,
+  TerminalSquare
+} from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { MobileEmulatorTabIntroCallout } from '../../emulator-pane/tab-intro/MobileEmulatorTabIntroCallout'
 import { NewTabMenuTipSlot } from '../menu-fit/NewTabMenuTipSlot'
@@ -32,6 +40,7 @@ export type TabBarStaticCreateMenuActions = Pick<
   | 'onNewSimulatorTab'
   | 'onNewFileTab'
   | 'onNewFileBrowserTab'
+  | 'onNewGitTab'
   | 'onOpenFileTab'
 > & {
   /** Which + menu this is; the floating panel leads with Markdown and keeps its own layout. */
@@ -72,6 +81,7 @@ export function TabBarStaticCreateMenu({
     onNewSimulatorTab,
     onNewFileTab,
     onNewFileBrowserTab,
+    onNewGitTab,
     onOpenFileTab
   } = props
   const pluginNewFiles = usePluginNewFiles()
@@ -128,6 +138,20 @@ export function TabBarStaticCreateMenu({
             run: () => {
               queueNewActiveTerminalFocusAfterNewTabMenuClose()
               onNewFileBrowserTab()
+            }
+          }
+        ]
+      : []
+  const gitItems: TabBarCreateRowItem[] =
+    !terminalOnly && onNewGitTab
+      ? [
+          {
+            id: 'git',
+            label: 'New Git Tab',
+            icon: <GitBranch className={ICON_CLASS} />,
+            run: () => {
+              queueNewActiveTerminalFocusAfterNewTabMenuClose()
+              onNewGitTab()
             }
           }
         ]
@@ -212,6 +236,7 @@ export function TabBarStaticCreateMenu({
           ...terminalItems,
           ...browserItems,
           ...fileBrowserItems,
+          ...gitItems,
           ...markdownItems,
           ...openMarkdownItems,
           ...simulatorItems

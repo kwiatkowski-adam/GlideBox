@@ -1,6 +1,7 @@
 import React from 'react'
-import { Folder } from 'lucide-react'
+import { Folder, GitBranch } from 'lucide-react'
 import { isFileBrowserShell } from '../../../../../shared/glidebox/file-browser'
+import { isGitTabShell } from '../../../../../shared/glidebox/git-tab'
 import { WINDOWS_GIT_BASH_SHELL } from '../../../../../shared/shell/launch/windows-terminal-shell'
 import { useTranslate } from '@/i18n/use-translate'
 import gitForWindowsLogoUrl from '../../../../../../resources/gwindows_logo.svg?url'
@@ -123,6 +124,9 @@ export function ShellIcon({
 }): React.JSX.Element {
   if (isFileBrowserShell(shell)) {
     return <Folder size={size} aria-hidden />
+  }
+  if (isGitTabShell(shell)) {
+    return <GitBranch size={size} aria-hidden />
   }
   const normalized = (shell ?? '').toLowerCase()
   const normalizedName = normalized.replaceAll('\\', '/').split('/').pop()

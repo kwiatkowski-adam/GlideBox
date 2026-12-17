@@ -2,9 +2,10 @@ import { workspaceFileRoot } from '@/lib/files/search/workspace-file-root'
 import { shallow } from '@/store/shallow'
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { useCallback, useRef, useState } from 'react'
-import { FilePlus, Folder, Globe, Smartphone, TerminalSquare, X } from 'lucide-react'
+import { FilePlus, Folder, GitBranch, Globe, Smartphone, TerminalSquare, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { openFileBrowser } from '@/glidebox/files/file-browser-tabs'
+import { openGitTab } from '@/glidebox/git/git-tabs'
 import { useAppStore } from '../../../store/index'
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { isImeCompositionKeyDown } from '@/lib/text-input/ime/ime-composition-keyboard-event'
@@ -140,6 +141,13 @@ export function SplitPaneLanding({
       label: 'File browser',
       shortcut: null,
       onSelect: () => openFileBrowser(worktreeId, groupId)
+    },
+    {
+      id: 'git',
+      icon: GitBranch,
+      label: 'Git',
+      shortcut: null,
+      onSelect: () => openGitTab(worktreeId, groupId)
     },
     {
       id: 'markdown',

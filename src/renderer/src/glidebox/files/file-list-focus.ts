@@ -12,7 +12,9 @@ export function focusFileList(tabId: string, onlyIfUnclaimed = false): boolean {
   waiting = list ? null : tabId
   const active = document.activeElement
   // A name being typed, or the search field, keeps the keyboard.
-  const typing = active instanceof HTMLInputElement && list?.closest('.gbf')?.contains(active)
+  const typing =
+    (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) &&
+    list?.closest('.gbf')?.contains(active)
   if (list && !typing && !(onlyIfUnclaimed && active && active !== document.body)) {
     list.focus({ preventScroll: true })
   }

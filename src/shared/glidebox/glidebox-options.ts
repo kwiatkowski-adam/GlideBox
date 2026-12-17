@@ -1,6 +1,7 @@
 // One table drives the settings file, its JSON schema, the CSS and the Settings page: add an option here and all four follow.
 import { ATTENTION_OPTIONS } from './attention-options'
 import { FILE_BROWSER_OPTIONS } from './file-browser-options'
+import { GIT_OPTIONS } from './git-options'
 import { TAB_BAR_OPTIONS } from './tab-bar-options'
 
 export type GlideboxOption = {
@@ -41,6 +42,7 @@ export const GLIDEBOX_TAB_TYPES = [
   ['markdown', 'New markdown file'],
   ['file', 'File from the file list'],
   ['files', 'File browser'],
+  ['git', 'Git'],
   ['simulator', 'Mobile emulator']
 ] as const
 export type GlideboxTabType = (typeof GLIDEBOX_TAB_TYPES)[number][0]
@@ -217,7 +219,8 @@ export const GLIDEBOX_OPTIONS: readonly GlideboxOption[] = [
       ['terminal', 'Terminal'],
       ['browser', 'Browser'],
       ['markdown', 'Markdown file'],
-      ['files', 'File browser']
+      ['files', 'File browser'],
+      ['git', 'Git']
     ],
     fallback: 'auto'
   },
@@ -239,6 +242,7 @@ export const GLIDEBOX_OPTIONS: readonly GlideboxOption[] = [
     fallback: type === 'simulator' ? 'right' : 'same'
   })),
   ...FILE_BROWSER_OPTIONS,
+  ...GIT_OPTIONS,
   {
     key: 'splits.terminalPanes',
     group: OPENING,

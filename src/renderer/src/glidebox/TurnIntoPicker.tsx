@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bot, FileText, Folder, Globe, Smartphone, SquareTerminal } from 'lucide-react'
+import { Bot, FileText, Folder, GitBranch, Globe, Smartphone, SquareTerminal } from 'lucide-react'
 import {
   Command,
   CommandEmpty,
@@ -17,12 +17,13 @@ export const TURN_ICONS: Record<TurnType, typeof Globe> = {
   agent: Bot,
   browser: Globe,
   files: Folder,
+  git: GitBranch,
   markdown: FileText,
   simulator: Smartphone
 }
 
 const WIDTH = 320
-const HEIGHT = 330
+const HEIGHT = 362
 
 const close = (): void => useTurnPicker.setState({ open: null })
 

@@ -16,9 +16,10 @@ import { setGroupRatioThroughLayoutOwner } from '@/runtime/workspace-layout/comm
 import { useAppStore } from '@/store/index'
 import { openNewTerminalTabInWorkspace } from '@/store/terminals/tabs/creation/terminal-active-workspace-creation'
 import { openFileBrowser } from './files/file-browser-tabs'
+import { openGitTab } from './git/git-tabs'
 import { glideboxSetting } from './glidebox-store'
 
-export type NewSplitContent = 'chooser' | 'terminal' | 'browser' | 'markdown' | 'files'
+export type NewSplitContent = 'chooser' | 'terminal' | 'browser' | 'markdown' | 'files' | 'git'
 export type Place = { worktreeId: string; groupId: string }
 
 /** The focused split of a workspace; the visible one when none is named. */
@@ -242,6 +243,8 @@ export function openSplit(
       })
     } else if (opens === 'files') {
       openFileBrowser(worktreeId, groupId, { split })
+    } else if (opens === 'git') {
+      openGitTab(worktreeId, groupId, { split })
     } else if (opens === 'browser') {
       await state.openNewBrowserTabInActiveWorkspace(groupId, direction)
     } else if (opens === 'markdown') {

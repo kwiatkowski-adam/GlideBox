@@ -33,9 +33,8 @@ const splits = (page: Page) =>
     )
     const typeOf = (tabId: string): string => {
       const tab = tabs.find((one) => one.id === tabId)
-      return tab && shells.get(tab.entityId)?.startsWith('glidebox-files')
-        ? 'files'
-        : (tab?.contentType ?? 'gone')
+      const own = /^glidebox-(files|git)/.exec((tab && shells.get(tab.entityId)) ?? '')
+      return own?.[1] ?? tab?.contentType ?? 'gone'
     }
     return {
       focused: state.activeGroupIdByWorktree[id]!,
@@ -123,6 +122,9 @@ test('turns a split into every type and back', async ({ orcaPage: page }) => {
   await expect(picker).toBeVisible()
   await shoot(page, 'u3-over-page')
   await page.keyboard.press('5')
+  await expect.poll(() => tabsIn(right)).toEqual(['git*'])
+  await press(page, KEYS)
+  await page.keyboard.press('6')
   await expect.poll(() => tabsIn(right)).toEqual(['editor*'])
   await press(page, KEYS)
   await page.keyboard.press('4')

@@ -1,0 +1,1163 @@
+/* The Git tab. It wears the file browser's bar, buttons and colours (.gbf), so one theme change reaches both.
+   What only it needs is here. */
+.gbg {
+  --g-bad: var(--gb-git-risk-color, var(--git-decoration-deleted));
+  --g-warn: var(--gb-git-notice-color, var(--git-decoration-modified));
+  --g-good: var(--gb-git-good-color, var(--git-decoration-added));
+  --g-stop: var(--gb-git-stop-color, var(--f-text));
+  --g-raised: color-mix(in srgb, var(--f-text) 4%, var(--f-bg));
+  --g-track: color-mix(in srgb, var(--f-text) 24%, var(--f-bg));
+}
+
+.gbg :is(small, .gbg-busy) {
+  color: var(--f-muted);
+  font-size: 0.9em;
+}
+
+.gbg :is(b, h3, h4) {
+  font-weight: 500;
+}
+
+.gbg svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.gbg-good {
+  color: var(--g-good);
+}
+
+.gbg-bad,
+.gbg [data-tone='bad'] {
+  color: var(--g-bad);
+}
+
+.gbg-warn,
+.gbg [data-tone='warn'] {
+  color: var(--g-warn);
+}
+
+.gbg [data-tone='quiet'] {
+  color: var(--f-muted);
+}
+
+.gbg-space {
+  flex: 1;
+}
+
+.gbg .gbf-note.gbf-scroll {
+  flex: 1;
+  padding-top: 72px;
+}
+
+.gbf-note .gbg-do {
+  margin-top: 14px;
+}
+
+.gbg .gbf-main:focus-visible {
+  outline: none;
+}
+
+.gbg :is(button, [role='checkbox']):focus-visible {
+  outline: 1px solid var(--f-outline);
+  outline-offset: 1px;
+}
+
+/* ---- Bar ---- */
+.gbg .gbf-bar {
+  gap: 6px;
+}
+
+.gbg-seg {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+
+.gbg-seg button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: var(--f-radius);
+  color: var(--f-muted);
+  white-space: nowrap;
+}
+
+.gbg-seg button:hover {
+  background: var(--f-hover);
+}
+
+.gbg-seg button[aria-selected='true'] {
+  background: var(--f-quiet);
+  color: var(--f-text);
+}
+
+.gbg-seg b {
+  color: var(--f-muted);
+  font-size: 0.92em;
+  font-weight: 400;
+}
+
+.gbf-button[data-spinning] svg {
+  animation: gbg-spin 0.9s linear infinite;
+}
+
+@keyframes gbg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gbf-button[data-spinning] svg {
+    animation: none;
+    opacity: 0.5;
+  }
+}
+
+.gbg-title {
+  min-width: 0;
+  overflow: hidden;
+  margin: 0 6px 0 2px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gbg-chip {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 7px;
+  min-width: 60px;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--f-line);
+  border-radius: var(--f-radius);
+}
+
+.gbg-chip:is(:hover, [data-state='open']) {
+  background: var(--f-hover);
+}
+
+.gbg-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gbg-chip svg {
+  width: 13px;
+  height: 13px;
+  color: var(--f-muted);
+}
+
+/* ---- Buttons ---- */
+.gbg-do {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid var(--f-line);
+  border-radius: var(--f-radius);
+  background: var(--g-raised);
+  color: var(--f-text);
+  font-size: 0.96em;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.gbg-do:hover:not(:disabled) {
+  background: var(--f-quiet);
+}
+
+.gbg-do[data-main] {
+  border-color: var(--f-text);
+  background: var(--f-text);
+  color: var(--f-bg);
+}
+
+.gbg-do[data-main]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--f-text) 86%, var(--f-bg));
+}
+
+.gbg button:disabled {
+  opacity: 0.45;
+}
+
+.gbg-ghost {
+  padding: 3px 6px;
+  border-radius: 5px;
+  color: var(--f-muted);
+  font-size: 0.96em;
+}
+
+.gbg-ghost:hover:not(:disabled),
+.gbg-ghost[aria-checked='true'] {
+  background: var(--f-hover);
+  color: var(--f-text);
+}
+
+.gbg-link {
+  color: var(--f-text);
+  text-decoration: underline;
+  text-decoration-color: var(--f-muted);
+  text-underline-offset: 3px;
+}
+
+/* ---- Rows ---- */
+.gbg-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: var(--f-row);
+  padding: 0 10px;
+  border-radius: var(--f-radius);
+  text-align: left;
+}
+
+.gbg-row > svg:not([class*='gbg-']) {
+  color: var(--f-muted);
+}
+
+.gbg :is(.gbg-row, .gbg-need, .gbg-track, .gbg-card):not(.gbg-head):hover {
+  background: var(--f-hover);
+}
+
+.gbg :is(.gbg-row, .gbg-need, .gbg-track, .gbg-card)[aria-selected='true'] {
+  background: var(--f-quiet);
+}
+
+.gbg .gbf-main:focus-within [aria-selected='true'] {
+  box-shadow: inset 0 0 0 1px var(--f-outline);
+}
+
+.gbg-row .gbf-name small {
+  margin-left: 8px;
+}
+
+.gbg-row > small {
+  flex: none;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gbg h4 {
+  display: flex;
+  justify-content: space-between;
+  margin: 12px 0 4px;
+  padding: 0 10px;
+  color: var(--f-muted);
+  font-size: 0.92em;
+}
+
+.gbg h4 button:hover {
+  color: var(--f-text);
+}
+
+.gbg-table,
+.gbg-list {
+  padding: 0 8px 12px;
+}
+
+.gbg-head {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  border-bottom: 1px solid var(--f-line);
+  border-radius: 0;
+  background: var(--f-bg);
+  color: var(--f-muted);
+  font-size: 0.92em;
+}
+
+.gbg-branch {
+  display: flex;
+  flex: 0 1 150px;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--f-muted);
+}
+
+.gbg-branch svg {
+  width: 12px;
+  height: 12px;
+}
+
+.gbg-branch i {
+  overflow: hidden;
+  font-style: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gbg-number {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  width: 50px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gbg-number[data-zero] {
+  color: color-mix(in srgb, var(--f-muted) 60%, transparent);
+}
+
+.gbg-sync {
+  flex: none;
+  width: 124px;
+  overflow: hidden;
+  padding-left: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Side panel ---- */
+.gbg-pane {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 290px;
+  min-height: 0;
+  border-left: 1px solid var(--f-line);
+}
+
+.gbg-pane[data-full] {
+  flex: 1;
+  width: auto;
+  border: 0;
+}
+
+.gbg-pane[data-full] .gbg-pane-body {
+  width: 100%;
+  max-width: 620px;
+  padding-top: 18px;
+}
+
+.gbg-pane header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 18px;
+}
+
+.gbg-pane-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  padding: 6px 18px 18px;
+  color: var(--f-muted);
+  line-height: 1.55;
+}
+
+.gbg-big {
+  margin-bottom: 10px;
+  color: var(--f-text);
+  font-size: 1.3em;
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.gbg-pane dl {
+  display: grid;
+  gap: 7px;
+  margin: 20px 0;
+  font-size: 0.96em;
+}
+
+.gbg-pane dl div {
+  display: flex;
+}
+
+.gbg-pane dt {
+  flex: none;
+  width: 88px;
+}
+
+.gbg-pane dd {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--f-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gbg-acts {
+  display: grid;
+  gap: 8px;
+  justify-items: stretch;
+  margin-top: 18px;
+}
+
+.gbg-acts .gbg-do {
+  height: 32px;
+}
+
+.gbg-event {
+  display: flex;
+  gap: 11px;
+  width: calc(100% + 20px);
+  margin: 0 -10px 4px;
+  padding: 7px 10px;
+  border-radius: var(--f-radius);
+  color: var(--f-text);
+  text-align: left;
+}
+
+.gbg-event:hover {
+  background: var(--f-hover);
+}
+
+.gbg-event svg {
+  margin-top: 2px;
+  color: var(--f-muted);
+}
+
+.gbg-event[data-kind='failed'] svg {
+  color: var(--g-bad);
+}
+
+.gbg-event small {
+  display: block;
+}
+
+/* ---- Inbox ---- */
+.gbg-inbox {
+  padding: 4px 14px 14px;
+}
+
+.gbg-inbox h3 {
+  margin: 16px 10px 6px;
+  font-size: 1.08em;
+  font-weight: 600;
+}
+
+.gbg-need {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 9px 10px;
+  border-radius: var(--f-radius);
+}
+
+.gbg-need > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.gbg-need p {
+  margin-top: 1px;
+  color: var(--f-muted);
+}
+
+.gbg-rest {
+  margin-top: 14px;
+}
+
+.gbg-quiet {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: var(--f-row);
+  padding: 0 10px;
+  border-radius: var(--f-radius);
+  color: var(--f-muted);
+  text-align: left;
+}
+
+.gbg-quiet:hover {
+  background: var(--f-hover);
+}
+
+.gbg-quiet span {
+  flex: 1;
+}
+
+.gbg-clear {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 72px 16px 48px;
+  color: var(--f-muted);
+  text-align: center;
+}
+
+.gbg-clear svg {
+  width: 26px;
+  height: 26px;
+  margin-bottom: 8px;
+  color: var(--g-good);
+}
+
+.gbg-clear b {
+  color: var(--f-text);
+  font-size: 1.3em;
+}
+
+/* ---- Tracks ---- */
+.gbg-tracks {
+  padding: 0 10px 12px;
+}
+
+.gbg-track {
+  display: grid;
+  grid-template-columns: minmax(130px, 200px) repeat(4, minmax(0, 1fr));
+  align-items: center;
+  height: 49px;
+  padding: 0 12px;
+  border-radius: var(--f-radius);
+}
+
+.gbg-track.gbg-head {
+  height: 36px;
+  margin-bottom: 6px;
+  border-radius: 0;
+}
+
+.gbg-tracks[data-small] .gbg-track {
+  grid-template-columns: minmax(0, 1fr) repeat(3, 36px);
+}
+
+.gbg-who {
+  min-width: 0;
+  padding-right: 12px;
+}
+
+.gbg-who > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gbg-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  min-width: 0;
+}
+
+/* The line runs under the stops; the last stop ends it. */
+.gbg-cell::before {
+  position: absolute;
+  top: calc(50% - 1px);
+  right: 0;
+  left: 0;
+  border-top: 2px solid var(--g-track);
+  content: '';
+}
+
+.gbg-cell[data-none]::before {
+  display: none;
+}
+
+.gbg-cell[data-last]::before {
+  right: auto;
+  width: 8px;
+}
+
+.gbg-cell[data-broken]::before {
+  right: 30%;
+}
+
+.gbg-stop {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 12px;
+  height: 12px;
+  border-radius: 12px;
+  background: var(--g-track);
+  font-size: 0.92em;
+  font-style: normal;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.gbg-stop svg {
+  width: 11px;
+  height: 11px;
+}
+
+.gbg-stop:not(:empty) {
+  height: 24px;
+  padding: 0 10px;
+}
+
+.gbg-stop[data-kind='full'] {
+  background: var(--g-stop);
+  color: var(--f-bg);
+}
+
+.gbg-stop[data-kind='in'] {
+  background: var(--f-bg);
+  box-shadow: inset 0 0 0 1.5px var(--g-warn);
+  color: var(--g-warn);
+}
+
+.gbg-stop[data-kind='good'] {
+  color: var(--g-good);
+}
+
+.gbg-stop[data-kind='good']:not(:empty) {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+}
+
+.gbg-tracks[data-small] .gbg-stop[data-kind='good'] {
+  background: var(--g-good);
+}
+
+.gbg-tracks[data-small] .gbg-stop[data-kind='in'] {
+  background: var(--g-warn);
+}
+
+.gbg-stop[data-kind='missing'] {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--g-bad);
+}
+
+.gbg-keys {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 18px;
+  height: 38px;
+  padding: 0 14px;
+  border-top: 1px solid var(--f-line);
+  color: var(--f-muted);
+  font-size: 0.92em;
+}
+
+.gbg-keys span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* ---- An open repo ---- */
+.gbg-banner {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--f-line);
+  background: color-mix(in srgb, var(--g-warn) 10%, transparent);
+}
+
+.gbg-banner span {
+  flex: 1 1 220px;
+}
+
+.gbg-sections {
+  flex: none;
+  width: 164px;
+  overflow: hidden auto;
+  padding: 10px 8px;
+  border-right: 1px solid var(--f-line);
+}
+
+.gbg-sections button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--f-radius);
+  text-align: left;
+}
+
+.gbg-sections button:hover {
+  background: var(--f-hover);
+}
+
+.gbg-sections button[aria-current] {
+  background: var(--f-quiet);
+}
+
+.gbg-sections svg {
+  color: var(--f-muted);
+}
+
+.gbg-sections span {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.gbg-sections hr {
+  margin: 10px 0;
+  border-color: var(--f-line);
+}
+
+/* Otherwise the row of sections sets the width in a narrow split. */
+.gbg .gbf-body {
+  min-width: 0;
+}
+
+.gbf-body[data-below] > .gbg-sections {
+  display: flex;
+  gap: 2px;
+  width: auto;
+  overflow: auto hidden;
+  padding: 6px 8px;
+  border-right: 0;
+  border-bottom: 1px solid var(--f-line);
+}
+
+.gbf-body[data-below] > .gbg-sections button {
+  flex: none;
+  width: auto;
+}
+
+.gbg-files {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: var(--gb-git-files, 38%);
+  min-width: 0;
+  min-height: 0;
+}
+
+.gbg-files[data-wide] {
+  flex: 1;
+  width: auto;
+}
+
+.gbf-body[data-below] > .gbg-files {
+  flex: 1 1 50%;
+  width: auto;
+}
+
+.gbg-detail {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.gbf-body[data-below] > .gbg-detail {
+  flex: 1 1 50%;
+  border-top: 1px solid var(--f-line);
+}
+
+.gbg-detail > header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 40px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--f-line);
+}
+
+.gbg-detail > header b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gbg-box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 1px solid color-mix(in srgb, var(--f-text) 38%, transparent);
+  border-radius: 4px;
+}
+
+.gbg-box svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 3;
+}
+
+.gbg-box[aria-checked='true'] {
+  border-color: var(--f-text);
+  background: var(--f-text);
+  color: var(--f-bg);
+}
+
+.gbg-box[data-empty] {
+  border-color: transparent;
+}
+
+.gbg-counts {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  font-size: 0.92em;
+  font-variant-numeric: tabular-nums;
+}
+
+.gbg-counts i {
+  font-style: normal;
+}
+
+.gbg-counts [data-kind='add'],
+.gbg-letter[data-letter='A'] {
+  color: var(--g-good);
+}
+
+.gbg-counts [data-kind='del'],
+.gbg-letter:is([data-letter='D'], [data-letter='U']) {
+  color: var(--g-bad);
+}
+
+.gbg-letter {
+  flex: none;
+  width: 12px;
+  color: var(--g-warn);
+  font-size: 0.85em;
+  text-align: center;
+}
+
+.gbg .gbg-letter {
+  font-weight: 600;
+}
+
+/* Appear on the row under the mouse, or the highlighted one. */
+.gbg-quick,
+.gbg-more {
+  display: none;
+  flex: none;
+  color: var(--f-muted);
+}
+
+.gbg-row:is(:hover, :focus-within, [aria-selected='true']) > :is(.gbg-quick, .gbg-more) {
+  display: flex;
+  gap: 10px;
+}
+
+.gbg-quick svg {
+  width: 13px;
+  height: 13px;
+}
+
+.gbg-quick:hover,
+.gbg-more button:hover {
+  color: var(--f-text);
+}
+
+.gbg-commit {
+  flex: none;
+  padding: 10px;
+  border-top: 1px solid var(--f-line);
+}
+
+.gbg-commit textarea {
+  display: block;
+  width: 100%;
+  min-height: 58px;
+  max-height: 220px;
+  padding: 8px 10px;
+  border: 1px solid var(--f-line);
+  border-radius: var(--f-radius);
+  background: var(--g-raised);
+  color: var(--f-text);
+  outline: none;
+  field-sizing: content;
+  resize: none;
+  user-select: text;
+}
+
+.gbg-commit textarea:focus {
+  border-color: var(--f-outline);
+}
+
+.gbg-commit textarea::placeholder {
+  color: var(--f-muted);
+}
+
+.gbg-commit > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+/* ---- Diff ---- */
+.gbg-diff {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  line-height: 1.7;
+}
+
+/* Long lines scroll together, and their colour reaches as far as the longest. */
+.gbg-diff > section {
+  width: max-content;
+  min-width: 100%;
+}
+
+.gbg-diff header {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background: var(--g-raised);
+  color: var(--f-muted);
+  font-family: var(--gb-files-font, var(--font-sans));
+}
+
+.gbg-diff header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 32px;
+  padding: 0 14px;
+}
+
+.gbg-diff header span {
+  position: sticky;
+  left: 14px;
+  flex: 1;
+}
+
+.gbg-diff header button:hover,
+.gbg-diff header button[data-main] {
+  color: var(--f-text);
+}
+
+.gbg-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  user-select: text;
+}
+
+.gbg-line i {
+  flex: none;
+  width: 4ch;
+  color: color-mix(in srgb, var(--f-muted) 70%, transparent);
+  font-style: normal;
+  text-align: right;
+  user-select: none;
+}
+
+.gbg-line code {
+  font: inherit;
+  tab-size: 4;
+  white-space: pre;
+}
+
+.gbg-line .gbg-box {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+}
+
+.gbg-line[data-kind='add'] {
+  background: color-mix(in srgb, var(--g-good) 10%, transparent);
+}
+
+.gbg-line[data-kind='del'] {
+  background: color-mix(in srgb, var(--g-bad) 13%, transparent);
+}
+
+.gbg-commit-file .gbg-diff {
+  max-height: none;
+  overflow: auto hidden;
+}
+
+.gbg-commit-file header {
+  position: static;
+}
+
+/* ---- Open repo as an inbox ---- */
+.gbg-flow > .gbf-scroll {
+  padding: 6px 10px 14px;
+}
+
+.gbg-flow > .gbg-aside {
+  flex: 0 0 38%;
+  border-left: 1px solid var(--f-line);
+}
+
+/* One page in a narrow split. */
+.gbg-flow[data-below] {
+  display: block;
+  overflow: hidden auto;
+}
+
+.gbg-flow[data-below] > .gbg-aside {
+  border-left: 0;
+}
+
+.gbg-fold {
+  margin-bottom: 6px;
+}
+
+.gbg-fold > header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+}
+
+.gbg-fold > header > button:first-child {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  text-align: left;
+}
+
+.gbg-fold > header b {
+  font-size: 1.08em;
+  font-weight: 600;
+}
+
+.gbg-fold > header svg {
+  width: 13px;
+  height: 13px;
+  color: var(--f-muted);
+}
+
+.gbg-fold .gbg-commit {
+  padding: 8px 6px;
+  border: 0;
+}
+
+.gbg-inline {
+  display: flex;
+  max-height: 420px;
+  overflow: hidden;
+  margin: 4px 0 6px 34px;
+  border: 1px solid var(--f-line);
+  border-radius: var(--f-radius);
+}
+
+/* ---- Open repo as tracks ---- */
+.gbg-tracks-open {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.gbg-lanes {
+  display: flex;
+  flex: 1 1 60%;
+  min-height: 0;
+}
+
+.gbg-lane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.gbg-lane + .gbg-lane {
+  border-left: 1px solid var(--f-line);
+}
+
+.gbg-lane[data-over] {
+  background: var(--f-hover);
+}
+
+.gbg-lane h3 {
+  padding: 12px 14px 8px;
+  font-weight: 600;
+}
+
+.gbg-lane h3 small {
+  margin-left: 8px;
+  font-weight: 400;
+}
+
+.gbg-lane .gbf-scroll {
+  padding: 0 10px 10px;
+}
+
+.gbg-lane footer {
+  display: grid;
+  padding: 10px;
+}
+
+.gbg-lane .gbg-commit {
+  padding: 0;
+  border: 0;
+}
+
+.gbg-lanes[data-small] {
+  display: block;
+  overflow: hidden auto;
+}
+
+.gbg-lanes[data-small] .gbg-lane + .gbg-lane {
+  border-top: 1px solid var(--f-line);
+  border-left: 0;
+}
+
+.gbg-card {
+  margin-bottom: 8px;
+  padding: 8px 11px;
+  border: 1px solid var(--f-line);
+  border-radius: var(--f-radius);
+  background: var(--g-raised);
+}
+
+.gbg-card div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gbg-card :is(b, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gbg-card small {
+  display: block;
+  margin-top: 2px;
+}
+
+.gbg-drop {
+  padding: 30px 10px;
+  border: 1.5px dashed var(--f-line);
+  border-radius: var(--f-radius);
+  color: var(--f-muted);
+  text-align: center;
+}
+
+.gbg-lane[data-over] .gbg-drop {
+  border-color: var(--f-outline);
+  color: var(--f-text);
+}
+
+.gbg-under {
+  flex: 1 1 40%;
+  border-top: 1px solid var(--f-line);
+}

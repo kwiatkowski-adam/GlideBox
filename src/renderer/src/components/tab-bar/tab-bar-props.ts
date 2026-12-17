@@ -33,6 +33,7 @@ export type TabBarProps = {
   showAgentLaunchItems?: boolean
   onNewFileTab?: () => void
   onNewFileBrowserTab?: () => void
+  onNewGitTab?: () => void
   onOpenFileTab?: () => void
   onSetCustomTitle: (tabId: string, title: string | null) => void
   onSetTabColor: (tabId: string, color: string | null) => void

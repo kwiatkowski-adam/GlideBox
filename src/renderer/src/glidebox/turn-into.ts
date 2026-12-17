@@ -16,18 +16,21 @@ import { useAppStore } from '@/store/index'
 import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { openNewTerminalTabInWorkspace } from '@/store/terminals/tabs/creation/terminal-active-workspace-creation'
 import { fileBrowser } from './files/file-browser-state'
-import { isFileBrowserTab, openFileBrowser } from './files/file-browser-tabs'
+import { openFileBrowser } from './files/file-browser-tabs'
+import { gitTab } from './git/git-state'
+import { openGitTab, terminalTabKind } from './git/git-tabs'
 import { tabsIn, type Place } from './split-actions'
 
 // Replaces a tab with one of another type, in the same place of the same split.
 
-export type TurnType = 'terminal' | 'agent' | 'browser' | 'files' | 'markdown' | 'simulator'
+export type TurnType = 'terminal' | 'agent' | 'browser' | 'files' | 'git' | 'markdown' | 'simulator'
 
 export const TURN_TYPES: readonly { type: TurnType; label: string }[] = [
   { type: 'terminal', label: 'Terminal' },
   { type: 'agent', label: 'Agent' },
   { type: 'browser', label: 'Browser' },
   { type: 'files', label: 'File browser' },
+  { type: 'git', label: 'Git' },
   { type: 'markdown', label: 'Markdown file' },
   { type: 'simulator', label: 'Mobile emulator' }
 ]
@@ -48,14 +51,14 @@ export function toggleTurnPicker(place: Place): void {
 export const canTurn = (tab: Tab): boolean => !isBotChatTab(tab, useAppStore.getState())
 
 const isType = (worktreeId: string, tab: Tab, type: TurnType): boolean => {
-  const files = tab.contentType === 'terminal' && isFileBrowserTab(worktreeId, tab.entityId)
+  const kind = tab.contentType === 'terminal' ? terminalTabKind(worktreeId, tab.entityId) : null
   switch (type) {
     case 'files':
-      return files
+    case 'git':
     case 'terminal':
-      return tab.contentType === 'terminal' && !files
+      return kind === type
     case 'agent':
-      return tab.contentType === 'agent-session' || (tab.contentType === 'terminal' && !files)
+      return tab.contentType === 'agent-session' || kind === 'terminal'
     case 'markdown':
       return tab.contentType === 'editor'
     case 'browser':
@@ -84,10 +87,14 @@ export function turnTypes(
 async function folderOf(worktreeId: string, tab: Tab): Promise<string | undefined> {
   const state = useAppStore.getState()
   if (tab.contentType === 'terminal') {
+    const kind = terminalTabKind(worktreeId, tab.entityId)
+    if (kind !== 'terminal') {
+      return kind === 'git'
+        ? (gitTab(tab.entityId)?.repo ?? undefined)
+        : fileBrowser(tab.entityId)?.folder
+    }
     const ptyId = state.ptyIdsByTabId[tab.entityId]?.[0]
-    return isFileBrowserTab(worktreeId, tab.entityId)
-      ? fileBrowser(tab.entityId)?.folder
-      : ptyId && (await window.api.pty.getCwd(ptyId).catch(() => undefined))
+    return ptyId && (await window.api.pty.getCwd(ptyId).catch(() => undefined))
   }
   const file = state.openFiles.find(({ id }) => id === tab.entityId)
   return file?.mode === 'edit' && file.filePath.startsWith('/')
@@ -105,6 +112,8 @@ async function openIn(place: Place, type: TurnType, folder: string | undefined):
       })
     case 'files':
       return openFileBrowser(worktreeId, groupId, { path: folder })
+    case 'git':
+      return openGitTab(worktreeId, groupId)
     case 'browser':
       return state.openNewBrowserTabInActiveWorkspace(groupId)
     case 'markdown':

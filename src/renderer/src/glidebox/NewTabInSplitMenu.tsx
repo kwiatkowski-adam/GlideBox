@@ -6,6 +6,7 @@ import {
   Columns2,
   FileText,
   Folder,
+  GitBranch,
   Globe,
   LayoutGrid,
   RefreshCw,
@@ -26,6 +27,7 @@ const CONTENT: readonly [NewSplitContent, string, typeof Globe][] = [
   ['terminal', 'Terminal', SquareTerminal],
   ['browser', 'Browser', Globe],
   ['files', 'File browser', Folder],
+  ['git', 'Git', GitBranch],
   ['markdown', 'Markdown file', FileText],
   ['chooser', 'Choose there', LayoutGrid]
 ]
