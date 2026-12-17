@@ -174,6 +174,15 @@ function Shown({
           focusFileList(tabId)
         }
       }}
+      onMouseDown={(event) => {
+        // A button may be gone once it has done its work, and would take the keyboard with it.
+        if (event.target instanceof Element && event.target.closest('button')) {
+          event.preventDefault()
+          if (!event.currentTarget.contains(document.activeElement)) {
+            focusFileList(tabId)
+          }
+        }
+      }}
       onKeyDown={(event) => gitKey(event, { tab, state, rows: shownRows, row: cursor, refresh })}
     >
       {repo ? (

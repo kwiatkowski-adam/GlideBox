@@ -2,7 +2,15 @@ import { focusFileList } from '../files/file-list-focus'
 import { act, answerNeed, discard, stash } from './git-commands'
 import { openPage, type GitTab } from './git-openers'
 import type { Row } from './git-rows'
-import { closeRepo, openRepo, patchGitTab, useGit, viewOf, type GitTabState } from './git-state'
+import {
+  closeRepo,
+  gitTab,
+  openRepo,
+  patchGitTab,
+  useGit,
+  viewOf,
+  type GitTabState
+} from './git-state'
 import { chosenSide, fileSides } from './open-repo'
 import { toggleStaged } from './RepoParts'
 
@@ -95,7 +103,26 @@ function inRepos(root: HTMLElement, key: string, { tab, state, row }: Context): 
     : null
 }
 
-function inRepo(root: HTMLElement, key: string, { tab, state }: Context): Run {
+const WAIT = new Set([' ', 'a', 'd', 'c', 's', 'z', 'f', 'p', 'P'])
+const WAIT_MS = 2000
+
+/** A key pressed while git is still at work waits for it, but not so long that it comes as a surprise. */
+function afterWork(repo: string, run: () => void): void {
+  const stop = useGit.subscribe(() => {
+    if (!useGit.getState().busy[repo]) {
+      end()
+      run()
+    }
+  })
+  const expiry = setTimeout(stop, WAIT_MS)
+  const end = (): void => {
+    stop()
+    clearTimeout(expiry)
+  }
+}
+
+function inRepo(root: HTMLElement, key: string, context: Context): Run {
+  const { tab, state } = context
   const repo = state.repo ?? ''
   const { details: all, busy } = useGit.getState()
   const details = all[repo]
@@ -105,8 +132,18 @@ function inRepo(root: HTMLElement, key: string, { tab, state }: Context): Run {
       requestAnimationFrame(() => focusFileList(tab.tabId))
     }
   }
-  if (!details || busy[repo]) {
+  if (!details) {
     return null
+  }
+  if (busy[repo]) {
+    return WAIT.has(key)
+      ? () =>
+          afterWork(repo, () => {
+            if (gitTab(tab.tabId)?.repo === repo) {
+              inRepo(root, key, context)?.()
+            }
+          })
+      : null
   }
   const { open } = fileSides(details.files)
   const inFiles =

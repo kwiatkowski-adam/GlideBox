@@ -106,6 +106,7 @@ test('shows every repo in three views and takes a change all the way to GitHub',
     await tab.getByRole('checkbox', { name: 'Pick line 21' }).click()
     await tab.getByRole('button', { name: 'Stage 1 line' }).click()
     await expect.poll(staged).toBe('src/menu.ts')
+    await expect(tab.getByRole('listbox')).toBeFocused()
     const inIndex = git(garden, 'show', ':src/menu.ts')
     expect(inIndex).toContain('const added = true')
     expect(inIndex).not.toContain('alsoAdded')
@@ -118,6 +119,8 @@ test('shows every repo in three views and takes a change all the way to GitHub',
     await expect.poll(() => git(garden, 'status', '--porcelain')).not.toContain('seeds.ts')
     await expect(tab.getByRole('button', { name: 'Undo discard (z)' })).toBeEnabled()
     await tab.getByRole('listbox').focus()
+    // The second key comes while the first is still at work, and must not get lost.
+    await page.keyboard.press('f')
     await page.keyboard.press('z')
     await expect.poll(() => git(garden, 'status', '--porcelain')).toContain('seeds.ts')
     expect(readFileSync(path.join(garden, 'src', 'seeds.ts'), 'utf8')).toBe(
