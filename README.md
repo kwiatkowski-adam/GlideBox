@@ -1,14 +1,14 @@
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/glidebox/logo-on-dark.svg" />
-    <img src="docs/assets/glidebox/logo-on-light.svg" alt="GlideBox" width="420" />
+    <img src="docs/assets/glidebox/logo-on-light.svg" alt="GlideBox" width="220" />
   </picture>
 </h1>
 
 <p align="center"><b>One workspace. Your terms.</b></p>
 
 <p align="center">
-  Agents, terminals, files and browsers side by side in one app.<br />
+  Agents, terminals, files, browsers and git side by side in one app.<br />
   Code and create with AI in the same place, and change the layout, the colours and the shortcuts until it fits how you work.
 </p>
 
@@ -28,7 +28,7 @@
 
 ### Every tab, any split
 
-Terminals, agents, browsers, files and notes are all equal. Put any of them next to any other, on any side, and nothing running is lost when it moves.<br><br><kbd>⌘ D</kbd> splits right, <kbd>⌘ ⇧ D</kbd> splits below. Move, swap, focus, resize and equalize have shortcuts too.
+Terminals, agents, browsers, files, git and notes are all equal. Put any of them next to any other, on any side, and nothing running is lost when it moves.<br><br><kbd>⌘ D</kbd> splits right, <kbd>⌘ ⇧ D</kbd> splits below. Move, swap, focus, resize and equalize have shortcuts too.
 
 </td>
 <td width="58%">
@@ -45,6 +45,18 @@ Drop a tab on an edge for a new split, or in the middle to join one. The layout 
 </td>
 <td width="58%">
   <picture><source srcset="docs/assets/glidebox/drag.webp" type="image/webp"><img src="docs/assets/glidebox/drag.poster.jpg" alt="A terminal dragged under an agent, then a browser dragged to the whole left side of the workspace" width="100%" /></picture>
+</td>
+</tr>
+<tr>
+<td width="42%" valign="middle">
+
+### Turn one tab into another
+
+Press <kbd>⌘ ⌃ T</kbd> and a terminal becomes a file browser, a web page, an agent or a git tab, in the same place. The file browser opens in the folder the terminal was in, and the other way round.
+
+</td>
+<td width="58%">
+  <picture><source srcset="docs/assets/glidebox/turn-into.webp" type="image/webp"><img src="docs/assets/glidebox/turn-into.poster.jpg" alt="A terminal turned into a file browser, then into a web page, in the same split" width="100%" /></picture>
 </td>
 </tr>
 <tr>
@@ -76,11 +88,11 @@ The split of an agent lights up. The gradient means it finished, yellow means it
 
 ### File browser
 
-Browse in a list, in columns or in a gallery, with previews of code, markdown, pictures, video and PDF. Works fully by keyboard or fully by mouse, and lives in a split like every other tab.
+Browse in a list, in columns or in a gallery, with previews of code, markdown, pictures, video and PDF. Press <kbd>/</kbd> to search, in the folders below too. Works fully by keyboard or fully by mouse.
 
 </td>
 <td width="58%">
-  <picture><source srcset="docs/assets/glidebox/file-browser.webp" type="image/webp"><img src="docs/assets/glidebox/file-browser.poster.jpg" alt="One folder shown as a list, as columns and as a gallery with previews" width="100%" /></picture>
+  <picture><source srcset="docs/assets/glidebox/file-browser.webp" type="image/webp"><img src="docs/assets/glidebox/file-browser.poster.jpg" alt="One folder as a list, as columns and as a gallery with previews, then a search that finds a file two folders down" width="100%" /></picture>
 </td>
 </tr>
 <tr>
@@ -93,6 +105,30 @@ Press <kbd>Space</kbd> on a file to open it in its own split, hand it to a Claud
 </td>
 <td width="58%">
   <picture><source srcset="docs/assets/glidebox/file-menu.webp" type="image/webp"><img src="docs/assets/glidebox/file-menu.poster.jpg" alt="The file menu opening a picture in its own split" width="100%" /></picture>
+</td>
+</tr>
+<tr>
+<td width="42%" valign="middle">
+
+### Every repo, and what it needs
+
+One tab for all your repos, on this Mac and on GitHub. It says in plain words what is not pushed, what is behind and who waits for your review, with the button that fixes it. Read it as an inbox, as a table, or as tracks from changed to GitHub.
+
+</td>
+<td width="58%">
+  <picture><source srcset="docs/assets/glidebox/git-tab.webp" type="image/webp"><img src="docs/assets/glidebox/git-tab.poster.jpg" alt="All repos as an inbox, as a table and as tracks, then one pulled from GitHub" width="100%" /></picture>
+</td>
+</tr>
+<tr>
+<td width="42%" valign="middle">
+
+### From a change to GitHub
+
+Open a repo to stage files, blocks or single lines, commit and push, by mouse or by keyboard. Discarding keeps a copy for 30 days, and a push never overwrites what is on GitHub.
+
+</td>
+<td width="58%">
+  <picture><source srcset="docs/assets/glidebox/git-commit.webp" type="image/webp"><img src="docs/assets/glidebox/git-commit.poster.jpg" alt="One line staged, a file dragged to Ready to commit, then a commit and a push" width="100%" /></picture>
 </td>
 </tr>
 </table>
@@ -165,7 +201,7 @@ Read the diff, leave notes on exact lines, and send them back to the agent.
 <tr>
 <td width="50%" valign="middle">
 
-### Git, built in
+### Commits and pull requests
 
 Draft commits and pull requests from the diff, then send failing checks or review comments back to an agent.
 
@@ -314,7 +350,7 @@ The schema beside it lists every option with its range, so an editor or an agent
 ## Develop
 
 ```sh
-glidebox/e2e.sh                  # splits, dragging, settings, files: in the real app, hidden
+glidebox/e2e.sh                  # splits, dragging, files, git: in the real app, hidden
 glidebox/test.sh <test files>    # unit tests
 pnpm run typecheck
 node glidebox/icons.mjs          # draws every app icon from resources/glidebox

@@ -1,10 +1,5 @@
 import { toast } from 'sonner'
-import {
-  capital,
-  repoNameFrom,
-  type GitNeed,
-  type RepoRow
-} from '../../../../shared/glidebox/git-needs'
+import { repoNameFrom, type GitNeed, type RepoRow } from '../../../../shared/glidebox/git-needs'
 import type { GitAction } from '../../../../shared/glidebox/git-tab'
 import { fileName } from '../../../../shared/glidebox/file-browser'
 import { reportFailure } from '../files/file-browser-tabs'
@@ -181,8 +176,7 @@ export function answerNeed(tab: GitTab, row: RepoRow, need: GitNeed): void {
     case 'pull':
     case 'fetch':
       return void act(id, { do: need }).then(
-        (done) =>
-          done && toast.success(`${capital(row.name)}: ${need === 'pull' ? 'pulled' : `${need}ed`}`)
+        (done) => done && toast.success(`${row.name}: ${need === 'pull' ? 'pulled' : `${need}ed`}`)
       )
     case 'review':
       return openRepo(tab.tabId, id)

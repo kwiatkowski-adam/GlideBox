@@ -12,6 +12,7 @@ import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-probes/store'
 import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-active-pane'
 import { waitForActiveTerminalManager } from '../terminal/layout/terminal-pane-operations'
+import { git, makeGh, makeRepos } from './glidebox-git-samples'
 
 const OUT = process.env.GLIDEBOX_README
 test.skip(!OUT, 'Only films the README when GLIDEBOX_README is set')
@@ -199,12 +200,17 @@ async function newFileBrowser(page: Page, folder: string): Promise<Locator> {
 
 function sampleFolder(): string {
   const folder = path.join(mkdtempSync('/private/tmp/gb-'), 'acme', 'site', 'launch')
-  mkdirSync(path.join(folder, 'notes'), { recursive: true })
+  mkdirSync(path.join(folder, 'notes', 'film'), { recursive: true })
   const samples = process.env.GLIDEBOX_README_SAMPLES
   for (const name of samples ? readdirSync(samples) : []) {
     copyFileSync(path.join(samples!, name), path.join(folder, name))
   }
   writeFileSync(path.join(folder, 'notes', 'todo.md'), '# To do\n\n- Film the splits\n')
+  writeFileSync(
+    path.join(folder, 'notes', 'film', 'launch shots.md'),
+    '# Launch shots\n\n1. Splits that rearrange\n2. The ring around an agent\n3. One window, everything in it\n'
+  )
+  writeFileSync(path.join(folder, 'notes', 'launch-day.md'), '# Launch day\n\nShip at ten.\n')
   writeFileSync(
     path.join(folder, 'launch.md'),
     '# Launch plan\n\nOne workspace. Your terms.\n\n1. Build the page\n2. Make the film\n3. Ship both from one window\n'
@@ -354,9 +360,24 @@ test('files', async ({ orcaPage: page, electronApp }) => {
     await pause(page, 700)
     await page.keyboard.press('ArrowRight')
     await pause(page, 1200)
+    // Search reaches the folders below.
+    await page.keyboard.press('1')
+    await pause(page, 500)
+    await page.keyboard.press('/')
+    await page.keyboard.type('launch', { delay: 110 })
+    await expect(browser.locator('.gbf-main').getByText('launch shots.md')).toBeVisible()
+    await pause(page, 1100)
+    await page.keyboard.type(' shots', { delay: 110 })
+    await page.keyboard.press('Enter')
+    await pause(page, 1900)
   })
-  await page.keyboard.press('1')
-  await pause(page, 500)
+})
+
+test('file menu', async ({ orcaPage: page, electronApp }) => {
+  await stage(page, electronApp)
+  await say(page, 'agent', AGENT)
+  const browser = await newFileBrowser(page, sampleFolder())
+  await browser.locator('.gbf-main').getByText('launch.md').click()
   await film(page, 'file-menu', async () => {
     await pause(page, 700)
     await page.keyboard.press('ArrowDown')
@@ -367,4 +388,117 @@ test('files', async ({ orcaPage: page, electronApp }) => {
     await pause(page, 2200)
   })
   await expect(browser).toBeVisible()
+})
+
+test('turn into', async ({ orcaPage: page, electronApp }) => {
+  await stage(page, electronApp)
+  await say(page, 'agent', AGENT)
+  await splitWith(page, 'Meta+d', 'terminal')
+  await page.keyboard.type(` cd ${sampleFolder()}`)
+  await page.keyboard.press('Enter')
+  await say(page, 'server', SERVER)
+  const picker = page.getByRole('dialog', { name: 'Turn split into' })
+  const turn = async (into: string): Promise<void> => {
+    await page.keyboard.press('Meta+Control+T')
+    await expect(picker.getByRole('combobox')).toBeFocused()
+    await pause(page, 1000)
+    await page.keyboard.type(into, { delay: 110 })
+    await pause(page, 500)
+    await page.keyboard.press('Enter')
+    await expect(picker).toBeHidden()
+  }
+  await film(page, 'turn-into', async () => {
+    await pause(page, 900)
+    await turn('file')
+    await pause(page, 2000)
+    await turn('brow')
+    await pause(page, 900)
+    await openSite(page)
+    await pause(page, 1400)
+  })
+})
+
+test('git', async ({ orcaPage: page, electronApp }) => {
+  const { folder, remotes } = makeRepos('/private/tmp')
+  const programs = mkdtempSync(path.join(tmpdir(), 'glidebox-gh-'))
+  makeGh(programs, remotes)
+  await electronApp.evaluate((_electron, first) => {
+    process.env.PATH = `${first}:${process.env.PATH}`
+  }, programs)
+  await stage(page, electronApp)
+  await say(page, 'agent', AGENT)
+  await configure(page, { 'git.folders': folder })
+  await page.getByRole('button', { name: 'New tab', exact: true }).first().click()
+  await page
+    .getByRole('button', { name: 'New Git Tab' })
+    .or(page.getByRole('menuitem', { name: 'New Git Tab' }))
+    .first()
+    .click()
+  const tab = page.locator('[data-glidebox-git]').filter({ visible: true })
+  const row = (name: string): Locator => tab.locator(`[data-row$="${name}"]`)
+  const press = async (target: Locator): Promise<void> => {
+    const { x, y } = await centre(target)
+    await glide(page, x, y)
+    await pause(page, 250)
+    await target.click()
+  }
+  await expect(row('/bird-log')).toContainText('behind')
+  await expect(row('/tide-clock')).toBeVisible()
+  // The test repo itself is in no film.
+  await pause(page, 1200)
+
+  await film(page, 'git-tab', async () => {
+    await pause(page, 2200)
+    await page.keyboard.press('2')
+    await pause(page, 900)
+    await press(row('/recipe-box'))
+    await pause(page, 1700)
+    await page.keyboard.press('3')
+    await pause(page, 1100)
+    await press(row('/bird-log'))
+    await pause(page, 600)
+    await page.keyboard.press('ArrowRight')
+    await expect
+      .poll(() => git(path.join(folder, 'bird-log'), 'log', '-1', '--format=%s'))
+      .toBe('Saw a heron')
+    await pause(page, 2400)
+  })
+
+  await row('/garden-planner').dblclick()
+  await expect(tab.getByRole('region', { name: 'Ready to commit' })).toBeVisible()
+  await pause(page, 500)
+  await tab.getByRole('listbox').first().focus()
+  await page.keyboard.press('2')
+  await expect(tab.getByText('Not staged')).toBeVisible()
+  await expect(page.getByText('bird-log: pulled')).toBeHidden({ timeout: 15_000 })
+  await film(page, 'git-commit', async () => {
+    await pause(page, 600)
+    await press(tab.locator('[data-row="u:src/menu.ts"]'))
+    await pause(page, 1000)
+    await press(tab.getByRole('checkbox', { name: 'Pick line 21' }))
+    await press(tab.getByRole('button', { name: 'Stage 1 line' }))
+    await pause(page, 1100)
+    await press(tab.getByRole('radiogroup', { name: 'View' }).getByRole('radio').last())
+    await pause(page, 1200)
+    const from = await centre(tab.locator('[data-row="u:src/seeds.ts"]'))
+    const to = await centre(tab.getByRole('region', { name: 'Ready to commit' }))
+    await glide(page, from.x, from.y)
+    await page.mouse.down()
+    await glide(page, to.x, to.y)
+    await pause(page, 300)
+    await page.mouse.up()
+    await pause(page, 900)
+    await tab.getByRole('listbox').focus()
+    await page.keyboard.press('c')
+    await page.keyboard.type('Add a seed list', { delay: 55 })
+    await pause(page, 400)
+    await page.keyboard.press('Meta+Enter')
+    await expect
+      .poll(() => git(path.join(folder, 'garden-planner'), 'log', '-1', '--format=%s'))
+      .toBe('Add a seed list')
+    await pause(page, 900)
+    await press(tab.getByRole('button', { name: 'Push 2' }).first())
+    await expect(tab.getByRole('button', { name: /^Push/ })).toHaveCount(0, { timeout: 15_000 })
+    await pause(page, 2000)
+  })
 })

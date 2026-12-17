@@ -1,9 +1,9 @@
 #!/bin/zsh
 # Films the README features in the real app and writes docs/assets/glidebox/<feature>.webp. Needs img2webp and ffmpeg.
-# GLIDEBOX_README_SAMPLES=<folder> fills the file browser; SKIP_BUILD=1 reuses the last test build.
+# `-g git` films only the tests with that name. GLIDEBOX_README_SAMPLES=<folder> fills the file browser; SKIP_BUILD=1 reuses the last test build.
 cd "${0:A:h:h}" || exit 1
 frames="${GLIDEBOX_README:-$(mktemp -d)}"
-GLIDEBOX_README="$frames" glidebox/e2e.sh tests/e2e/layout/glidebox-readme.spec.ts || exit 1
+GLIDEBOX_README="$frames" glidebox/e2e.sh tests/e2e/layout/glidebox-readme.spec.ts "$@" || exit 1
 for film in "$frames"/*(/); do
   python3 - "$film" "docs/assets/glidebox/${film:t}.webp" <<'PY' || exit 1
 import os, subprocess, sys, tempfile
@@ -27,6 +27,7 @@ for i, n in enumerate(names):
 for n, length in runs:
     args += ['-d', str(length), f'{small}/{n}']
 subprocess.run(args + ['-o', out], check=True)
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{small}/{names[-1]}', '-q:v', '3', out[:-5] + '.poster.jpg'], check=True)
 print(out, len(runs), 'frames', os.path.getsize(out) // 1024, 'KB', sum(l for _, l in runs) / 1000, 's')
 PY
 done
