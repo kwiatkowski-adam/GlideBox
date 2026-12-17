@@ -264,6 +264,7 @@ test('browses, previews, opens files in their own split and offers the menu', as
     const groupsBefore = (await layout(page)).groups.map(({ id }) => id)
     const openTerminalHere = async (expected: string): Promise<void> => {
       const known = groupsBefore.length
+      await expect(frame.getByRole('listbox')).toBeFocused()
       await page.keyboard.press('Space')
       await expect(menu).toBeVisible()
       await page.keyboard.press('4')
