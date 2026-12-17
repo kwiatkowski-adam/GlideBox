@@ -199,22 +199,12 @@
   opacity: var(--ring-fill);
 }
 
-/* Ink: the whole brand gradient around the split. Still means finished, turning means the agent needs you. */
-@property --gb-turn {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 225deg;
-}
-
+/* Finished: the whole brand gradient, still, with a glow of the same colours. A colour from the theme or the settings
+   file replaces it. Needing input stays one plain colour, so the two never look alike. */
 :root:not([data-gb-attention-style='theme'], [data-gb-attention-donecolor])
-  [data-agent-need='done']::before,
-:root:not([data-gb-attention-style='theme'], [data-gb-attention-inputcolor])
-  [data-agent-need='input']::before {
-  border: 0;
-  padding: var(--gb-attention-width, 3px);
-  box-shadow: none;
-  background: conic-gradient(
-    from var(--gb-turn),
+  [data-agent-need='done'] {
+  --ring-ink: conic-gradient(
+    from 225deg,
     #8fe85f 0%,
     #f5c84a 19%,
     #ffb592 33%,
@@ -223,20 +213,42 @@
     #f5c84a 81%,
     #8fe85f 100%
   );
+}
+
+:root:not([data-gb-attention-style='theme'], [data-gb-attention-donecolor])
+  [data-agent-need='done']::before,
+:root:not([data-gb-attention-style='theme'], [data-gb-attention-donecolor])
+  [data-agent-need='done']
+  > span::before {
+  border: 0;
+  padding: var(--gb-attention-width, 3px);
+  box-shadow: none;
+  background: var(--ring-ink);
   mask:
     linear-gradient(#000 0 0) content-box exclude,
     linear-gradient(#000 0 0);
 }
 
-:root:not([data-gb-attention-style='theme'], [data-gb-attention-inputcolor])
-  [data-agent-need='input'][data-lit]::before {
-  animation: gb-ink-turn 3s linear infinite;
+/* A shadow has one colour, so the glow is the same frame, blurred. It reaches outside the split, as a shadow would,
+   or it would fade at the edge too. The blur sits on the parent, because a mask cuts what its own element blurs. */
+:root:not([data-gb-attention-style='theme'], [data-gb-attention-donecolor])
+  [data-agent-need='done']
+  > span {
+  --reach: calc(var(--gb-attention-glow, 12px) * 2);
+  position: absolute;
+  inset: calc(var(--reach) * -1);
+  filter: blur(calc(var(--gb-attention-glow, 12px) / 2));
+  opacity: var(--ring-opacity);
 }
 
-@keyframes gb-ink-turn {
-  to {
-    --gb-turn: 585deg;
-  }
+:root:not([data-gb-attention-style='theme'], [data-gb-attention-donecolor])
+  [data-agent-need='done']
+  > span::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: calc(var(--reach) + var(--gb-attention-width, 3px));
+  border-radius: calc(var(--gb-radius, 0px) + var(--reach));
 }
 
 /* Choosing to pulse the fill already asks for a fill. */
@@ -248,12 +260,16 @@
 
 :root:is([data-gb-attention-pulse='border'], [data-gb-attention-pulse='both'])
   [data-agent-need][data-lit]::before,
+:root:is([data-gb-attention-pulse='border'], [data-gb-attention-pulse='both'])
+  [data-agent-need][data-lit]
+  > span,
 :root:is([data-gb-attention-pulse='fill'], [data-gb-attention-pulse='both'])
   [data-agent-need][data-lit]::after {
   animation: gb-attention-pulse var(--gb-attention-speed, 2s) ease-in-out infinite;
 }
 
 :root[data-gb-attention-pulsefor='short'] [data-agent-need][data-lit]::before,
+:root[data-gb-attention-pulsefor='short'] [data-agent-need][data-lit] > span,
 :root[data-gb-attention-pulsefor='short'] [data-agent-need][data-lit]::after {
   animation-iteration-count: 3 !important;
 }
@@ -273,6 +289,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   [data-agent-need]::before,
+  [data-agent-need] > span,
   [data-agent-need]::after {
     animation: none !important;
   }

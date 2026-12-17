@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Builds dist/mac-arm64/GlideBox.app, free of a surrounding Orca session's variables.
-# While GlideBox is open, build beside it: glidebox/build.sh dist/next
+# glidebox/install.sh also puts it in Applications.
 cd "${0:A:h:h}" || exit 1
 out="${1:-dist}"
 source ~/.glidebox/toolchain/activate.sh

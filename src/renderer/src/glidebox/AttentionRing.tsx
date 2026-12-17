@@ -11,7 +11,9 @@ function RingLayers({ need }: { need: AgentNeed | null }): React.JSX.Element[] {
       aria-hidden="true"
       data-agent-need={kind}
       data-lit={need === kind ? '' : undefined}
-    />
+    >
+      <span />
+    </div>
   ))
 }
 

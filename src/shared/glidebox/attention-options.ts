@@ -35,12 +35,12 @@ export const ATTENTION_OPTIONS: readonly GlideboxOption[] = [
   {
     key: 'attention.style',
     group: ATTENTION_GROUP,
-    label: 'Ring colours',
-    help: 'Ink is still when the agent finished and turns when it needs you. A colour set below replaces it.',
+    label: 'Ring when finished',
+    help: 'A colour set below replaces it.',
     kind: 'choice',
     choices: [
-      ['ink', 'GlideBox ink'],
-      ['theme', 'From the theme']
+      ['ink', 'GlideBox gradient'],
+      ['theme', 'One colour from the theme']
     ],
     fallback: 'ink'
   },

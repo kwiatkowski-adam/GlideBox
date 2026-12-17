@@ -64,11 +64,11 @@ Gaps, corners, tab bar on any side, colours, fonts, drag motion and where new ta
 
 ### A ring when an agent needs you
 
-The split of an agent lights up. Still means it finished, turning means it waits for your answer. Go there and it clears. Colour, width, glow and pulse are yours to set.
+The split of an agent lights up. The gradient means it finished, yellow means it waits for your answer. Go there and it clears. Colour, width, glow and pulse are yours to set.
 
 </td>
 <td width="58%">
-  <picture><source srcset="docs/assets/glidebox/agent-ring.webp" type="image/webp"><img src="docs/assets/glidebox/agent-ring.poster.jpg" alt="A still ring around a finished agent, then a turning ring around one that needs input" width="100%" /></picture>
+  <picture><source srcset="docs/assets/glidebox/agent-ring.webp" type="image/webp"><img src="docs/assets/glidebox/agent-ring.poster.jpg" alt="A gradient ring around a finished agent, then a yellow ring around one that needs input" width="100%" /></picture>
 </td>
 </tr>
 <tr>
@@ -289,8 +289,7 @@ cd GlideBox
 pnpm install
 pnpm -C mobile install --frozen-lockfile
 pnpm run build:native
-glidebox/build.sh
-open dist/mac-arm64/GlideBox.app
+glidebox/install.sh   # builds it and puts it in Applications
 ```
 
 The app is signed only for the Mac that built it, so macOS may ask for permissions again after a rebuild. It does not update itself and sends no usage data. It keeps its own settings, so it can run next to Orca. The split shortcuts are set on macOS only, and Windows and Linux are untested.
