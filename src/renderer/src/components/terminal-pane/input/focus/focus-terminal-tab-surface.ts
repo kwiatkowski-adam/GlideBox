@@ -56,7 +56,8 @@ function canUseSinglePaneStaleLeafFallback(tabId: string, leafId: string): boole
 export function focusTerminalTabSurface(
   tabId: string,
   leafId?: string | null,
-  options: FocusTerminalTabSurfaceOptions = {}
+  options: FocusTerminalTabSurfaceOptions = {},
+  waiting?: { frames: number; focused: Element | null }
 ): void {
   cancelPendingFocusFrames()
   const firstFrameId = requestAnimationFrame(() => {
@@ -94,6 +95,19 @@ export function focusTerminalTabSurface(
       const scoped =
         (!leafId ? document.querySelector<HTMLElement>(`${scopedSelector}:focus`) : null) ??
         document.querySelector<HTMLElement>(scopedSelector)
+      // GlideBox: a new terminal is there, and then visible, some frames after its tab; until then focus is lost.
+      const ready = scoped && scoped.checkVisibility?.({ visibilityProperty: true }) !== false
+      if (!ready && (scoped || !leafId) && waiting?.frames !== 0) {
+        const next = waiting ?? { frames: 20, focused: document.activeElement }
+        // Whoever took the keyboard meanwhile keeps it.
+        if (document.activeElement === next.focused) {
+          focusTerminalTabSurface(tabId, leafId, options, { ...next, frames: next.frames - 1 })
+        }
+        return
+      }
+      if (waiting && document.activeElement !== waiting.focused) {
+        return
+      }
       if (scoped) {
         focusTerminalHelper(scoped, options)
         return

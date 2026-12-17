@@ -32,7 +32,7 @@ import {
 } from '../images/rich-markdown-image-context'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { getRichMarkdownSpellcheckAttribute } from './rich-markdown-spellcheck'
-import type { MutableRefObject, Dispatch, SetStateAction } from 'react'
+import type { MutableRefObject, RefObject, Dispatch, SetStateAction } from 'react'
 import type { DiffComment } from '../../../../../../shared/file-review/diff-comment-types'
 import type { RichMarkdownEditorCodec } from '../document/rich-markdown-source-transport'
 import type { RichMarkdownHtmlSuperscriptLinkContext } from '../citations/rich-markdown-html-superscript-link-context'
@@ -73,6 +73,8 @@ export type EditorConfigParams = {
   handleEmojiPickRef: MutableRefObject<(menu: SlashMenuState) => void>
   typedEmptyOrderedListMarkerRef: MutableRefObject<boolean>
   cancelAutoFocusRef: MutableRefObject<(() => void) | null>
+  /** GlideBox: a split remounts this editor; only the pane in use may take the keyboard. */
+  autoFocusOwnerRef?: RefObject<boolean>
   fileId: string
   serializeTimerRef: MutableRefObject<number | null>
   /** Discard generation when the pending serialization began. */
@@ -247,7 +249,11 @@ export function createRichMarkdownEditorConfig(
       current.baseCanonicalRef.current = nextEditor.getMarkdown()
       current.isInitializingRef.current = false
       current.cancelAutoFocusRef.current?.()
-      current.cancelAutoFocusRef.current = autoFocusRichEditor(nextEditor, current.rootRef.current)
+      current.cancelAutoFocusRef.current = autoFocusRichEditor(
+        nextEditor,
+        current.rootRef.current,
+        { shouldFocus: () => current.autoFocusOwnerRef?.current !== false }
+      )
     },
     onBeforeCreate: ({ editor: nextEditor }) => {
       setRichMarkdownImageResolverContext(

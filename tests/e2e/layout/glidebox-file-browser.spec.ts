@@ -271,6 +271,8 @@ test('browses, previews, opens files in their own split and offers the menu', as
       const now = await layout(page)
       expect(neighborSplit(now.tree, browser, 'down')).toBe(now.focused)
       await expect.poll(() => getTerminalContent(page), { timeout: 20_000 }).toContain('%')
+      // The split is there before its terminal is; a person waits for the cursor.
+      await expect(page.locator('.xterm-helper-textarea:focus')).toHaveCount(1)
       await page.keyboard.type('echo "at:$PWD:"')
       await page.keyboard.press('Enter')
       await expect
