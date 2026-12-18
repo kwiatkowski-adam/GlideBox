@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="#what-glidebox-adds">Features</a> &nbsp;·&nbsp; <a href="#install">Install</a> &nbsp;·&nbsp; <a href="#make-it-yours">Make it yours</a> &nbsp;·&nbsp; <a href="#credits">Credits</a>
+  <a href="https://glidebox.app">Website</a> &nbsp;·&nbsp; <a href="#what-glidebox-adds">Features</a> &nbsp;·&nbsp; <a href="#install">Install</a> &nbsp;·&nbsp; <a href="#make-it-yours">Make it yours</a> &nbsp;·&nbsp; <a href="#shortcuts">Shortcuts</a> &nbsp;·&nbsp; <a href="https://glidebox.app/docs">Docs</a> &nbsp;·&nbsp; <a href="https://glidebox.app/changelog">Changelog</a>
 </p>
 
 <p align="center">
@@ -132,6 +132,20 @@ Open a repo to stage files, blocks or single lines, commit and push, by mouse or
 </td>
 </tr>
 </table>
+
+**Also added**
+
+- **Open where you want.** Choose the side each tab type opens on: terminals, browsers, notes, files, the file browser, git and the emulator. A split that already shows that type keeps getting it.
+- **Your tab bar.** Top, bottom, left, right or hidden, in five shapes, with its own height and width.
+- **Focus you can see.** Gaps, dividers, borders, a colour for the focused split, and dimming for the others.
+- **Previews of almost anything.** Besides code, markdown, pictures, video and PDF, the file browser asks macOS for a picture of PSD, Word, ProRes and whatever else Quick Look can draw.
+- **Search below.** <kbd>/</kbd> searches every folder under the open one through Spotlight, and falls back to `find` where Spotlight has no index.
+- **Since you were away.** The Git tab lists what others did on GitHub since you last looked.
+- **Back up to GitHub.** One button makes a private repo for a folder that has none, and pushes to it.
+- **Sort out with Claude.** When a repo is in a state the buttons cannot fix, an agent opens in it with the problem written out.
+- **Undo for git.** Discarding, amending, deleting a branch and dropping a stash keep a copy for 30 days. Pull only moves forward, and push never forces.
+- **Terminal panes into splits.** Panes from Orca's split terminals become real splits that can hold any tab.
+- **Theme, fonts and CSS from one file.** Any theme colour, the app and code fonts, the app size, Orca's terminal settings, and plain CSS for the rest.
 
 ## What it builds on
 
@@ -317,7 +331,7 @@ If it runs in a terminal, it runs in GlideBox.
 
 ## Install
 
-There is no download yet. On a Mac with Apple silicon, build it from this repo. You need Node 24, pnpm, Bun, Rust and the Xcode command line tools.
+There is no download yet. On a Mac with Apple silicon, build it from this repo. The [website](https://glidebox.app) and the [changelog](https://glidebox.app/changelog) show what is new. You need Node 24, pnpm, Bun, Rust and the Xcode command line tools.
 
 ```sh
 git clone https://github.com/kwiatkowski-adam/GlideBox.git
@@ -345,7 +359,24 @@ Everything in **Settings > Layout & Look** is also one file. Save it and the ope
 }
 ```
 
-The schema beside it lists every option with its range, so an editor or an agent can write the file for you.
+The schema beside it lists every option with its range, so an editor or an agent can write the file for you. Every option is also in the [docs](https://glidebox.app/docs#settings).
+
+## Shortcuts
+
+All of them work from every tab type, web pages included, and all can be changed in **Settings > Shortcuts**.
+
+| Keys                              | Does                                                                  |
+| --------------------------------- | --------------------------------------------------------------------- |
+| <kbd>⌘ D</kbd> / <kbd>⌘ ⇧ D</kbd> | Split right / below                                                   |
+| <kbd>⌘ ⌥ ⇧ ←</kbd> / <kbd>↑</kbd> | Split left / above                                                    |
+| <kbd>⌘ ⌃ arrow</kbd>              | Focus the split on that side                                          |
+| <kbd>⌘ ⌃ ⇧ arrow</kbd>            | Move the tab to the split on that side, or into a new one at the edge |
+| <kbd>⌃ ⌥ ⇧ arrow</kbd>            | Swap two splits                                                       |
+| <kbd>⌃ ⌥ arrow</kbd>              | Move the divider                                                      |
+| <kbd>⌘ ⌃ =</kbd>                  | Make all splits the same size                                         |
+| <kbd>⌘ ⌃ T</kbd>                  | Turn the split into another type                                      |
+
+The file browser and the Git tab have their own keys: [file browser](https://glidebox.app/docs#files-keys), [Git tab](https://glidebox.app/docs#git-keys).
 
 ## Develop
 
@@ -357,7 +388,7 @@ node glidebox/icons.mjs          # draws every app icon from resources/glidebox
 glidebox/readme.sh               # films the animations on this page
 ```
 
-GlideBox's own code is in folders named `glidebox`, such as `src/shared/glidebox`. The name and logo are swapped in while building, by [`glidebox-brand.ts`](config/build-plugins/glidebox-brand.ts), so updates from the original project still merge. Found a problem? [Open an issue](https://github.com/kwiatkowski-adam/GlideBox/issues).
+GlideBox's own code is in folders named `glidebox`, such as `src/shared/glidebox`. The name and logo are swapped in while building, by [`glidebox-brand.ts`](config/build-plugins/glidebox-brand.ts), so updates from the original project still merge. Found a problem? [Open an issue](https://github.com/kwiatkowski-adam/GlideBox/issues). Want to help? Read [CONTRIBUTING.md](.github/CONTRIBUTING.md). Security problems go through [SECURITY.md](.github/SECURITY.md).
 
 ## Credits
 

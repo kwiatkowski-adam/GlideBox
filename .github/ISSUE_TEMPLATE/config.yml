@@ -1,1 +1,8 @@
-blank_issues_enabled: false
+blank_issues_enabled: true
+contact_links:
+  - name: Docs
+    url: https://glidebox.app/docs
+    about: Settings, shortcuts, the file browser and the Git tab.
+  - name: Security problem
+    url: https://github.com/kwiatkowski-adam/GlideBox/security/advisories/new
+    about: Report vulnerabilities privately, not in an issue.

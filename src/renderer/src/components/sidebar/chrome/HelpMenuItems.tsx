@@ -26,8 +26,8 @@ import { openHelpLink } from './help-link-open'
 import type { HelpMenuDividers, SetupMilestones } from './help-menu-controller'
 import { appStoreActions } from '@/store/actions'
 
-const DOCS_URL = 'https://github.com/kwiatkowski-adam/GlideBox#readme'
-const CHANGELOG_URL = 'https://github.com/kwiatkowski-adam/GlideBox/commits/main'
+const DOCS_URL = 'https://glidebox.app/docs'
+const CHANGELOG_URL = 'https://glidebox.app/changelog'
 const GITHUB_URL = 'https://github.com/stablyai/orca'
 // GlideBox: feedback goes to this app's own issues; Orca's Discord and X rows are gone.
 const ISSUES_URL = 'https://github.com/kwiatkowski-adam/GlideBox/issues'
