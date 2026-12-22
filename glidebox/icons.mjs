@@ -26,20 +26,26 @@ async function draw(svg, size, pad = 0) {
 }
 const iconFor = (size) => (size <= 64 ? small : full)
 
-const set = join(mkdtempSync(join(tmpdir(), 'glidebox-icon-')), 'icon.iconset')
-mkdirSync(set)
-for (const size of [16, 32, 128, 256, 512]) {
-  for (const scale of [1, 2]) {
-    const px = size * scale
-    // Finder lists show the smallest sizes without a margin.
-    const svg = px <= 64 ? wide(iconFor(px)) : iconFor(px)
-    writeFileSync(
-      join(set, `icon_${size}x${size}${scale === 2 ? '@2x' : ''}.png`),
-      await draw(svg, px)
-    )
+async function drawIcns(big, little, out) {
+  const set = join(mkdtempSync(join(tmpdir(), 'glidebox-icon-')), 'icon.iconset')
+  mkdirSync(set)
+  for (const size of [16, 32, 128, 256, 512]) {
+    for (const scale of [1, 2]) {
+      const px = size * scale
+      // Finder lists show the smallest sizes without a margin.
+      const svg = px <= 64 ? wide(little) : big
+      writeFileSync(
+        join(set, `icon_${size}x${size}${scale === 2 ? '@2x' : ''}.png`),
+        await draw(svg, px)
+      )
+    }
   }
+  execFileSync('iconutil', ['-c', 'icns', set, '-o', out])
 }
-execFileSync('iconutil', ['-c', 'icns', set, '-o', 'resources/build/icon.icns'])
+await drawIcns(full, small, 'resources/build/icon.icns')
+// GlideBox Dev, the second app: see glidebox/dev.config.cjs.
+await drawIcns(art('dev/icon'), art('dev/icon-small'), 'resources/glidebox/dev/icon.icns')
+writeFileSync('resources/glidebox/dev/icon.png', await draw(art('dev/icon'), 256))
 
 writeFileSync('resources/build/icon.png', await draw(full, 1024))
 for (const name of ['icon', 'icon-dev', 'icon-dev-mac']) {

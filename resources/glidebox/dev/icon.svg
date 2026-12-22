@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="blue" gradientUnits="userSpaceOnUse" x1="150" y1="874" x2="874" y2="150"><stop offset="0" stop-color="#1b2bd6"/><stop offset="1" stop-color="#3aa0ff"/></linearGradient>
+    <clipPath id="tile"><rect x="100" y="100" width="824" height="824" rx="186"/></clipPath>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#blue)"/>
+  <path transform="translate(250.6 158) scale(0.5)" fill="#ffffff" d="M255 125H935A160 160 0 0 1 775 290H275V790A167 167 0 0 1 108 623V280A155 155 0 0 1 255 125ZM275 790H490L655 622H440V458H935V952H770V742L558 955H435A160 160 0 0 1 275 795Z"/>
+  <g clip-path="url(#tile)"><rect x="100" y="700" width="824" height="224" fill="#050505"/></g>
+  <text x="512" y="866" text-anchor="middle" font-family="'SF Pro Display','Helvetica Neue',Arial,sans-serif" font-weight="800" font-size="170" letter-spacing="26" fill="#ffd23f">DEV</text>
+</svg>

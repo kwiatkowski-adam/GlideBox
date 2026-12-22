@@ -8,6 +8,10 @@ Found a security problem? Do not open a public issue. Follow [SECURITY.md](SECUR
 
 macOS with Apple silicon, Node 24, pnpm, Bun, Rust and the Xcode command line tools. Then follow [Install](../README.md#install) in the README.
 
+## GlideBox Dev
+
+`glidebox/install.sh` in a clone of the private `GlideBox-Dev` repo pulls its `main` and installs **GlideBox Dev**, a second app with a blue icon. It has its own settings (`~/.glidebox-dev`), data, `glidebox-dev://` links and command, so it runs beside GlideBox. `glidebox/dev.config.cjs` sets it apart and stops the build if a name is left shared.
+
 ## Rules
 
 - **Every tab is equal.** A feature that works for one tab type only is wrong, unless the content forces it.
