@@ -1,0 +1,24 @@
+diff --git a/bplistParser.js b/bplistParser.js
+index f6fb983..a623c4d 100644
+--- a/bplistParser.js
++++ b/bplistParser.js
+@@ -10,6 +10,7 @@ const debug = false;
+ 
+ exports.maxObjectSize = 100 * 1000 * 1000; // 100Meg
+ exports.maxObjectCount = 32768;
++exports.maxExpandedObjectCount = 1000000;
+ 
+ // EPOCH = new SimpleDateFormat("yyyy MM dd zzz").parse("2001 01 01 GMT").getTime();
+ // ...but that's annoying in a static initializer because it can throw exceptions, ick.
+@@ -107,7 +108,11 @@ const parseBuffer = exports.parseBuffer = function (buffer) {
+   // For the format specification check
+   // <a href="https://www.opensource.apple.com/source/CF/CF-635/CFBinaryPList.c">
+   // Apple's binary property list parser implementation</a>.
++  let expandedObjectCount = 0;
+   function parseObject(tableOffset) {
++    if (++expandedObjectCount > exports.maxExpandedObjectCount) {
++      throw new Error("maxExpandedObjectCount exceeded");
++    }
+     const offset = offsetTable[tableOffset];
+     const type = buffer[offset];
+     const objType = (type & 0xF0) >> 4; //First  4 bits

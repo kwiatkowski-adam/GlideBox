@@ -169,6 +169,8 @@ overrides:
   semver@>=7.0.0 <7.8.6: 7.8.6
   sprintf-js@<1.1.3: 1.1.3
   css-what@<8.1.0: 8.1.0
+  plist@<5.0.1: ^5.0.1
+  bplist-parser@<0.3.2: 0.3.2
   glob@>=13.0.5 <=14.0.5: ^14.0.6
   minimatch@>=7.4.0 <=11.0.9: ^11.0.10
 
@@ -176,6 +178,7 @@ pnpmfileChecksum: sha256-6l6qdgUHKyTLYIQLx/UGfGRnEiFXxIaSlGMgK4mttEw=
 
 patchedDependencies:
   '@xterm/addon-webgl@0.20.0-beta.333': faa812df61708f22d551502fb599839db2521c07ab9d7401a554fd6ca2d75383
+  bplist-parser@0.3.2: 508b9932c2fe89cc883ab0637b8de382227346763411486c5f851d7d8cd695e9
   braces@3.0.3: c07bb14cec04bc891e1fe529720444cc9729a25117f9aaf24253cfe3132a34fd
   deepmerge@4.3.1: 5371a4fe16a3e7446d4718575820cf706b1ccafa19d2f5eeea9225df692f07b5
   picomatch@2.3.2: 1b0c918c7e8adbecf3de8436239bca899127fd7f80fdfa49dfbe76b352a0e254
@@ -3728,10 +3731,6 @@ packages:
   bplist-creator@0.1.0:
     resolution: {integrity: sha512-sXaHZicyEEmY86WyueLTQesbeoH/mquvarJaQNbjuOQO+7gbFcDEWqKmcWA4cOTLzFlfgvkiVxolk1k5bBIpmg==}
 
-  bplist-parser@0.3.1:
-    resolution: {integrity: sha512-PyJxiNtA5T2PlLIeBot4lbp7rj4OadzjnMZD/G5zuBNt8ei/yCU7+wW0h2bag9vr8c+/WuRWmSxbqAl9hL1rBA==}
-    engines: {node: '>= 5.10.0'}
-
   bplist-parser@0.3.2:
     resolution: {integrity: sha512-apC2+fspHGI3mMKj+dGevkGo/tCqVB8jMb6i+OX+E29p0Iposz07fABkRIfVUPNd5A5VbuOz1bZbnmkKLYF+wQ==}
     engines: {node: '>= 5.10.0'}
@@ -6518,9 +6517,9 @@ packages:
     resolution: {integrity: sha512-HRDzbaKjC+AOWVXxAU/x54COGeIv9eb+6CkDSQoNTt4XyWoIJvuPsXizxu/Fr23EiekbtZwmh1IcIG/l/a10GQ==}
     engines: {node: '>=8'}
 
-  plist@3.1.1:
-    resolution: {integrity: sha512-ZIfcLJC+7E7FBFnDxm9MPmt7D+DidyQ26lewieO75AdhA2ayMtsJSES0iWzqJQbcVRSrTufQoy0DR94xHue0oA==}
-    engines: {node: '>=10.4.0'}
+  plist@5.2.2:
+    resolution: {integrity: sha512-RbXXDtOw7DlOUi2yDP0b9TBF67AV1LHDp6uR6hCLxJ08WI4TKCt7PqcFNKtOWNG9t3la1CEZ6cn0GMcnYXFBaA==}
+    engines: {node: '>=18'}
 
   pngjs@3.4.0:
     resolution: {integrity: sha512-NCrCHhWmnQklfH4MtJMRjZ2a8c80qXeMlQMv2uVp9ISJMTt562SbGd6n2oq0PaPgKm7Z6pL9E2UlLIhC+SHL3w==}
@@ -9205,7 +9204,7 @@ snapshots:
       agent-cli-detector: 0.1.8
       arg: 5.0.2
       bplist-creator: 0.1.0
-      bplist-parser: 0.3.2
+      bplist-parser: 0.3.2(patch_hash=508b9932c2fe89cc883ab0637b8de382227346763411486c5f851d7d8cd695e9)
       chalk: 4.1.2
       ci-info: 3.9.0
       compression: 1.8.2(supports-color@8.1.1)
@@ -11154,11 +11153,7 @@ snapshots:
     dependencies:
       stream-buffers: 2.2.0
 
-  bplist-parser@0.3.1:
-    dependencies:
-      big-integer: 1.6.52
-
-  bplist-parser@0.3.2:
+  bplist-parser@0.3.2(patch_hash=508b9932c2fe89cc883ab0637b8de382227346763411486c5f851d7d8cd695e9):
     dependencies:
       big-integer: 1.6.52
 
@@ -14386,10 +14381,9 @@ snapshots:
     dependencies:
       find-up: 4.1.0
 
-  plist@3.1.1:
+  plist@5.2.2:
     dependencies:
       '@xmldom/xmldom': 0.9.12
-      base64-js: 1.5.1
       xmlbuilder: 15.1.1
 
   pngjs@3.4.0: {}
@@ -15029,8 +15023,8 @@ snapshots:
   simple-plist@1.3.1:
     dependencies:
       bplist-creator: 0.1.0
-      bplist-parser: 0.3.1
-      plist: 3.1.1
+      bplist-parser: 0.3.2(patch_hash=508b9932c2fe89cc883ab0637b8de382227346763411486c5f851d7d8cd695e9)
+      plist: 5.2.2
 
   simple-swizzle@0.2.4:
     dependencies:
