@@ -8,6 +8,7 @@ import { mcpServerWorkspaceKeyOf } from '../../../shared/mcp-servers/mcp-servers
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { thisAppOrcaCliLauncher } from '../../cli/launchers/this-app-orca-cli-launcher'
 import { cmdShimArgument } from '../../bots/bot-tools-claude'
+import { BRAIN_SERVER, wslBrainServer } from '../../glidebox/brain/brain-launch'
 import {
   mcpServerEntriesForLaunch,
   type McpHostListRead,
@@ -131,7 +132,9 @@ export async function terminalServers(
     !('url' in server) && !shared(server) && Object.keys(server.env ?? {}).length > 0
   const relayed = (server: BotToolServer): boolean =>
     'url' in server ? server.credential !== undefined : shared(server)
-  const needsOrca = entries.some(({ server }) => savedEnv(server) || (wsl && relayed(server)))
+  const needsOrca = entries.some(
+    ({ server }) => savedEnv(server) || (wsl && (relayed(server) || server.name === BRAIN_SERVER))
+  )
   const cli = wsl || !needsOrca ? null : await orcaCliLauncher()
   let resolvedWslDistro = wsl?.distro ?? null
   if (wsl && entries.length > 0) {
@@ -153,7 +156,9 @@ export async function terminalServers(
         ? wslConnectServer(entry, wslLaunch)
         : savedEnv(server)
           ? wslSavedEnvServer(entry, wslLaunch)
-          : server
+          : server.name === BRAIN_SERVER && !entry.id
+            ? wslBrainServer(guest)
+            : server
     if (shaped && shaped !== server) {
       bridged.push(server)
     }

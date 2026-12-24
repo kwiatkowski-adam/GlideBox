@@ -20,6 +20,7 @@ import {
   type BotToolsSnapshot
 } from '../bots/bot-tools-file'
 import type { BotToolEntry } from '../bots/bot-tool-entry-extras'
+import { brainServer } from '../glidebox/brain/brain-launch'
 import { mcpHostListFolder } from './mcp-host-list-folder'
 import { sharedIds, type McpLaunchServers } from './mcp-shared-process-servers'
 
@@ -190,7 +191,9 @@ async function launchEntries(
   // Read only: a launch never writes the list, even to give an entry edited outside Orca its id.
   const snapshot = await read(folder)
   const all = botToolEntries(snapshot)
-  return { snapshot, all, on: all.filter(({ extras }) => isOnForLaunch(extras, agent, workspace)) }
+  const on = all.filter(({ extras }) => isOnForLaunch(extras, agent, workspace))
+  const brain = await brainServer(new Set(all.map(({ server }) => server.name)))
+  return { snapshot, all, on: brain ? [...on, { server: brain, extras: {} }] : on }
 }
 
 /** A server a launch gets, with its id (null for an entry edited outside Orca that has none yet). */

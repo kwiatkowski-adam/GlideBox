@@ -1,3 +1,4 @@
+import { noteAntigravityChatRunsInOrcaHome } from './antigravity-chat-home-state'
 import { AntigravityChatAuthConfigSchema } from '../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import { antigravityChatSignIn } from './antigravity-chat-account'
 import { assertAntigravityChatAuthPublished } from './antigravity-chat-auth-publication'
@@ -39,16 +40,13 @@ export function savedChatAuthOverridesAgyHost(
   return method === 'gemini-api-key' || method === 'agent-platform'
 }
 
-let lastRunsInOrcaHome = false
 let agyOrcaHomeRevision = 0
 const agyOrcaHomeListeners = new Set<() => void>()
-
-export const lastAntigravityChatRunsInOrcaHome = (): boolean => lastRunsInOrcaHome
 
 /** Where new chats run on this host for the saved method: agy's own home (true) or Orca's. */
 export function antigravityChatRunsOnAgyHome(savedAuth: unknown): boolean {
   const personal = savedChatAuthIsPersonal(savedAuth)
-  lastRunsInOrcaHome = !personal
+  noteAntigravityChatRunsInOrcaHome(!personal)
   return personal
 }
 

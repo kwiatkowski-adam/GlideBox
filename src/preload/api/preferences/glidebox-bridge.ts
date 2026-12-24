@@ -14,6 +14,17 @@ import type {
   RepoDetails,
   RepoSummary
 } from '../../../shared/glidebox/git-tab'
+import type {
+  BrainChange,
+  BrainGraph,
+  BrainItem,
+  BrainNote,
+  BrainNoteDraft,
+  BrainOverview,
+  BrainPage,
+  BrainProblem,
+  BrainUse
+} from '../../../shared/glidebox/brain/brain-types'
 import type { GlideboxSnapshot } from '../../../shared/glidebox/glidebox-config'
 
 const files = {
@@ -62,9 +73,51 @@ const git = {
     ipcRenderer.invoke('glidebox:git:clone', slug, parent)
 }
 
+/** `cwd` is the folder of the workspace the Brain is shown for: it decides which project and docs are seen. */
+const brain = {
+  overview: (cwd: string): Promise<BrainOverview> =>
+    ipcRenderer.invoke('glidebox:brain:overview', cwd),
+  /** Everything an agent in this folder can open. */
+  items: (cwd: string): Promise<BrainItem[]> => ipcRenderer.invoke('glidebox:brain:items', cwd),
+  /** The same ranking agents get, up to 40: skills, notes and memories first, then parts of docs. */
+  search: (cwd: string, query: string): Promise<BrainItem[]> =>
+    ipcRenderer.invoke('glidebox:brain:search', cwd, query),
+  read: (cwd: string, ref: string): Promise<BrainPage> =>
+    ipcRenderer.invoke('glidebox:brain:read', cwd, ref),
+  /** Null when it is gone or its header can't be read. */
+  note: (id: string): Promise<BrainNote | null> => ipcRenderer.invoke('glidebox:brain:note', id),
+  /** A new note, or with `update` the next version of that one. */
+  save: (cwd: string, draft: BrainNoteDraft, update?: string): Promise<BrainNote> =>
+    ipcRenderer.invoke('glidebox:brain:save', cwd, draft, update),
+  remove: (id: string): Promise<void> => ipcRenderer.invoke('glidebox:brain:remove', id),
+  /** Says the note still holds today. */
+  confirm: (id: string): Promise<void> => ipcRenderer.invoke('glidebox:brain:confirm', id),
+  /** Notes with something for a person to decide, of every project. */
+  waiting: (): Promise<BrainNote[]> => ipcRenderer.invoke('glidebox:brain:waiting'),
+  /** `accept`: agents of its project may read it. `share`: of every project. Null when it was dropped. */
+  decide: (id: string, decision: 'accept' | 'share' | 'decline'): Promise<BrainNote | null> =>
+    ipcRenderer.invoke('glidebox:brain:decide', id, decision),
+  /** The latest changes, newest first; of one note when named. */
+  history: (id?: string): Promise<BrainChange[]> =>
+    ipcRenderer.invoke('glidebox:brain:history', id),
+  /** Fails with a sentence for the person when a newer change would be lost. */
+  undo: (change: string): Promise<BrainChange> => ipcRenderer.invoke('glidebox:brain:undo', change),
+  check: (cwd: string): Promise<BrainProblem[]> => ipcRenderer.invoke('glidebox:brain:check', cwd),
+  graph: (cwd: string): Promise<BrainGraph> => ipcRenderer.invoke('glidebox:brain:graph', cwd),
+  /** What agents got, newest first; of one session when named. */
+  uses: (session?: string): Promise<BrainUse[]> =>
+    ipcRenderer.invoke('glidebox:brain:uses', session),
+  /** Shows a note, or the Brain's folder, in the system's file manager. */
+  reveal: (id?: string): Promise<void> => ipcRenderer.invoke('glidebox:brain:reveal', id),
+  /** Notes, reviews or uses changed, in this window or anywhere else. */
+  onChanged: (callback: () => void): (() => void) =>
+    subscribeToIpc('glidebox:brain:changed', () => callback())
+}
+
 export const glideboxApi = {
   files,
   git,
+  brain,
   get: (): Promise<GlideboxSnapshot> => ipcRenderer.invoke('glidebox:get'),
   patch: (changes: Record<string, unknown>): Promise<GlideboxSnapshot> =>
     ipcRenderer.invoke('glidebox:patch', changes),

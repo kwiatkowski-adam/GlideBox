@@ -10,6 +10,7 @@ import {
 } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
+import { registerBrain } from './brain/brain-ipc'
 import { registerFileBrowser } from './file-browser-ipc'
 import { registerGitTab } from './git-ipc'
 import { registerQuickLook } from './quick-look'
@@ -100,6 +101,7 @@ export function registerGlideboxConfig(): () => void {
   registerQuickLook()
   registerFileBrowser()
   registerGitTab()
+  registerBrain()
   const file = new GlideboxConfigFile(join(homedir(), '.glidebox', 'glidebox.json'))
   const publish = (snapshot: GlideboxSnapshot): GlideboxSnapshot => {
     for (const window of BrowserWindow.getAllWindows()) {

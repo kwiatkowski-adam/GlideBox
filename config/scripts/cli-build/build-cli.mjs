@@ -2,6 +2,7 @@ import { availableParallelism } from 'node:os'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { build } from 'esbuild'
 import { runProcess } from '@orca/process-host'
 import { describeProcessFailure } from '../tool-invocation/process-failure-message.mjs'
 import { isDirectInvocation } from '../tool-invocation/script-entry-detection.mjs'
@@ -79,9 +80,28 @@ export async function buildCli({
   }
 }
 
+/** One Brain server runs for every agent session, so it loads only its own code: 40 MB instead of 110. */
+export async function bundleBrainServer({ root = ROOT, outDir = 'out' } = {}) {
+  await build({
+    entryPoints: [join(root, 'src/cli/brain/brain-serve.ts')],
+    outfile: join(root, outDir, 'cli/brain/brain-serve.js'),
+    allowOverwrite: true,
+    bundle: true,
+    platform: 'node',
+    format: 'cjs',
+    target: 'node20',
+    // jsonc-parser's CommonJS half loads files a bundle doesn't have.
+    mainFields: ['module', 'main'],
+    // The app ships this package beside the CLI; it finds its helper programs from where it is.
+    external: ['@orca/*'],
+    logLevel: 'error'
+  })
+}
+
 if (isDirectInvocation(import.meta.url, process.argv[1])) {
   try {
     await buildCli()
+    await bundleBrainServer()
   } catch (error) {
     console.error(error.message)
     process.exitCode = 1

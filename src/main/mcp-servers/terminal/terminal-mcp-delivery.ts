@@ -21,7 +21,9 @@ import { cmdShimmedCommand } from '../../bots/bot-tools-claude'
 import {
   CLAUDE_CACHED_FLAG_CHECK_BUDGET_MS,
   CLAUDE_MCP_CONFIG_FLAG,
-  claudeCliFlagSupport
+  claudeCliFlagSupport,
+  type ClaudeCliFlag,
+  type ClaudeCliFlagFact
 } from '../../claude/cli-capabilities/claude-cli-flag-support'
 import { isClaudeSideloadingRefused } from '../../claude/configuration/claude-sideload-policy'
 import { resolveCommandOnLocalPath } from '../../ipc/command-path/command-path-resolver'
@@ -246,24 +248,32 @@ export async function claudeRefusesMcpConfig(
   if (launch.wsl) {
     return false
   }
-  const env = effectiveLaunchEnv(launch)
-  if (await isClaudeSideloadingRefused({ env })) {
+  if (await isClaudeSideloadingRefused({ env: effectiveLaunchEnv(launch) })) {
     return true
   }
+  return (await claudeFlagFact(launch, executable, CLAUDE_MCP_CONFIG_FLAG)) === 'unsupported'
+}
+
+/** What is already known of the launch's Claude; never waits for its version. */
+export async function claudeFlagFact(
+  launch: TerminalMcpLaunch,
+  executable: string,
+  flag: ClaudeCliFlag
+): Promise<ClaudeCliFlagFact> {
+  const env = effectiveLaunchEnv(launch)
   const command = await resolveCommandOnLocalPath(executable, {
     env,
     ...(launch.cwd ? { cwd: launch.cwd } : {})
   }).catch(() => null)
   if (!command) {
-    return false
+    return 'unknown'
   }
-  const fact = await claudeCliFlagSupport.check(
-    CLAUDE_MCP_CONFIG_FLAG,
+  return claudeCliFlagSupport.check(
+    flag,
     { command, cwd: launch.cwd ?? homedir(), env },
     CLAUDE_CACHED_FLAG_CHECK_BUDGET_MS,
     false
   )
-  return fact === 'unsupported'
 }
 
 /** Resolves the effective cwd after any setup `cd` prefixes; `{ ok: false }` when unresolvable. */

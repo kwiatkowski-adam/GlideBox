@@ -11,12 +11,19 @@ import {
 import { toWindowsWslPath } from '../../../shared/file-access/wsl-paths'
 import { getCachedWslHome } from '../../wsl/discovery/wsl-home-cache'
 import { claudeServerConfig } from '../../bots/bot-tools-claude'
+import {
+  BRAIN_SERVER,
+  brainClaudeSettings,
+  CLAUDE_BRAIN_SETTINGS
+} from '../../glidebox/brain/brain-launch'
 import { forgetClaudeNeedsAuth } from '../../claude/configuration/claude-needs-auth-cache'
 import {
+  claudeFlagFact,
   claudeRefusesMcpConfig,
   effectiveLaunchEnv,
   launchFileBasename,
   launchFilePath,
+  launchTextFilePath,
   NOT_PLAIN,
   platformOf,
   skip,
@@ -154,6 +161,24 @@ async function launchConfigDir(launch: TerminalMcpLaunch): Promise<string | null
   return userDir ? wslConfigDir(userDir, home, distro) : home ? win32.join(home, '.claude') : null
 }
 
+/** The Brain's settings for this run, beside its tools; the user's own `--settings` wins. */
+async function brainArgs(launch: TerminalMcpLaunch, executable: string): Promise<string[]> {
+  if (
+    launch.wsl ||
+    !launch.servers.some((server) => server.name === BRAIN_SERVER) ||
+    launch.command.includes('--settings') ||
+    (await claudeFlagFact(launch, executable, CLAUDE_BRAIN_SETTINGS)) !== 'supported'
+  ) {
+    return []
+  }
+  const settings = JSON.stringify(await brainClaudeSettings(launch.cwd))
+  // Not .json: those are swept after a restart, and a Claude that outlived it still reads this one.
+  const path = await launchTextFilePath(launch, 'claude-brain', 'settings', settings).catch(
+    () => null
+  )
+  return path ? [`--settings=${path}`] : []
+}
+
 async function deliverToClaude(
   adapter: TerminalMcpAdapter,
   launch: TerminalMcpLaunch,
@@ -174,7 +199,7 @@ async function deliverToClaude(
     withArgs(
       launch,
       adapter.executables,
-      [`--mcp-config=${path}`],
+      [`--mcp-config=${path}`, ...(await brainArgs(launch, executable))],
       adapter.launcher?.subcommand,
       'claude'
     )

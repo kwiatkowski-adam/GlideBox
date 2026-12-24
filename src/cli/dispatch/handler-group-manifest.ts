@@ -262,6 +262,22 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     load: async () => (await import('../session-search/search.js')).SEARCH_HANDLERS
   },
   {
+    name: 'brain',
+    keys: [
+      'brain search',
+      'brain read',
+      'brain save',
+      'brain review',
+      'brain history',
+      'brain undo',
+      'brain delete',
+      'brain check',
+      'brain uses',
+      'brain serve'
+    ],
+    load: async () => (await import('../brain/brain.js')).BRAIN_HANDLERS
+  },
+  {
     name: 'ports',
     keys: ['ports'],
     load: async () => (await import('../workspace-ports/ports.js')).PORTS_HANDLERS

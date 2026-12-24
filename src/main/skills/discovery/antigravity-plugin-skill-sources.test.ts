@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { discoverSkills } from './skill-native-discovery'
 
 const route = vi.hoisted(() => ({ runsInOrcaHome: false }))
-vi.mock('../../antigravity/antigravity-chat-route', () => ({
+vi.mock('../../antigravity/antigravity-chat-home-state', () => ({
   lastAntigravityChatRunsInOrcaHome: () => route.runsInOrcaHome
 }))
 

@@ -30,6 +30,7 @@ import { CLAUDE_DEFAULT_SETTING_SOURCES, claudeDiscoveryOptions } from './claude
 import { claudeInChromeDefaultArgs } from '../../configuration/claude-in-chrome-default'
 import { claudeConfigDirEnvPatch } from './claude-config-dir-pin'
 import { claudeOwnServerNames } from '../../../bots/bot-tools-claude'
+import { brainClaudeChatOptions } from '../../../glidebox/brain/brain-launch'
 import { forgetClaudeNeedsAuth } from '../../configuration/claude-needs-auth-cache'
 import {
   deliverHostMcpServers,
@@ -278,6 +279,7 @@ export function claudeStructuredLaunchPart(
           ...discovery,
           ...(await claudeBotSessionOptions(basis, linked.projects, delivered, flags)),
           ...(promptSuggestions ? { promptSuggestions } : {}),
+          ...(await brainClaudeChatOptions(delivered, discovery, cwd, deps.cliFlags, probeLaunch)),
           extraArgs: {
             ...discovery.extraArgs,
             ...CLAUDE_STRUCTURED_BASE_OPTIONS.extraArgs,

@@ -1,5 +1,6 @@
 // One table drives the settings file, its JSON schema, the CSS and the Settings page: add an option here and all four follow.
 import { ATTENTION_OPTIONS } from './attention-options'
+import { BRAIN_OPTIONS } from './brain/brain-options'
 import { FILE_BROWSER_OPTIONS } from './file-browser-options'
 import { GIT_OPTIONS } from './git-options'
 import { TAB_BAR_OPTIONS } from './tab-bar-options'
@@ -243,6 +244,7 @@ export const GLIDEBOX_OPTIONS: readonly GlideboxOption[] = [
   })),
   ...FILE_BROWSER_OPTIONS,
   ...GIT_OPTIONS,
+  ...BRAIN_OPTIONS,
   {
     key: 'splits.terminalPanes',
     group: OPENING,

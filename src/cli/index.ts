@@ -17,6 +17,12 @@ export async function main(
     await runMcpStdioBridge(argv.slice(2), cwd)
     return
   }
+  if (argv[0] === 'brain' && argv[1] === 'serve') {
+    // One runs for every agent session: loading the whole CLI would cost each of them memory.
+    const { runBrainServer } = await import('./brain/brain-serve.js')
+    await runBrainServer(cwd)
+    return
+  }
   const { runCliMain } = await import('./cli-main.js')
   await runCliMain(argv, cwd, configureExecutable)
 }
@@ -24,7 +30,10 @@ export async function main(
 if (require.main === module) {
   const argv = process.argv.slice(2)
   const cwd = resolveInvocationCwd()
-  if (argv[0] === 'mcp' && argv[1] === 'stdio-bridge') {
+  if (
+    (argv[0] === 'mcp' && argv[1] === 'stdio-bridge') ||
+    (argv[0] === 'brain' && argv[1] === 'serve')
+  ) {
     void main(argv, cwd)
   } else {
     void import('./cli-main.js').then(({ runCliExecutable }) => runCliExecutable(argv, cwd))

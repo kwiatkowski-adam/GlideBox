@@ -16,6 +16,7 @@ import type { AgentJournalTurnScope } from '../../../shared/agent-session/journa
 import type { AgentSessionHandoverContext } from './host/structured-agent-session-host-types'
 import { agentSessionInstructionsContext } from '../../runtime/agent-session/records/agent-session-instructions-receipt'
 import type { BoundedMap } from '../../../shared/collections/bounded-map'
+import { brainChatHint } from '../../glidebox/brain/brain-chat-hints'
 import type { AutomationResultNote } from '../../../shared/bots/bot-automation-result-note'
 import {
   automationResultsRideAlong,
@@ -75,6 +76,7 @@ export function structuredAgentSessionRideAlong(
   let plan: Awaited<ReturnType<typeof readPlan>> = null
   let results: AutomationResultNote[] = []
   let mentions: string | null = null
+  let brainHint: string | null = null
   /** The provider context the plan was read against; its receipt lands only in that one. */
   let context: string | null = null
   let held: string | null | undefined
@@ -116,6 +118,7 @@ export function structuredAgentSessionRideAlong(
       ])
       plan = read
       mentions = named ?? null
+      brainHint = record && scope.kind === 'thread' && personal ? brainChatHint(record, body) : null
       results = await carriedAutomationResults(ctx.journal, scope, submission, personal, body)
       await markAutomationResultsRead(ctx.journal, results, submission.clientMessageId, fence)
     },
@@ -159,6 +162,7 @@ export function structuredAgentSessionRideAlong(
         handoff,
         catchUp?.text,
         mentions,
+        brainHint,
         source && !isPromptCommand(body) ? source : null
       ].filter((part): part is string => !!part)
       if (!carried && text) {
