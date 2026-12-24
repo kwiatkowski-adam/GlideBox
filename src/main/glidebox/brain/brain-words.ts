@@ -37,12 +37,12 @@ export function questionWords(question: string): string[] {
  * The match score from which a hint is worth an agent's attention: more for a longer prompt, and scaled
  * by what a word only one entry has is worth in a library this size, as the scores themselves are.
  * Measured on SkillRet with 3 to 1,000 skills, on requests the rule was not tuned on: names the right
- * one for half to three quarters of requests, speaks on 4-11% of requests no skill fits.
+ * one for 40-70% of requests, speaks on 2-6% of requests no skill fits.
  */
 export function hintScore(words: number, library: number): number {
   const rareWord = Math.log((library - 0.5) / 1.5)
   // With one or two entries no word tells them apart.
-  return library < 3 ? Infinity : (Math.min(14, Math.max(6, words + 1)) * rareWord) / FULL_WEIGHT
+  return library < 3 ? Infinity : (Math.min(15, Math.max(6, words + 1)) * rareWord) / FULL_WEIGHT
 }
 
 /** What such a word is worth with 100 entries, where the numbers were tuned. */

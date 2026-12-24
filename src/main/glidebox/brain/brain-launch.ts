@@ -101,10 +101,10 @@ export async function brainClaudeChatOptions(
     : {}
 }
 
-// Measured on 2.1.358: past about this much text Claude Code drops descriptions.
-const LIST_FITS = 30_000
+// About 2,000 tokens in every request; below that, hiding skills gains too little.
+const SHORT_ENOUGH = 8_000
 
-/** When the list no longer fits: skills Claude never used are left to the Brain; they can still be typed. */
+/** Skills Claude never used are left to the Brain; they can still be typed. */
 async function shortSkillList(
   cwd: string | undefined
 ): Promise<{ skillOverrides?: Record<string, 'user-invocable-only'> }> {
@@ -114,7 +114,7 @@ async function shortSkillList(
     (sum, skill) => sum + skill.name.length + Math.min(skill.description?.length ?? 0, 1_536),
     0
   )
-  if (length <= LIST_FITS) {
+  if (length <= SHORT_ENOUGH) {
     return {}
   }
   const config = join(process.env.CLAUDE_CONFIG_DIR?.trim() || homedir(), '.claude.json')

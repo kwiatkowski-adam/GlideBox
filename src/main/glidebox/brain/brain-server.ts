@@ -17,7 +17,7 @@ type Request = Extract<JSONRPCMessage, { method: string }>
 type Result = Record<string, unknown>
 
 const INSTRUCTIONS =
-  'GlideBox Brain knows the skills, notes and docs available here. Search it before exploring, open only what you need, and save what the next agent would have to find out again.'
+  'GlideBox Brain knows the skills, notes and docs available here. Search it before exploring, open only what you need. Before you finish, if something here was not what it looked like or took several steps to find out, save it with brain_save so the next agent knows; most tasks have nothing to save.'
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)

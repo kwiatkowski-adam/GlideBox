@@ -22,9 +22,9 @@ export const BRAIN_OPTIONS: readonly GlideboxOption[] = [
   {
     key: 'brain.shortList',
     group: BRAIN,
-    label: 'Shorten a skill list that is too long',
-    help: 'Claude Code cuts descriptions when you have too many skills. This lists the ones you use and leaves the rest to the Brain. You can still type every skill.',
+    label: 'Shorten the skill list',
+    help: 'Claude Code reads its whole skill list with every request. This lists the skills Claude has used and leaves the rest to the Brain, which saves tokens. You can still type every skill.',
     kind: 'switch',
-    fallback: false
+    fallback: true
   }
 ]

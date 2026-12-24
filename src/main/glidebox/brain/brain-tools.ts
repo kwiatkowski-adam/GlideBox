@@ -22,7 +22,11 @@ export const BRAIN_TOOLS = [
       "Search what is already known here: skills, this project's notes and docs, and what agents learned before. Use it before you explore a project, when a task may have a skill, or when you wonder how something is done here. Returns names and one-liners; open one with brain_read.",
     inputSchema: {
       type: 'object',
-      properties: { query: text('What you want to do or know, in plain words') },
+      properties: {
+        query: text(
+          'What you want to do or know, in plain words. In English, whatever language the user writes; add their language only when notes or docs here use it'
+        )
+      },
       required: ['query']
     },
     annotations: { readOnlyHint: true, openWorldHint: false }
@@ -40,7 +44,7 @@ export const BRAIN_TOOLS = [
   {
     name: 'brain_save',
     description:
-      'Save one thing the next agent in this project would otherwise have to find out again: a fact, a how-to, a decision and its reason, or a pitfall. Only what you verified and what the code does not already say. Never secrets.',
+      'Save one thing the next agent in this project would otherwise have to find out again: a fact, a how-to, a decision and its reason, or a pitfall. Do it before you finish when something surprised you or took several files or tries to work out, also when the answer is spread over the code. Only what you verified; not what you changed, and not what one look at a file shows. Never secrets.',
     inputSchema: {
       type: 'object',
       properties: {
