@@ -43,16 +43,17 @@ function Problem({ kind, note, about }: BrainProblem): React.JSX.Element {
       reportFailure(error)
     }
   }
+  const again: [string, () => void][] = [
+    ['Still true', () => void stillTrue(note, tab.cwd)],
+    ['Edit', () => void edit()],
+    ['Delete', () => void removeNote(tab, note, name)]
+  ]
   const actions: Record<BrainProblem['kind'], [string, () => void][]> = {
     'broken-link': [
       ['Edit', () => void edit()],
       ['Create note', () => void writeNote(tab, { title: about })]
     ],
-    old: [
-      ['Still true', () => void stillTrue(note)],
-      ['Edit', () => void edit()],
-      ['Delete', () => void removeNote(tab, note, name)]
-    ],
+    old: again,
     twin: [
       ['Show the other', () => void choose(tab, `note:${about}`)],
       ['Delete this one', () => void removeNote(tab, note, name)]
@@ -61,6 +62,7 @@ function Problem({ kind, note, about }: BrainProblem): React.JSX.Element {
       ['Edit', () => void edit()],
       ['Delete', () => void removeNote(tab, note, name)]
     ],
+    'evidence-changed': again,
     unreadable: [['Show file', () => void brain().reveal(note).catch(reportFailure)]]
   }
   return (
@@ -86,6 +88,8 @@ function Problem({ kind, note, about }: BrainProblem): React.JSX.Element {
             <>Very similar to “{title(`note:${about}`)}”.</>
           ) : kind === 'evidence-gone' ? (
             <>Its evidence {about} is gone.</>
+          ) : kind === 'evidence-changed' ? (
+            <>May be outdated: {about} has changed since the note was last checked.</>
           ) : (
             'This file’s header cannot be read.'
           )}

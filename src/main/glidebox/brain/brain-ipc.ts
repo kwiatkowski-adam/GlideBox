@@ -5,11 +5,15 @@ import { isAbsolute } from 'node:path'
 import type {
   BrainItemKind,
   BrainNoteDraft,
-  BrainOverview
+  BrainOverview,
+  BrainToolServers
 } from '../../../shared/glidebox/brain/brain-types'
 import { appBrain } from './brain'
 import { brainChanges } from './brain-history'
+import { mcpServersForLaunch } from '../../mcp-servers/mcp-host-list-launch'
+import { chooseServers, serverChoices } from './brain-servers'
 import { brainSetting } from './brain-settings'
+import { unusedServers } from './brain-unused-servers'
 import { brainStats, brainUses } from './brain-uses'
 
 const PREFIX = 'glidebox:brain'
@@ -33,7 +37,7 @@ const optional = (value: unknown): string | undefined =>
 
 async function overview(cwd: string): Promise<BrainOverview> {
   const brain = appBrain()
-  const items: Record<BrainItemKind, number> = { skill: 0, note: 0, memory: 0, doc: 0 }
+  const items: Record<BrainItemKind, number> = { skill: 0, note: 0, memory: 0, doc: 0, record: 0 }
   for (const item of await brain.items(cwd)) {
     items[item.kind]++
   }
@@ -44,6 +48,18 @@ async function overview(cwd: string): Promise<BrainOverview> {
     review: brain.notes.waiting().length,
     projects: brain.notes.projects()
   }
+}
+
+async function toolServers(cwd: string): Promise<BrainToolServers> {
+  if (!brainSetting('brain.on')) {
+    return { unused: [], leftOut: [] }
+  }
+  const brain = appBrain()
+  const place = brain.place(cwd)
+  const choices = serverChoices(brain.home, place.project)
+  const given = await mcpServersForLaunch('claude', 'any')
+  const names = new Set(given.servers.map(({ name }) => name))
+  return { unused: await unusedServers(place, choices, names), leftOut: choices.leftOut }
 }
 
 /** Tells every window when notes or uses change, whoever changed them. */
@@ -96,7 +112,12 @@ export function registerBrain(): void {
     return note
   })
   handle('remove', (id) => notes().remove(text(id)))
-  handle('confirm', (id) => notes().confirm(text(id)))
+  handle('confirm', (id, cwd) => {
+    const root = optional(cwd) && folder(cwd)
+    const own = root && text(id).startsWith(`${appBrain().place(root).project}/`)
+    // A worktree has its own state of the file; any other project's note is proved in its own folder.
+    notes().confirm(text(id), own ? root : undefined)
+  })
   handle('waiting', () => notes().waiting())
   handle('decide', (id, decision) => {
     if (decision !== 'accept' && decision !== 'share' && decision !== 'decline') {
@@ -114,6 +135,29 @@ export function registerBrain(): void {
   handle('stats', (cwd) => {
     const brain = appBrain()
     return brainStats(brain.home, brain.place(folder(cwd)).project)
+  })
+  handle('records', (cwd) => notes().records.list(appBrain().place(folder(cwd)).project))
+  handle('sessionRecord', (session) => {
+    const record = brainSetting('brain.on') ? notes().records.ofSession(text(session)) : null
+    return record?.status === 'active' ? record : null
+  })
+  handle('acceptRecord', async (cwd, id) => {
+    notes().records.accept(text(id))
+    await appBrain().refresh(folder(cwd), true)
+  })
+  handle('removeRecord', async (cwd, id) => {
+    notes().records.remove(text(id))
+    await appBrain().refresh(folder(cwd), true)
+  })
+  handle('servers', (cwd) => toolServers(folder(cwd)))
+  handle('chooseServers', (cwd, names, choice) => {
+    if ((choice !== 'leave-out' && choice !== 'keep') || !Array.isArray(names)) {
+      throw new Error('That is not a decision.')
+    }
+    const brain = appBrain()
+    brain.notes.inProject(brain.place(folder(cwd)), (project) =>
+      chooseServers(brain.home, project, names.map(text), choice)
+    )
   })
   handle('reveal', (id) => {
     const wanted = optional(id)

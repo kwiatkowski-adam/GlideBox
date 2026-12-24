@@ -26,8 +26,7 @@ export function brainChatHint(
       body.command ||
       body.from ||
       body.origin ||
-      !brainSetting('brain.on') ||
-      !brainSetting('brain.hints')
+      !brainSetting('brain.on')
     ) {
       return null
     }

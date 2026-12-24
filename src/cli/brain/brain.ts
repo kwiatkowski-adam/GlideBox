@@ -43,7 +43,7 @@ const withBrain =
   }
 
 const session = (brain: Brain, { cwd, flags }: HandlerContext): BrainSession => {
-  const one = new BrainSession(brain, cwd, readInjectedAgentSessionId() ?? null, () => false)
+  const one = new BrainSession(brain, cwd, readInjectedAgentSessionId() ?? null)
   one.agent = getOptionalStringFlag(flags, 'by') ?? 'you'
   return one
 }

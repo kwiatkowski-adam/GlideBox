@@ -1,14 +1,6 @@
 // The notes on disk: plain markdown files. Every change keeps both sides, so any of them can be undone.
 import { randomBytes } from 'node:crypto'
-import {
-  appendFileSync,
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  statSync
-} from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   brainSlug,
@@ -23,8 +15,10 @@ import type {
 } from '../../../shared/glidebox/brain/brain-types'
 import { redactSecretLike } from '../../../shared/crash-reporting/crash-report-redaction'
 import { writeSecureFile } from '../../../shared/secure-storage/secure-file'
+import { names, withEvidence } from './brain-files'
 import { readBrainChange, recordBrainChange } from './brain-history'
 import type { BrainPlace } from './brain-place'
+import { BrainRecords, type BrainRecordDraft } from './brain-records'
 
 const NOTE_ID = /^[\p{L}\p{M}\p{N}_-]+\/[\p{L}\p{M}\p{N}_-]+$/u
 const MAX_BODY = 20_000
@@ -34,19 +28,29 @@ export type BrainLock = <T>(work: () => T) => T
 
 const cleanLine = (text: string): string => redactSecretLike(text).replace(/\s+/g, ' ').trim()
 
-function names(folder: string): string[] {
-  try {
-    return readdirSync(folder)
-  } catch {
-    return []
-  }
-}
-
 export class BrainNotes {
+  readonly records: BrainRecords
+
   constructor(
     readonly home: string,
     private readonly lock: BrainLock
-  ) {}
+  ) {
+    this.records = new BrainRecords(home)
+  }
+
+  /** Keeps something for a project that is not a note; the project is on record from then on. */
+  inProject<T>(place: BrainPlace, work: (project: string) => T): T {
+    return this.lock(() => {
+      const project = this.projectOf(place)
+      this.nameProject(place, project)
+      return work(project)
+    })
+  }
+
+  /** Keeps what a session said of its work, for this project only. */
+  record(place: BrainPlace, draft: BrainRecordDraft): BrainNote | null {
+    return this.inProject(place, (project) => this.records.save(project, place.root, draft))
+  }
 
   /** Only ids shaped like one reach the disk, so no id leads out of the Brain. */
   path(id: string): string {
@@ -208,6 +212,7 @@ export class BrainNotes {
         throw new Error(`There is no note ${update} in this project.`)
       }
       const by = draft.by ?? 'you'
+      const evidence = draft.evidence ? cleanLine(draft.evidence).slice(0, 500) : null
       const global = old?.id.startsWith('global/') === true
       // An agent may not rewrite what every project reads; its version goes beside it, to be reviewed.
       const own = old !== null && !(global && by !== 'you')
@@ -222,11 +227,11 @@ export class BrainNotes {
         outside: draft.outside === true || (own && old.outside),
         by,
         session: draft.session ?? null,
-        evidence: draft.evidence ? cleanLine(draft.evidence).slice(0, 500) : null,
+        evidence,
         created: own ? old.created : now,
         checked: now,
         body,
-        extra: own ? old.extra : {}
+        extra: withEvidence(own ? old.extra : {}, evidence, place.root)
       }
       // What a person let through stays readable while an outside version of it waits.
       if (own && draft.outside && old.status === 'active') {
@@ -292,11 +297,17 @@ export class BrainNotes {
     })
   }
 
-  /** Says the note still holds today. */
-  confirm(id: string, by = 'you'): void {
+  /** Says the note still holds today, with the file that proves it as it is in `root`. */
+  confirm(id: string, root?: string): void {
     this.lock(() => {
-      const note = { ...this.need(id), checked: new Date().toISOString() }
-      return this.change('confirm', by, [{ note: id, after: formatBrainNote(note) }])
+      const old = this.need(id)
+      const from = root ?? this.about(id.split('/')[0])?.root
+      const note: BrainNote = {
+        ...old,
+        checked: new Date().toISOString(),
+        extra: from ? withEvidence(old.extra, old.evidence, from) : old.extra
+      }
+      return this.change('confirm', 'you', [{ note: id, after: formatBrainNote(note) }])
     })
   }
 

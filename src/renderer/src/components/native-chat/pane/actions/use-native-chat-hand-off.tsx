@@ -1,4 +1,5 @@
 import { toast } from 'sonner'
+import { earlierWorkOf } from '@/glidebox/brain/earlier-work'
 import { translate } from '@/i18n/i18n'
 import { withTimeout } from '../../../../../../shared/concurrency/promise-timeout-fallback'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
@@ -131,6 +132,11 @@ export function useNativeChatHandOff({
       retire()
       return
     }
+    const earlierWork =
+      pane.target.kind === 'environment' ? null : await earlierWorkOf(pane.sessionId)
+    if (active.current !== current) {
+      return
+    }
     const saved = context?.status === 'current' && typeof context.capturedText === 'string'
     const transcriptPath = saved ? context.transcriptPath : undefined
     const source = {
@@ -146,7 +152,10 @@ export function useNativeChatHandOff({
       // The folder the chat runs in, which its transcript's relative paths name.
       sourceWorkingDirectory: directory.pathBase ?? directory.worktreePath,
       transcriptPath,
-      capturedText: saved ? (context.capturedText ?? '') : buildAgentSessionHandoffContext(messages)
+      capturedText: saved
+        ? (context.capturedText ?? '')
+        : buildAgentSessionHandoffContext(messages),
+      earlierWork
     }
     if (buildAgentSessionContinuationPrompt(source, 'focused')) {
       const prepared: Attempt = {

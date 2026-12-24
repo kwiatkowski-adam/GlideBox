@@ -169,11 +169,49 @@ export async function removeNote(tab: Tab, id: string, title: string): Promise<v
   }
 }
 
-export async function stillTrue(id: string): Promise<void> {
+/** `cwd`: where the file that proves the note is read, when the note belongs to that project. */
+export async function stillTrue(id: string, cwd: string): Promise<void> {
   try {
-    await brain().confirm(id)
+    await brain().confirm(id, cwd)
     brainChanged()
     await doneWithUndo('Marked as checked today', id)
+  } catch (error) {
+    reportFailure(error)
+  }
+}
+
+export const recordId = (ref: string): string => ref.replace(/^record:/, '')
+
+export async function acceptRecord({ cwd }: Tab, id: string): Promise<void> {
+  try {
+    await brain().acceptRecord(cwd, id)
+    brainChanged()
+    toast('Agents in this project can read it now')
+  } catch (error) {
+    reportFailure(error)
+  }
+}
+
+export async function removeRecord(
+  { cwd, tabId, confirm }: Tab,
+  id: string,
+  title: string
+): Promise<void> {
+  const sure = await confirm({
+    title: `Delete “${title}”?`,
+    description: 'Summaries of earlier work have no history, so this cannot be undone.',
+    confirmLabel: 'Delete',
+    confirmVariant: 'destructive'
+  })
+  if (!sure) {
+    return
+  }
+  try {
+    await brain().removeRecord(cwd, id)
+    if (brainTab(tabId)?.chosen === `record:${id}`) {
+      patchBrainTab(tabId, { chosen: null })
+    }
+    brainChanged()
   } catch (error) {
     reportFailure(error)
   }

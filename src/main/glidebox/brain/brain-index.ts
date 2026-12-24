@@ -10,7 +10,7 @@ import type { BrainFindings, BrainScope, BrainSource } from './brain-sources'
 import { docSections, firstProse, questionWords, roughTokens, searchable } from './brain-words'
 
 // Part of the name, so two versions of the app never rebuild each other's index.
-const FILE = 'index-v1.sqlite'
+const FILE = 'index-v2.sqlite'
 const FILES_AT_ONCE = 40
 
 const SCHEMA = `
@@ -24,7 +24,7 @@ const SCHEMA = `
   create virtual table if not exists docs using fts5(name, line, body, content='', contentless_delete=1, tokenize='porter unicode61');
 `
 
-type Row = BrainItem & { id: number; scope: BrainScope }
+type Row = Omit<BrainItem, 'changed'> & { id: number; scope: BrainScope }
 export type BrainHit = BrainItem & {
   scope: BrainScope
   /** How well title and description alone match; 0 when only the text does. */
@@ -33,13 +33,14 @@ export type BrainHit = BrainItem & {
 
 type Entry = Omit<Row, 'id' | 'path' | 'scope'> & { body: string }
 
-const tableOf = (kind: BrainItemKind): 'cards' | 'docs' => (kind === 'doc' ? 'docs' : 'cards')
+const tableOf = (kind: BrainItemKind): 'cards' | 'docs' =>
+  kind === 'doc' || kind === 'record' ? 'docs' : 'cards'
 
 /** What a file adds to the index: one entry, or one for each part of a document. */
 function entriesOf(source: BrainSource, text: string): Entry[] {
   const { kind, ref } = source
-  if (kind === 'note') {
-    const note = parseBrainNote(ref.slice('note:'.length), text, new Date(0).toISOString())
+  if (kind === 'note' || kind === 'record') {
+    const note = parseBrainNote(ref.slice(kind.length + 1), text, new Date(0).toISOString())
     return note?.status === 'active'
       ? [
           {
@@ -178,26 +179,34 @@ export class BrainIndex {
     table: 'cards' | 'docs',
     weights: string,
     match: string,
-    scopes: readonly BrainScope[]
+    scopes: readonly BrainScope[],
+    kind?: BrainItemKind
   ): (Row & { score: number })[] {
     const rows = this.db
       .prepare(
         `select items.*, -bm25(${table}, ${weights}) score from ${table} join items on items.id = ${table}.rowid
-         where ${table} match ? and scope in (${scopes.map(() => '?').join(', ')}) order by score desc limit 12`
+         where ${table} match ? and scope in (${scopes.map(() => '?').join(', ')})
+         ${kind ? 'and kind = ?' : ''} order by score desc limit 12`
       )
-      .all(match, ...scopes)
+      .all(match, ...scopes, ...(kind ? [kind] : []))
     return rows as (Row & { score: number })[]
   }
 
   /** Two rankings, by description and by everything, merged by place: neither alone finds as much. */
-  search(table: 'cards' | 'docs', question: string, scopes: readonly BrainScope[]): BrainHit[] {
+  search(
+    table: 'cards' | 'docs',
+    question: string,
+    scopes: readonly BrainScope[],
+    /** Only these, so others can't crowd them out. */
+    kind?: BrainItemKind
+  ): BrainHit[] {
     const words = questionWords(question)
     if (words.length === 0) {
       return []
     }
     const match = words.map((word) => `"${word}"`).join(' OR ')
-    const heads = this.ranked(table, '1, 1, 0', match, scopes)
-    const whole = this.ranked(table, '1, 1, 1', match, scopes)
+    const heads = this.ranked(table, '1, 1, 0', match, scopes, kind)
+    const whole = this.ranked(table, '1, 1, 1', match, scopes, kind)
     const merged = new Map<number, { row: Row; rank: number }>()
     for (const list of [heads, whole]) {
       list.forEach((row, place) => {
@@ -213,7 +222,9 @@ export class BrainIndex {
 
   /** How many skills, notes and memories there are, of every project. */
   cards(): number {
-    const row = this.db.prepare("select count(*) n from items where kind <> 'doc'").get()
+    const row = this.db
+      .prepare("select count(*) n from items where kind not in ('doc', 'record')")
+      .get()
     return (row as { n: number }).n
   }
 

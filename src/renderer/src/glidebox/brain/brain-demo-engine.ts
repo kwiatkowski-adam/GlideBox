@@ -9,55 +9,20 @@ import type {
 
 export { ROOT } from './brain-demo-notes'
 import { HOME, ROOT, P, Q, ago, note, ownNotes, manyNotes } from './brain-demo-notes'
+import { demoRecords, files, WORK } from './brain-demo-files'
 
 export function makeEngine(size: number): NonNullable<Window['api']['glidebox']>['brain'] {
   let notes: BrainNote[] = [...ownNotes, ...manyNotes(size)]
-  const files: BrainItem[] = [
-    ...[
-      'release-notes',
-      'write-tests',
-      'design-review',
-      'database-migration',
-      'accessibility',
-      'debugging',
-      'refactor',
-      'translate'
-    ].map((name): BrainItem => ({
-      ref: `skill:${name}`,
-      kind: 'skill',
-      title: name,
-      line: `How to do ${name.replace('-', ' ')} here.`,
-      tokens: 900,
-      path: `/Users/sam/.claude/skills/${name}/SKILL.md`
-    })),
-    ...['preferences', 'team-words', 'project-goals'].map((name): BrainItem => ({
-      ref: `memory:${name}.md`,
-      kind: 'memory',
-      title: name,
-      line: 'Kept by the agent.',
-      tokens: 140,
-      path: `/Users/sam/memory/${name}.md`
-    })),
-    ...[
-      'README',
-      'docs/architecture',
-      'docs/forecast',
-      'docs/planting-calendar',
-      'docs/deploy'
-    ].flatMap((doc) =>
-      ['Overview', 'Setup', 'Details'].map((part): BrainItem => ({
-        ref: `doc:${doc}.md#${part}`,
-        kind: 'doc',
-        title: `${doc} › ${part}`,
-        line: `${part} of ${doc}.`,
-        tokens: 320,
-        path: `${ROOT}/${doc}.md`
-      }))
-    )
+  let records = demoRecords
+  let unused = [
+    { name: 'claude.ai Calendar', sessions: 42, tokens: 640 },
+    { name: 'plugin:design:canvas', sessions: 31, tokens: 1180 }
   ]
-  const itemOf = (n: BrainNote): BrainItem => ({
-    ref: `note:${n.id}`,
-    kind: 'note',
+  let leftOut = ['claude.ai Slides']
+  const say = (): void => listeners.forEach((listener) => listener())
+  const itemOf = (n: BrainNote, kind: 'note' | 'record' = 'note'): BrainItem => ({
+    ref: `${kind}:${n.id}`,
+    kind,
     title: n.title,
     line: n.description,
     tokens: 60 + Math.round(n.body.length / 4),
@@ -70,7 +35,8 @@ export function makeEngine(size: number): NonNullable<Window['api']['glidebox']>
         .filter(
           (n) => n.status === 'active' && (n.id.startsWith(own) || n.id.startsWith('global/'))
         )
-        .map(itemOf),
+        .map((n) => itemOf(n)),
+      ...records.filter((n) => n.status === 'active').map((n) => itemOf(n, 'record')),
       ...files
     ]
   }
@@ -154,7 +120,13 @@ export function makeEngine(size: number): NonNullable<Window['api']['glidebox']>
       return {
         on: false,
         home: HOME,
-        items: { skill: of('skill'), note: of('note'), memory: of('memory'), doc: of('doc') },
+        items: {
+          skill: of('skill'),
+          note: of('note'),
+          memory: of('memory'),
+          doc: of('doc'),
+          record: of('record')
+        },
         review: notes.filter((n) => n.status === 'review' || n.forEveryone).length,
         projects: [
           [P, 'garden-planner', ROOT],
@@ -180,7 +152,8 @@ export function makeEngine(size: number): NonNullable<Window['api']['glidebox']>
       return {
         ...item,
         folder: item.path.replace(/\/[^/]*$/, ''),
-        text: `# ${item.title}\n\n${item.line}\n\n- Sample text for this demo`
+        text: `# ${item.title}\n\n${item.line}\n\n- Sample text for this demo`,
+        ...(item.kind === 'record' ? { text: WORK, changed: ['src/forecast/frost.ts'] } : {})
       }
     },
     note: async (id) => notes.find((n) => n.id === id) ?? null,
@@ -227,6 +200,7 @@ export function makeEngine(size: number): NonNullable<Window['api']['glidebox']>
     },
     check: async () => [
       { kind: 'evidence-gone', note: `${P}/frost-check`, about: 'src/forecast/frost.test.ts' },
+      { kind: 'evidence-changed', note: `${P}/api-limits`, about: 'src/forecast/client.ts' },
       { kind: 'broken-link', note: `${P}/units`, about: 'Rounding' }
     ],
     graph: async (cwd) => {
@@ -251,7 +225,9 @@ export function makeEngine(size: number): NonNullable<Window['api']['glidebox']>
       )
       const linked = new Set(links.flatMap(({ from, to }) => [from, to]))
       return {
-        nodes: [...nodes.values()].filter(({ ref, kind }) => kind !== 'doc' || linked.has(ref)),
+        nodes: [...nodes.values()].filter(
+          ({ ref, kind }) => kind !== 'record' && (kind !== 'doc' || linked.has(ref))
+        ),
         links
       }
     },
@@ -277,6 +253,25 @@ export function makeEngine(size: number): NonNullable<Window['api']['glidebox']>
         return { ref, opened, shown: own.length - opened, last: own[0]?.at ?? ago(1) }
       })
     }),
+    records: async () => records,
+    sessionRecord: async (session) => records.find((n) => n.session === session) ?? null,
+    acceptRecord: async (_cwd, id) => {
+      records = records.map((n) => (n.id === id ? { ...n, status: 'active' as const } : n))
+      say()
+    },
+    removeRecord: async (_cwd, id) => {
+      records = records.filter((n) => n.id !== id)
+      say()
+    },
+    servers: async () => ({ unused, leftOut }),
+    chooseServers: async (_cwd, names, choice) => {
+      unused = unused.filter(({ name }) => !names.includes(name))
+      leftOut = [
+        ...leftOut.filter((name) => !names.includes(name)),
+        ...(choice === 'leave-out' ? names : [])
+      ]
+      say()
+    },
     reveal: async () => {},
     onChanged: (callback) => {
       listeners.add(callback)

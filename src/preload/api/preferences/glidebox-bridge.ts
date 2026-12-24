@@ -24,6 +24,7 @@ import type {
   BrainPage,
   BrainProblem,
   BrainStats,
+  BrainToolServers,
   BrainUse
 } from '../../../shared/glidebox/brain/brain-types'
 import type { GlideboxSnapshot } from '../../../shared/glidebox/glidebox-config'
@@ -92,7 +93,8 @@ const brain = {
     ipcRenderer.invoke('glidebox:brain:save', cwd, draft, update),
   remove: (id: string): Promise<void> => ipcRenderer.invoke('glidebox:brain:remove', id),
   /** Says the note still holds today. */
-  confirm: (id: string): Promise<void> => ipcRenderer.invoke('glidebox:brain:confirm', id),
+  confirm: (id: string, cwd?: string): Promise<void> =>
+    ipcRenderer.invoke('glidebox:brain:confirm', id, cwd),
   /** Notes with something for a person to decide, of every project. */
   waiting: (): Promise<BrainNote[]> => ipcRenderer.invoke('glidebox:brain:waiting'),
   /** `accept`: agents of its project may read it. `share`: of every project. Null when it was dropped. */
@@ -110,6 +112,24 @@ const brain = {
     ipcRenderer.invoke('glidebox:brain:uses', session),
   /** All uses on record added up, by day and by entry. */
   stats: (cwd: string): Promise<BrainStats> => ipcRenderer.invoke('glidebox:brain:stats', cwd),
+  /** What sessions in this project said of their work, newest first, also those that wait for a person. */
+  records: (cwd: string): Promise<BrainNote[]> => ipcRenderer.invoke('glidebox:brain:records', cwd),
+  /** The newest record of one session that agents may read; null when there is none. */
+  sessionRecord: (session: string): Promise<BrainNote | null> =>
+    ipcRenderer.invoke('glidebox:brain:sessionRecord', session),
+  acceptRecord: (cwd: string, id: string): Promise<void> =>
+    ipcRenderer.invoke('glidebox:brain:acceptRecord', cwd, id),
+  /** For good: there is no undo. */
+  removeRecord: (cwd: string, id: string): Promise<void> =>
+    ipcRenderer.invoke('glidebox:brain:removeRecord', cwd, id),
+  /** Claude Code's tool servers nobody uses in this project, and those left out of it. */
+  servers: (cwd: string): Promise<BrainToolServers> =>
+    ipcRenderer.invoke('glidebox:brain:servers', cwd),
+  chooseServers: (
+    cwd: string,
+    names: readonly string[],
+    choice: 'leave-out' | 'keep'
+  ): Promise<void> => ipcRenderer.invoke('glidebox:brain:chooseServers', cwd, names, choice),
   /** Shows a note, or the Brain's folder, in the system's file manager. */
   reveal: (id?: string): Promise<void> => ipcRenderer.invoke('glidebox:brain:reveal', id),
   /** Notes, reviews or uses changed, in this window or anywhere else. */

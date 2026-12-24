@@ -86,7 +86,8 @@ export const BRAIN_COMMAND_SPECS: CommandSpec[] = [
   },
   {
     path: ['brain', 'check'],
-    summary: 'Find notes with broken links, twins, missing evidence, or no check in 90 days',
+    summary:
+      'Find notes with broken links, twins, missing or changed evidence, or no check in 90 days',
     usage: 'orca brain check [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: ['Only reports; it changes nothing.']

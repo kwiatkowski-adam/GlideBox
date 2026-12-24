@@ -8,6 +8,7 @@ import type { BrainItemKind } from '../../../shared/glidebox/brain/brain-types'
 import { discoverSkills } from '../../skills/discovery/skill-native-discovery'
 import type { BrainNotes } from './brain-notes'
 import type { BrainPlace } from './brain-place'
+import { claudeProjectFolder } from './brain-transcripts'
 
 export type BrainScope = 'global' | `p:${string}` | `d:${string}`
 
@@ -137,13 +138,9 @@ async function docPaths(place: BrainPlace): Promise<string[]> {
   }
 }
 
-/** Claude names a project's folder by its path, with a dash for everything that isn't a letter or digit. */
-const claudeFolderName = (path: string): string => path.replace(/[^a-zA-Z0-9]/g, '-')
-
 async function memories(place: BrainPlace, project: string): Promise<Found[]> {
-  const config = process.env.CLAUDE_CONFIG_DIR?.trim() || join(homedir(), '.claude')
   const folders = [...new Set([place.root, place.repo])].map((path) =>
-    join(config, 'projects', claudeFolderName(path), 'memory')
+    join(claudeProjectFolder(path), 'memory')
   )
   const found = await Promise.all(
     folders.map(async (folder) =>
@@ -181,6 +178,12 @@ export async function findBrainSources(
       ref: `note:${id}`
     }))
   )
+  const recordSources = notes.records.names(project).map((name): Found => ({
+    path: notes.records.path(`${project}/${name}`),
+    scope: `p:${project}`,
+    kind: 'record',
+    ref: `record:${project}/${name}`
+  }))
   const [skills, docs, memory] = await Promise.all([
     allSkills(place).catch((): null => null),
     docPaths(place).catch((): null => null),
@@ -196,7 +199,9 @@ export async function findBrainSources(
       ref: `doc:${relative(place.root, path).split(sep).join('/')}`
     }))
   const stampedAll = await Promise.all([
-    ...[...(skills ?? []), ...noteSources, ...memory].map((found) => stamped(found)),
+    ...[...(skills ?? []), ...noteSources, ...recordSources, ...memory].map((found) =>
+      stamped(found)
+    ),
     ...docSources.map((found) => stamped(found, MAX_DOC_BYTES))
   ])
   return {

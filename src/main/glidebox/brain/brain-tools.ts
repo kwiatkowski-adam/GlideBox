@@ -1,4 +1,4 @@
-// The Brain as one agent session's tools. Three are listed; the hooks of Claude Code call two more.
+// The Brain as one agent session's tools. Three are listed; the hooks of Claude Code call the others.
 import {
   BRAIN_NOTE_KINDS,
   type BrainItem,
@@ -6,11 +6,29 @@ import {
 } from '../../../shared/glidebox/brain/brain-types'
 import { roughTokens } from './brain-words'
 import type { Brain } from './brain'
-import { hintAnswer, pageAnswer, savedAnswer, searchAnswer, twinAnswer } from './brain-answers'
+import {
+  hintAnswer,
+  pageAnswer,
+  savedAnswer,
+  searchAnswer,
+  stuckAnswer,
+  twinAnswer
+} from './brain-answers'
+import { leftOutFor, serverChoices } from './brain-servers'
+import { brainSetting } from './brain-settings'
+import { errorFingerprint } from './brain-stuck'
+import { transcriptFacts } from './brain-transcripts'
 import { recordBrainUse } from './brain-uses'
 
 export const BRAIN_HINT_TOOL = 'brain_hint'
 export const BRAIN_OUTSIDE_TOOL = 'brain_outside'
+export const BRAIN_KEEP_TOOL = 'brain_keep'
+export const BRAIN_COMPACTED_TOOL = 'brain_compacted'
+export const BRAIN_STUCK_TOOL = 'brain_stuck'
+
+/** Added to Claude Code's own instructions for the summary, which ask for the rest already. */
+const KEEP =
+  "Also keep: the rules the user set, in their words; decisions and the reason for each; what was tried and failed, so it isn't tried again; checks that were run and their results; the exact next step. Name files by their path so they can be read again. Leave out file contents and command output."
 
 const text = (description: string) => ({ type: 'string', description })
 const flag = (description: string) => ({ type: 'boolean', description })
@@ -78,13 +96,15 @@ export class BrainSession {
   private outside = false
   private session: string | null
   private readonly seen = new Set<string>()
+  /** What this session was already told after an error. */
+  private readonly helped = new Set<string>()
+  private readonly failures = new Map<string, number>()
 
   constructor(
     private readonly brain: Brain,
     private readonly cwd: string,
     /** The chat this runs for, as GlideBox names it; a terminal has none, so its agent's own id counts. */
-    private readonly chat: string | null,
-    private readonly hintsOn: () => boolean
+    private readonly chat: string | null
   ) {
     this.session = chat
   }
@@ -113,13 +133,21 @@ export class BrainSession {
       case 'brain_search': {
         const query = said(args, 'query')
         const hits = await this.brain.search(this.cwd, query)
-        return this.used('search', hits, searchAnswer(hits), query.slice(0, 300))
+        const { project } = this.brain.place(this.cwd)
+        const off = leftOutFor(query, serverChoices(this.brain.home, project))
+        return this.used('search', hits, searchAnswer(hits, off), query.slice(0, 300))
       }
       case 'brain_read': {
         const page = await this.brain.read(this.cwd, said(args, 'name'))
+        const { notes } = this.brain
         const note =
-          page.kind === 'note' ? this.brain.notes.get(page.ref.slice('note:'.length)) : null
+          page.kind === 'note'
+            ? notes.get(page.ref.slice('note:'.length))
+            : page.kind === 'record'
+              ? notes.records.get(page.ref.slice('record:'.length))
+              : null
         this.seen.add(page.ref)
+        this.helped.add(page.ref)
         return this.used('read', [page], pageAnswer(page, note))
       }
       case 'brain_save':
@@ -129,6 +157,13 @@ export class BrainSession {
       case BRAIN_OUTSIDE_TOOL:
         this.outside = true
         return '{}'
+      case BRAIN_KEEP_TOOL:
+        // What the person asked the summary to keep stands alone; any answer would be added to it.
+        return said(args, 'instructions') ? '' : KEEP
+      case BRAIN_COMPACTED_TOOL:
+        return this.compacted(args)
+      case BRAIN_STUCK_TOOL:
+        return this.stuck(args)
       default:
         throw new Error(`There is no tool called ${name}.`)
     }
@@ -157,13 +192,57 @@ export class BrainSession {
     return this.used('save', [{ ref: `note:${result.note.id}` }], savedAnswer(result.note))
   }
 
+  /** The history was shortened: what it showed is gone from it, and its summary may help the next agent. */
+  private async compacted(args: Args): Promise<string> {
+    this.seen.clear()
+    this.helped.clear()
+    const summary = said(args, 'summary')
+    const session = this.chat ?? (said(args, 'session') || this.session)
+    if (!summary || !session || !brainSetting('brain.longChats')) {
+      return '{}'
+    }
+    const facts = await transcriptFacts(said(args, 'transcript')).catch(() => null)
+    this.brain.notes.record(this.brain.place(this.cwd), {
+      session,
+      by: this.agent,
+      summary,
+      written: facts?.written ?? [],
+      // Without the session's file nobody knows what it read.
+      outside: facts?.outside ?? true
+    })
+    void this.brain.refresh(this.cwd, true).catch(() => {})
+    return '{}'
+  }
+
+  /** The second time the same thing fails, and only then. The error itself is not kept anywhere. */
+  private stuck(args: Args): string {
+    const failure =
+      said(args, 'interrupted') !== 'true'
+        ? errorFingerprint(said(args, 'tool'), said(args, 'error'))
+        : null
+    if (failure === null) {
+      return '{}'
+    }
+    const times = (this.failures.get(failure.key) ?? 0) + 1
+    this.failures.set(failure.key, times)
+    const help =
+      times === 2
+        ? this.brain.helps(this.cwd, failure.question, (item) => this.helped.has(item.ref))
+        : null
+    if (!help) {
+      return '{}'
+    }
+    this.helped.add(help.ref)
+    const additionalContext = this.used('stuck', [help], stuckAnswer(help))
+    return JSON.stringify({
+      hookSpecificOutput: { hookEventName: 'PostToolUseFailure', additionalContext }
+    })
+  }
+
   /** Runs as each prompt is sent, so it answers from the index as it is and brings it up to date after. */
   private hint(args: Args): string {
     this.outside = false
     this.session = this.chat ?? (said(args, 'session') || this.session)
-    if (!this.hintsOn()) {
-      return '{}'
-    }
     const hits = this.brain.hints(
       this.cwd,
       said(args, 'prompt'),

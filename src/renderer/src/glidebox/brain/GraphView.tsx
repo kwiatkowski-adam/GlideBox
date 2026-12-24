@@ -14,7 +14,7 @@ import {
   count,
   Empty,
   kindOf,
-  KINDS,
+  GRAPH_KINDS,
   plural,
   Tool,
   useProjectName
@@ -185,7 +185,7 @@ function useColors(
   return useMemo(() => {
     const nodes = new Map(graph.nodes.map((node) => [node.ref, node]))
     if (color === 'kind') {
-      const colors = Float32Array.from(data.nodes, ({ ref }) => KINDS.indexOf(kindOf(ref)))
+      const colors = Float32Array.from(data.nodes, ({ ref }) => GRAPH_KINDS.indexOf(kindOf(ref)))
       return { colors, names: null }
     }
     // Only three: more could not be told apart by everyone, and the names in the graph say the rest.

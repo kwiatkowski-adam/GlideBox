@@ -40,6 +40,7 @@ const WORDS: readonly [BrainUse['action'], string][] = [
   ['search', 'searched'],
   ['read', 'opened'],
   ['hint', 'pointed to'],
+  ['stuck', 'pointed to after an error'],
   ['save', 'saved']
 ]
 

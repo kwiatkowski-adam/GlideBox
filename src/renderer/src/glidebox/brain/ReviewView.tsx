@@ -1,6 +1,6 @@
 import { ArrowLeft } from 'lucide-react'
 import type { BrainNote } from '../../../../shared/glidebox/brain/brain-types'
-import { decide, useOverview, useTab } from './brain-actions'
+import { acceptRecord, decide, removeRecord, useOverview, useTab } from './brain-actions'
 import { brain, patchBrainTab, showView, useAsk } from './brain-state'
 import { BrainMarkdown } from './BrainMarkdown'
 import {
@@ -17,16 +17,27 @@ import {
 import { Fact } from './EntryPage'
 import { TextDiff } from './TextDiff'
 
+/** A note, or what a session said of its work: that is never shared, only let through or deleted. */
+type Waits = { ref: string; note: BrainNote }
+const isRecord = ({ ref }: Waits): boolean => ref.startsWith('record:')
+
 export function ReviewView(): React.JSX.Element {
-  const { live } = useTab()
+  const { cwd, live } = useTab()
   const waiting = useAsk('waiting', () => brain().waiting(), live)
+  const records = useAsk(`records ${cwd}`, () => brain().records(cwd), live).value
   return (
     <div className="gbb-list">
       <ReviewSwitch />
       <Answer asked={waiting}>
-        {(notes) =>
-          notes.length === 0 ? <Empty title="Nothing waits for you." /> : <Notes notes={notes} />
-        }
+        {(notes) => {
+          const all: Waits[] = [
+            ...notes.map((note) => ({ ref: `note:${note.id}`, note })),
+            ...(records ?? [])
+              .filter(({ status }) => status === 'review')
+              .map((note) => ({ ref: `record:${note.id}`, note }))
+          ]
+          return all.length === 0 ? <Empty title="Nothing waits for you." /> : <Notes waits={all} />
+        }}
       </Answer>
     </div>
   )
@@ -53,14 +64,18 @@ export function ReviewSwitch(): React.JSX.Element {
   )
 }
 
-function Notes({ notes }: { notes: BrainNote[] }): React.JSX.Element {
+function Notes({ waits }: { waits: Waits[] }): React.JSX.Element {
   const { tabId, state, narrow } = useTab()
   const projectName = useProjectName()
-  const picked = notes.find(({ id }) => `note:${id}` === state.chosen)
+  const picked = waits.find(({ ref }) => ref === state.chosen)
   // With room for both, one is always open.
-  const open = picked ?? (narrow ? undefined : notes[0])
-  const show = (note: BrainNote | undefined): void =>
-    patchBrainTab(tabId, { chosen: note ? `note:${note.id}` : null })
+  const open = picked ?? (narrow ? undefined : waits[0])
+  const show = (one: Waits | undefined): void => patchBrainTab(tabId, { chosen: one?.ref ?? null })
+  const next = (): void => {
+    const at = open ? waits.indexOf(open) : -1
+    show(waits[at + 1] ?? waits[at - 1])
+  }
+  const back = narrow ? () => show(undefined) : undefined
   return (
     <div className="gbb-split">
       {narrow && open ? null : (
@@ -70,45 +85,94 @@ function Notes({ notes }: { notes: BrainNote[] }): React.JSX.Element {
           tabIndex={0}
           aria-label="Notes that wait for you"
         >
-          {notes.map((note) => (
-            <button
-              key={note.id}
-              type="button"
-              role="option"
-              tabIndex={-1}
-              aria-selected={note === open}
-              data-ref={`note:${note.id}`}
-              className="gbb-row"
-              onClick={() => show(note)}
-            >
-              <span className="gbb-names">
-                <span dir="auto">{note.title}</span>
+          {waits.map((one) => {
+            const { ref, note } = one
+            return (
+              <button
+                key={ref}
+                type="button"
+                role="option"
+                tabIndex={-1}
+                aria-selected={one === open}
+                data-ref={ref}
+                className="gbb-row"
+                onClick={() => show(one)}
+              >
+                <span className="gbb-names">
+                  <span dir="auto">{note.title}</span>
+                  <small>
+                    {isRecord(one)
+                      ? 'Earlier work with content from outside'
+                      : note.status === 'review'
+                        ? 'From outside'
+                        : 'Suggested for every project'}{' '}
+                    · {projectName(note.id.split('/')[0])}
+                  </small>
+                </span>
                 <small>
-                  {note.status === 'review' ? 'From outside' : 'Suggested for every project'} ·{' '}
-                  {projectName(note.id.split('/')[0])}
+                  <When at={note.created} />
                 </small>
-              </span>
-              <small>
-                <When at={note.created} />
-              </small>
-            </button>
-          ))}
+              </button>
+            )
+          })}
         </div>
       )}
       {open ? (
-        <Decision
-          key={open.id}
-          note={open}
-          back={narrow ? () => show(undefined) : undefined}
-          next={() => {
-            const at = notes.indexOf(open)
-            show(notes[at + 1] ?? notes[at - 1])
-          }}
-        />
+        isRecord(open) ? (
+          <RecordDecision key={open.ref} note={open.note} back={back} />
+        ) : (
+          <Decision key={open.ref} note={open.note} back={back} next={next} />
+        )
       ) : null}
     </div>
   )
 }
+
+function RecordDecision({ note, back }: { note: BrainNote; back?: () => void }): React.JSX.Element {
+  const tab = useTab()
+  return (
+    <article className="gbb-page" aria-label="Earlier work to review">
+      <BackBar back={back} />
+      <div className="gbf-scroll scrollbar-sleek gbb-page-body">
+        <header>
+          <h2 dir="auto">{note.title}</h2>
+          <p dir="auto">{note.description}</p>
+        </header>
+        <p className="gbb-notice">
+          A summary {agentName(note.by)} wrote of a chat that also read the web or other tools. No
+          agent can read this yet.
+        </p>
+        <BrainMarkdown text={note.body} outside />
+      </div>
+      <footer className="gbb-decide">
+        <button
+          type="button"
+          className="gbb-do"
+          data-main
+          onClick={() => void acceptRecord(tab, note.id)}
+        >
+          Accept
+        </button>
+        <button
+          type="button"
+          className="gbb-do"
+          onClick={() => void removeRecord(tab, note.id, note.title)}
+        >
+          Delete
+        </button>
+      </footer>
+    </article>
+  )
+}
+
+const BackBar = ({ back }: { back?: () => void }): React.JSX.Element | null =>
+  back ? (
+    <div className="gbb-page-bar">
+      <Tool label="Back to the list (Esc)" onClick={back}>
+        <ArrowLeft />
+      </Tool>
+    </div>
+  ) : null
 
 function Decision({
   note,
@@ -133,13 +197,7 @@ function Decision({
     void decide(note, decision).then((after) => after !== undefined && next())
   return (
     <article className="gbb-page" aria-label="Note to review">
-      {back ? (
-        <div className="gbb-page-bar">
-          <Tool label="Back to the list (Esc)" onClick={back}>
-            <ArrowLeft />
-          </Tool>
-        </div>
-      ) : null}
+      <BackBar back={back} />
       <div className="gbf-scroll scrollbar-sleek gbb-page-body">
         <header>
           <h2 dir="auto">{note.title}</h2>

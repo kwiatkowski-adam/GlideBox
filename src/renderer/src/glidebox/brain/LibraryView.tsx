@@ -3,7 +3,7 @@ import { VirtualizedList } from '@/components/ui/virtualized-list'
 import type { BrainItem } from '../../../../shared/glidebox/brain/brain-types'
 import { useItems, useOverview, useTab, writeNote } from './brain-actions'
 import { brain, patchBrainTab, useAsk, type BrainTabState } from './brain-state'
-import { Answer, count, Empty, KIND_NAMES, KINDS, rove, Waiting } from './BrainParts'
+import { Answer, count, Empty, KIND_NAMES, KINDS, kindsIn, rove, Waiting } from './BrainParts'
 import { EntryRow } from './EntryPage'
 
 const ROW = 46
@@ -80,13 +80,14 @@ function Filters({
         note: ofKind(found, 'note'),
         skill: ofKind(found, 'skill'),
         memory: ofKind(found, 'memory'),
-        doc: ofKind(found, 'doc')
+        doc: ofKind(found, 'doc'),
+        record: ofKind(found, 'record')
       }
     : everything
   const all = items && KINDS.reduce((sum, kind) => sum + items[kind], 0)
   return (
     <div className="gbb-filters" role="radiogroup" aria-label="Kind" onKeyDown={rove}>
-      {(['all', ...KINDS] as const).map((kind) => (
+      {(['all', ...kindsIn(everything)] as const).map((kind) => (
         <button
           key={kind}
           type="button"

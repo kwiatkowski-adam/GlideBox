@@ -9,12 +9,13 @@ import {
   KIND_NAMES,
   KindIcon,
   kindOf,
-  KINDS,
+  kindsIn,
   plural,
   useTitles
 } from './BrainParts'
 import { DayBars, lastDays, RankBars } from './charts'
 import { ChangeRow } from './ActivityView'
+import { ToolServers } from './ToolServers'
 
 const DAYS = 30
 const TOP = 6
@@ -47,8 +48,9 @@ export function OverviewView(): React.JSX.Element {
                 </button>
               </p>
             ) : null}
+            <ToolServers root={tab.cwd} quiet />
             <ul className="gbb-tiles">
-              {KINDS.map((kind) => {
+              {kindsIn(items).map((kind) => {
                 const Icon = KIND_ICONS[kind]
                 return (
                   <li key={kind}>

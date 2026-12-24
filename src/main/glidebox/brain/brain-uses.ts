@@ -76,6 +76,28 @@ const localDay = (at: string): string => {
   return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`
 }
 
+/**
+ * Notes shown to agents in `project` this often since one last opened them: they don't earn a hint.
+ * Searches still find them, and opening one starts the count again.
+ */
+export function ignoredNotes(home: string, project: string, enough = 8): Set<string> {
+  const shown = new Map<string, number>()
+  const opened = new Set<string>()
+  for (const use of allUses(home)) {
+    if (use.project !== project || use.action === 'save') {
+      continue
+    }
+    for (const ref of use.refs) {
+      if (use.action === 'read') {
+        opened.add(ref)
+      } else if (ref.startsWith('note:') && !opened.has(ref)) {
+        shown.set(ref, (shown.get(ref) ?? 0) + 1)
+      }
+    }
+  }
+  return new Set([...shown].filter(([, times]) => times >= enough).map(([ref]) => ref))
+}
+
 /** All uses added up: by day for every project, and by entry for `project`. */
 export function brainStats(home: string, project: string): BrainStats {
   const days = new Map<string, BrainStats['days'][number]>()

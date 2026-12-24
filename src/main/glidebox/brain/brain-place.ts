@@ -1,6 +1,6 @@
 // Which project a folder belongs to: every worktree of a repo shares one; a plain folder is its own.
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { brainSlug } from '../../../shared/glidebox/brain/brain-note'
 
@@ -27,7 +27,8 @@ function readText(path: string): string {
   }
 }
 
-function real(path: string): string {
+/** The path without links; as it is when it can't be followed. */
+export function real(path: string): string {
   try {
     return realpathSync.native(path)
   } catch {
@@ -76,6 +77,22 @@ export function brainPlace(cwd: string): BrainPlace {
     isRepo,
     remote: address ? hash(address.trim()) : null
   }
+}
+
+/** Every checkout of the place's project that git knows: its own, the repo and all worktrees. */
+export function checkouts({ root, repo, isRepo }: BrainPlace): string[] {
+  const folder = isRepo ? join(gitFolder(root), 'worktrees') : null
+  let names: string[] = []
+  try {
+    names = folder ? readdirSync(folder) : []
+  } catch {
+    // A repo without worktrees.
+  }
+  const trees = names.flatMap((name) => {
+    const dotGit = folder && readText(join(folder, name, 'gitdir')).trim()
+    return dotGit ? [dirname(dotGit)] : []
+  })
+  return [...new Set([root, repo, ...trees])]
 }
 
 function statIsFile(path: string): boolean {

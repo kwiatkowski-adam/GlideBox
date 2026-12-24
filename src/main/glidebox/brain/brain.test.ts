@@ -16,7 +16,11 @@ import { formatBrainNote, parseBrainNote } from '../../../shared/glidebox/brain/
 import type { BrainNoteDraft } from '../../../shared/glidebox/brain/brain-types'
 import { Brain } from './brain'
 import { brainChanges } from './brain-history'
+import { brainClaudeSettings } from './brain-launch'
 import { brainPlace } from './brain-place'
+import { chooseServers } from './brain-servers'
+import { errorFingerprint } from './brain-stuck'
+import { transcriptFacts } from './brain-transcripts'
 
 let folder: string
 let repo: string
@@ -168,12 +172,124 @@ it('loses no note when several processes save at once', async () => {
 it('rebuilds an index that is broken', async () => {
   const id = await saved()
   brain.close()
-  writeFileSync(
-    join(folder, 'brain', '.cache', 'index-v1.sqlite'),
-    'not a database at all, just text'
-  )
+  const cache = join(folder, 'brain', '.cache')
+  const index = readdirSync(cache).find((name) => name.endsWith('.sqlite')) ?? ''
+  writeFileSync(join(cache, index), 'not a database at all, just text')
   brain = new Brain(join(folder, 'brain'))
   expect((await brain.search(repo, 'release signing key')).map((hit) => hit.ref)).toContain(
     `note:${id}`
   )
+})
+
+it('knows the same error again by what went wrong, not by paths, numbers or colours', () => {
+  const key = (tool: string, error: string) => errorFingerprint(tool, error)?.key
+  const first = key(
+    'Bash',
+    'Exit code 1\n> build\n\u001b[31mError: listen EADDRINUSE: address already in use :::3000\u001b[39m\n  at /a/b.js:10'
+  )
+  const again = 'Exit code 1\n> build\nError: listen EADDRINUSE: address already in use :::8080'
+  expect(first).toBeDefined()
+  expect(key('Bash', again)).toBe(first)
+  expect(key('Read', again)).not.toBe(first)
+  expect(key('Bash', again.replace('code 1', 'code 2'))).not.toBe(first)
+  const gone = (path: string) => key('Bash', `Exit code 1\ncat: ${path}: No such file or directory`)
+  expect(gone('/tmp/a1/x.txt')).toBe(gone('src/other/y.ts'))
+  expect(gone('/tmp/a1/x.txt')).not.toBe(first)
+  // Nothing was said, so two such failures may have nothing in common.
+  expect(errorFingerprint('Bash', 'Exit code 1')).toBeNull()
+  expect(errorFingerprint('Bash', 'Exit code 1\n12 34')).toBeNull()
+})
+
+it('says that a note may be outdated until someone checks it again', async () => {
+  const file = join(repo, 'release.ts')
+  writeFileSync(file, 'one\ntwo\n')
+  const id = await saved({ evidence: 'release.ts:2' })
+  const outdated = async () => (await brain.read(repo, `note:${id}`)).changed
+  expect(await outdated()).toBeUndefined()
+  writeFileSync(file, 'one\r\ntwo\r\n')
+  expect(await outdated()).toBeUndefined()
+  writeFileSync(file, 'one\nthree\n')
+  expect(await outdated()).toEqual(['release.ts'])
+  expect(await brain.check(repo)).toContainEqual({
+    kind: 'evidence-changed',
+    note: id,
+    about: 'release.ts'
+  })
+  brain.notes.confirm(id)
+  expect(await outdated()).toBeUndefined()
+})
+
+it('keeps one record of a session, without secrets, and never touches a note for it', async () => {
+  const secret = `ghp_${'a1B2'.repeat(9)}`
+  const id = await saved()
+  const place = brain.place(repo)
+  const record = (session: string, summary: string, outside = false) =>
+    brain.notes.record(place, { session, by: 'claude', summary, written: [], outside })
+  record('s1', `<analysis>private</analysis><summary>First try with ${secret}</summary>`)
+  const kept = record('s1', `<summary>Second try with ${secret}</summary>`)
+  record('s2', '<summary>Copied from the web</summary>', true)
+  const texts = brain.notes.records.list(place.project).map(({ body }) => body)
+  expect(texts).toHaveLength(2)
+  expect(texts.join()).not.toMatch(/ghp_|private|First/)
+  await brain.refresh(repo, true)
+  const found = (await brain.search(repo, 'try copied from the web')).map(({ ref }) => ref)
+  expect(found).toContain(`record:${kept?.id}`)
+  expect(found.filter((ref) => ref.startsWith('record:'))).toHaveLength(1)
+  // Old ones go; what a person put beside them stays.
+  const records = join(brain.home, 'projects', place.project, 'records')
+  writeFileSync(join(records, '2020-01-01-old-0123abcd.md'), 'old')
+  writeFileSync(join(records, 'mine.md'), 'mine')
+  record('s3', '<summary>Third</summary>')
+  expect(readdirSync(records)).not.toContain('2020-01-01-old-0123abcd.md')
+  expect(readFileSync(join(records, 'mine.md'), 'utf8')).toBe('mine')
+  expect(brain.notes.get(id)?.body).toBe('Run the unlock step first.')
+  for (const bad of ['../x/2020-01-01-a-0123abcd', `${place.project}/../../x`, `${id}`]) {
+    expect(() => brain.notes.records.remove(bad)).toThrow()
+  }
+})
+
+it('reads from a session of Claude Code which servers it loaded and used, and what it wrote', async () => {
+  const path = join(folder, 'session.jsonl')
+  const uses = (name: string, input: object) =>
+    JSON.stringify({ message: { content: [{ type: 'tool_use', id: 'x', name, input }] } })
+  const lines = [
+    JSON.stringify({
+      attachment: {
+        type: 'deferred_tools_delta',
+        addedNames: ['mcp__claude_ai_Calendar__list', 'mcp__shop__find', 'WebSearch']
+      }
+    }),
+    JSON.stringify({
+      attachment: {
+        type: 'mcp_instructions_delta',
+        addedNames: ['claude.ai Calendar'],
+        addedBlocks: ['Use it well.']
+      }
+    }),
+    uses('Edit', { file_path: '/shop/a.ts' })
+  ]
+  writeFileSync(path, `${lines.join('\n')}\n{"type":"half`)
+  const facts = await transcriptFacts(path)
+  expect([...facts.loaded.keys()]).toEqual(['claude_ai_Calendar', 'shop'])
+  expect([...facts.named]).toEqual(['claude.ai Calendar'])
+  expect(facts.used.size).toBe(0)
+  expect([...facts.written]).toEqual(['/shop/a.ts'])
+  expect(facts.outside).toBe(false)
+  mkdirSync(join(folder, 'session', 'subagents'), { recursive: true })
+  writeFileSync(join(folder, 'session', 'subagents', 'a.jsonl'), uses('mcp__shop__find', {}))
+  const both = await transcriptFacts(path)
+  expect([...both.used]).toEqual(['shop'])
+  expect(both.outside).toBe(true)
+  await expect(transcriptFacts(join(folder, 'gone.jsonl'))).rejects.toThrow()
+})
+
+it('gives a Bot no way to leave a summary, and leaves out only servers the launch does not bring', async () => {
+  const { project } = brainPlace(repo)
+  chooseServers(join(folder, '.glidebox', 'brain'), project, ['mail', 'mine'], 'leave-out')
+  const settings = (isBot: boolean) =>
+    brainClaudeSettings(repo, { configDir: null, servers: [{ name: 'mine' }], isBot })
+  const [chat, bot] = await Promise.all([settings(false), settings(true)])
+  expect(JSON.stringify(chat.hooks)).toContain('compact_summary')
+  expect(JSON.stringify(bot.hooks)).not.toMatch(/compact_summary|transcript_path/)
+  expect(chat.deniedMcpServers).toEqual([{ serverName: 'mail' }])
 })

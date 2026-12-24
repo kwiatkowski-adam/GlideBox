@@ -5,6 +5,7 @@ import { brain, patchBrainTab, useAsk } from './brain-state'
 import { agentName, Answer, Empty, plural, Tool, useProjectName } from './BrainParts'
 import { DayBars, dayName, lastDays, Spark } from './charts'
 import { EntryRow } from './EntryPage'
+import { ToolServers } from './ToolServers'
 
 const DAYS = 30
 const GLOBAL = 'global'
@@ -178,6 +179,7 @@ function Project({ id }: { id: string }): React.JSX.Element {
             days={days}
             rest={`Used ${plural(total, 'time')} by agents in the last ${DAYS} days`}
           />
+          {root ? <ToolServers root={root} /> : null}
         </section>
       )}
       {!root ? (

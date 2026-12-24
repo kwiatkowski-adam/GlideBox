@@ -653,7 +653,8 @@
 
 .gbb-tiles {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   border: 1px solid var(--f-line);
   border-radius: calc(var(--f-radius) + 2px);
 }
@@ -664,6 +665,7 @@
 
 @container (max-width: 460px) {
   .gbb-tiles {
+    grid-auto-flow: row;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -712,6 +714,14 @@
 
 .gbb-card h3 {
   margin-bottom: 10px;
+}
+
+.gbb-card .gbb-problems {
+  padding: 4px 0 0;
+}
+
+.gbb-pad > .gbb-card {
+  margin-top: 14px;
 }
 
 .gbb-card h3:not(:first-child) {

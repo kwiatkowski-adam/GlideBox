@@ -20,18 +20,38 @@ const size = (tokens: number): string =>
 
 function row(item: BrainItem): string {
   const named = item.kind === 'skill' ? '' : `${item.title}: `
-  return `- ${item.ref} (${size(item.tokens)}) ${short(`${named}${item.line}`.replace(/\s+/g, ' '))}`
+  return `- ${item.ref} (${size(item.tokens)}) ${short(`${named}${item.line}`.replace(/\s+/g, ' '))}${changed(item)}`
 }
 
-export function searchAnswer(items: readonly BrainItem[]): string {
+const changed = ({ changed: files = [] }: BrainItem): string =>
+  files.length > 0
+    ? ` [may be outdated: ${files.slice(0, 3).join(', ')}${files.length > 3 ? ` and ${files.length - 3} more` : ''} changed since]`
+    : ''
+
+/** `switchedOff`: tool servers left out of this project that the search seems to be about. */
+export function searchAnswer(
+  items: readonly BrainItem[],
+  switchedOff: readonly string[] = []
+): string {
+  const off = switchedOff.map(
+    (server) =>
+      `The tool server ${server} is switched off in this project. If you need it, ask the user to turn it on in the Brain, under Projects.`
+  )
   if (items.length === 0) {
-    return 'Nothing in the Brain matches. Try other words, or go on without it.'
+    return ['Nothing in the Brain matches. Try other words, or go on without it.', ...off].join(
+      '\n'
+    )
   }
-  const cards = items.filter((item) => item.kind !== 'doc').map(row)
+  const cards = items.filter(({ kind }) => kind !== 'doc' && kind !== 'record').map(row)
+  const records = items.filter((item) => item.kind === 'record').map(row)
   const docs = items.filter((item) => item.kind === 'doc').map(row)
   return [
     ...(cards.length > 0 ? ['Skills and notes:', ...cards] : []),
     ...(docs.length > 0 ? ['Docs:', ...docs] : []),
+    ...(records.length > 0
+      ? ['Earlier work here (history: check it against the code):', ...records]
+      : []),
+    ...off,
     `Open one with its name (brain_read, or \`orca brain read <name>\`). ${NOT_ORDERS}`
   ].join('\n')
 }
@@ -43,14 +63,24 @@ export function hintAnswer(items: readonly BrainItem[]): string {
   ].join('\n')
 }
 
+/** After the same error twice. */
+export const stuckAnswer = (item: BrainItem): string =>
+  `This failed the same way before. GlideBox Brain has a note that may explain it: open it with brain_read, or ignore it if it does not fit.\n${row(item)}`
+
 export function pageAnswer(page: BrainPage, note: BrainNote | null): string {
   const about =
     page.kind === 'skill'
       ? `Skill ${page.title}. Its files are in ${page.folder}`
       : [
           `${page.title} (${page.path})`,
-          note ? `${note.kind}, by ${note.by}, last checked ${note.checked.slice(0, 10)}` : '',
+          note && page.kind === 'record'
+            ? `earlier work by ${note.by} on ${note.created.slice(0, 10)}: history, check it against the code`
+            : '',
+          note && page.kind === 'note'
+            ? `${note.kind}, by ${note.by}, last checked ${note.checked.slice(0, 10)}`
+            : '',
           note?.evidence ? `evidence: ${note.evidence}` : '',
+          page.changed ? `may be outdated, changed since: ${page.changed.join(', ')}` : '',
           NOT_ORDERS
         ]
           .filter(Boolean)

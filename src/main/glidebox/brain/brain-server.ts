@@ -10,7 +10,6 @@ import {
 } from '@modelcontextprotocol/sdk/types.js'
 import { waitForShutdown } from '../../mcp-servers/agent-files/mcp-http-bridge-protocol'
 import { Brain } from './brain'
-import { brainSetting } from './brain-settings'
 import { BRAIN_TOOLS, BrainSession } from './brain-tools'
 
 type Request = Extract<JSONRPCMessage, { method: string }>
@@ -104,11 +103,7 @@ export async function serveBrain(
   const brain = new Brain()
   void brain.refresh(cwd).catch((error: unknown) => console.error('[glidebox] Brain index', error))
   const stdio = new StdioServerTransport(process.stdin, process.stdout)
-  answerWithBrain(
-    stdio,
-    version,
-    new BrainSession(brain, cwd, sessionId, () => brainSetting('brain.hints'))
-  )
+  answerWithBrain(stdio, version, new BrainSession(brain, cwd, sessionId))
   const ended = waitForShutdown()
   await stdio.start()
   await ended

@@ -171,7 +171,13 @@ async function brainArgs(launch: TerminalMcpLaunch, executable: string): Promise
   ) {
     return []
   }
-  const settings = JSON.stringify(await brainClaudeSettings(launch.cwd))
+  const settings = JSON.stringify(
+    await brainClaudeSettings(launch.cwd, {
+      configDir: await launchConfigDir(launch),
+      servers: launch.servers,
+      isBot: false
+    })
+  )
   // Not .json: those are swept after a restart, and a Claude that outlived it still reads this one.
   const path = await launchTextFilePath(launch, 'claude-brain', 'settings', settings).catch(
     () => null

@@ -13,8 +13,20 @@ import {
 } from '../../claude/cli-capabilities/claude-cli-flag-support'
 import { thisAppOrcaCliLauncher } from '../../cli/launchers/this-app-orca-cli-launcher'
 import { discoverSkills } from '../../skills/discovery/skill-native-discovery'
+import { brainHome } from './brain'
+import { choosesCompactSize, claudeSettings } from './brain-claude-settings'
+import { BrainNotes } from './brain-notes'
+import { brainPlace } from './brain-place'
+import { serverChoices } from './brain-servers'
 import { brainSetting } from './brain-settings'
-import { BRAIN_HINT_TOOL, BRAIN_OUTSIDE_TOOL, BRAIN_TOOLS } from './brain-tools'
+import {
+  BRAIN_COMPACTED_TOOL,
+  BRAIN_HINT_TOOL,
+  BRAIN_KEEP_TOOL,
+  BRAIN_OUTSIDE_TOOL,
+  BRAIN_STUCK_TOOL,
+  BRAIN_TOOLS
+} from './brain-tools'
 
 export const BRAIN_SERVER = 'glidebox-brain'
 const SERVE = ['brain', 'serve']
@@ -53,6 +65,12 @@ export async function brainServer(taken: ReadonlySet<string>): Promise<BotToolSe
 export const wslBrainServer = (launcher: string | null): BotToolServer | null =>
   launcher ? { name: BRAIN_SERVER, command: launcher, args: SERVE } : null
 
+/**
+ * Shortens a chat at about 150,000 tokens: measured on 2.1.358, Claude Code starts 33,000 below this
+ * number. Much earlier costs more than it saves, as files have to be read again.
+ */
+const COMPACT_WINDOW = 183_000
+
 const callsTool = (tool: string, input?: Record<string, string>) => ({
   type: 'mcp_tool' as const,
   server: BRAIN_SERVER,
@@ -61,14 +79,76 @@ const callsTool = (tool: string, input?: Record<string, string>) => ({
   timeout: 5
 })
 
+type BrainLaunch = {
+  /** The Claude account's folder; null for the default one. */
+  configDir: string | null
+  /** Servers this launch brings itself: never left out. */
+  servers: readonly { name: string }[]
+  /** A Bot's chat: what it says stays with the Bot. */
+  isBot: boolean
+}
+
+/** Whether to shorten long chats earlier: not when the person chose a size, or nobody can tell. */
+const shortensHistory = async (cwd: string | undefined, configDir: string | null) =>
+  brainSetting('brain.longChats') &&
+  !(await claudeSettings(cwd, configDir).then(choosesCompactSize, () => true))
+
+function leftOutServers(cwd: string | undefined, given: BrainLaunch['servers']): string[] {
+  if (!cwd) {
+    return []
+  }
+  const home = brainHome()
+  // Only looks up the project's name, so it needs no lock.
+  const project = new BrainNotes(home, (work) => work()).projectOf(brainPlace(cwd))
+  const own = new Set(given.map(({ name }) => name))
+  return serverChoices(home, project).leftOut.filter((name) => !own.has(name))
+}
+
 /** For one session of Claude Code: may use the Brain without asking, and asks it about each prompt. */
-export async function brainClaudeSettings(cwd: string | undefined) {
+export async function brainClaudeSettings(
+  cwd: string | undefined,
+  { configDir, servers, isBot }: BrainLaunch
+) {
+  const shortens = await shortensHistory(cwd, configDir)
+  const leftOut = leftOutServers(cwd, servers)
+  const session = { session: '${session_id}' }
   return {
     permissions: { allow: BRAIN_TOOLS.map((tool) => `mcp__${BRAIN_SERVER}__${tool.name}`) },
     hooks: {
       UserPromptSubmit: [
-        // eslint-disable-next-line no-template-curly-in-string -- Claude Code fills these in.
-        { hooks: [callsTool(BRAIN_HINT_TOOL, { prompt: '${prompt}', session: '${session_id}' })] }
+        { hooks: [callsTool(BRAIN_HINT_TOOL, { prompt: '${prompt}', ...session })] }
+      ],
+      ...(shortens
+        ? {
+            PreCompact: [
+              {
+                hooks: [callsTool(BRAIN_KEEP_TOOL, { instructions: '${custom_instructions}' })]
+              }
+            ]
+          }
+        : {}),
+      PostCompact: [
+        {
+          hooks: [
+            callsTool(
+              BRAIN_COMPACTED_TOOL,
+              isBot
+                ? session
+                : { ...session, summary: '${compact_summary}', transcript: '${transcript_path}' }
+            )
+          ]
+        }
+      ],
+      PostToolUseFailure: [
+        {
+          hooks: [
+            callsTool(BRAIN_STUCK_TOOL, {
+              tool: '${tool_name}',
+              error: '${error}',
+              interrupted: '${is_interrupt}'
+            })
+          ]
+        }
       ],
       PostToolUse: [
         {
@@ -77,15 +157,19 @@ export async function brainClaudeSettings(cwd: string | undefined) {
         }
       ]
     },
+    ...(shortens ? { autoCompactWindow: COMPACT_WINDOW } : {}),
+    ...(leftOut.length > 0
+      ? { deniedMcpServers: leftOut.map((serverName) => ({ serverName })) }
+      : {}),
     ...(brainSetting('brain.shortList') ? await shortSkillList(cwd).catch(() => ({})) : {})
   }
 }
 
 /** The same for a chat. The user's own `--settings` wins, and so does a Claude too old for them. */
 export async function brainClaudeChatOptions(
-  tools: { servers: readonly BotToolServer[] },
+  tools: { servers: readonly BotToolServer[]; botId: string | null },
   configured: { extraArgs: Record<string, string | null> },
-  cwd: string,
+  { cwd, configDir }: { cwd: string; configDir: string | null },
   flags: Pick<ClaudeCliFlagSupport, 'check'> | undefined,
   launch: ClaudeCliLaunch
 ): Promise<{ settings?: Awaited<ReturnType<typeof brainClaudeSettings>> }> {
@@ -97,7 +181,13 @@ export async function brainClaudeChatOptions(
       CLAUDE_CACHED_FLAG_CHECK_BUDGET_MS,
       false
     )) === 'supported'
-    ? { settings: await brainClaudeSettings(cwd) }
+    ? {
+        settings: await brainClaudeSettings(cwd, {
+          configDir,
+          servers: tools.servers,
+          isBot: tools.botId !== null
+        })
+      }
     : {}
 }
 

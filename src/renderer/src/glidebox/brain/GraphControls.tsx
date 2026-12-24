@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import type { BrainItemKind } from '../../../../shared/glidebox/brain/brain-types'
 import { useTab } from './brain-actions'
 import { GRAPH_START, patchBrainTab, type BrainTabState } from './brain-state'
-import { Choices, KIND_NAMES, KINDS } from './BrainParts'
+import { Choices, GRAPH_KINDS, KIND_NAMES } from './BrainParts'
 
 type GraphOptions = BrainTabState['graph']
 
@@ -37,7 +37,7 @@ export function Legend({ names }: { names: readonly string[] | null }): React.JS
   }
   return (
     <div className="gbb-kinds" role="group" aria-label="Kinds to show">
-      {KINDS.map((kind) => (
+      {GRAPH_KINDS.map((kind) => (
         <button
           key={kind}
           type="button"

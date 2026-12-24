@@ -1,4 +1,5 @@
 import { toast } from 'sonner'
+import { earlierWorkOf } from '@/glidebox/brain/earlier-work'
 import type { ManagedPane } from '@/lib/pane-manager/pane-manager-types'
 import {
   buildAgentSessionContinuationPrompt,
@@ -107,7 +108,11 @@ export async function prepareAgentSessionContinuationFromPane({
     sourceWorkingDirectory: initialCwd || workspacePath,
     transcriptPath,
     lastPrompt: status?.prompt,
-    lastAssistantMessage: status?.lastAssistantMessage
+    lastAssistantMessage: status?.lastAssistantMessage,
+    earlierWork:
+      getKnownExecutionHostIdForWorktree(state, worktreeId) === LOCAL_EXECUTION_HOST_ID
+        ? await earlierWorkOf(status?.providerSession?.id)
+        : null
   }
   if (!buildAgentSessionContinuationPrompt(source, 'focused')) {
     toast.error(

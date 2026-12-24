@@ -279,7 +279,13 @@ export function claudeStructuredLaunchPart(
           ...discovery,
           ...(await claudeBotSessionOptions(basis, linked.projects, delivered, flags)),
           ...(promptSuggestions ? { promptSuggestions } : {}),
-          ...(await brainClaudeChatOptions(delivered, discovery, cwd, deps.cliFlags, probeLaunch)),
+          ...(await brainClaudeChatOptions(
+            delivered,
+            discovery,
+            { cwd, configDir: launchHome },
+            deps.cliFlags,
+            probeLaunch
+          )),
           extraArgs: {
             ...discovery.extraArgs,
             ...CLAUDE_STRUCTURED_BASE_OPTIONS.extraArgs,

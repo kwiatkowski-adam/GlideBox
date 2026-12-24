@@ -32,11 +32,12 @@ export type BrainNote = {
 export type BrainNoteDraft = Pick<BrainNote, 'title' | 'description' | 'kind' | 'body'> &
   Partial<Pick<BrainNote, 'forEveryone' | 'outside' | 'by' | 'session' | 'evidence'>>
 
-export type BrainItemKind = 'skill' | 'note' | 'memory' | 'doc'
+/** A record is what a session said of its work when its history was shortened. */
+export type BrainItemKind = 'skill' | 'note' | 'memory' | 'doc' | 'record'
 
 /** One thing an agent can open, without its text. */
 export type BrainItem = {
-  /** What `read` takes: `skill:<name>`, `note:<id>`, `memory:<file>` or `doc:<path>#<heading>`. */
+  /** What `read` takes: `skill:<name>`, `note:<id>`, `memory:<file>`, `doc:<path>#<heading>` or `record:<id>`. */
   ref: string
   kind: BrainItemKind
   title: string
@@ -44,6 +45,8 @@ export type BrainItem = {
   /** About how much of an agent's context reading it takes. */
   tokens: number
   path: string
+  /** Files it rests on that hold something else since it was written or checked. */
+  changed?: string[]
 }
 
 export type BrainPage = BrainItem & { text: string; folder: string }
@@ -65,8 +68,9 @@ export type BrainUse = {
   session: string | null
   agent: string
   project: string
-  action: 'search' | 'read' | 'save' | 'hint'
-  /** What was searched for; a hint never records the prompt. */
+  /** `stuck`: it was pointed to something after the same error twice. */
+  action: 'search' | 'read' | 'save' | 'hint' | 'stuck'
+  /** What was searched for; a hint never records the prompt, nor `stuck` the error. */
   query?: string
   refs: string[]
   /** Size of the text the agent got. */
@@ -89,10 +93,26 @@ export type BrainStats = {
 }
 
 export type BrainProblem = {
-  kind: 'broken-link' | 'old' | 'twin' | 'evidence-gone' | 'unreadable'
+  kind: 'broken-link' | 'old' | 'twin' | 'evidence-gone' | 'evidence-changed' | 'unreadable'
   note: string
-  /** What it is about: the missing link, the other note, the missing file. */
+  /** What it is about: the missing link, the other note, the file. */
   about: string
+}
+
+/** A tool server of Claude Code that sessions in a project load. */
+export type BrainToolServer = {
+  name: string
+  /** Sessions on record that loaded it. */
+  sessions: number
+  /** About how much of a session's start its names and instructions take. */
+  tokens: number
+}
+
+export type BrainToolServers = {
+  /** Never used here, and nobody has decided about them yet. */
+  unused: BrainToolServer[]
+  /** New sessions in this project start without these. */
+  leftOut: string[]
 }
 
 export type BrainGraph = {

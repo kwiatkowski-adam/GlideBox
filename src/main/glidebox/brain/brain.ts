@@ -11,10 +11,13 @@ import type {
   BrainProblem
 } from '../../../shared/glidebox/brain/brain-types'
 import { linkTargets } from '../../../shared/glidebox/brain/brain-links'
+import { changedFiles, evidenceFile } from './brain-files'
 import { BrainIndex, type BrainHit } from './brain-index'
 import { BrainNotes } from './brain-notes'
 import { brainPlace, type BrainPlace } from './brain-place'
+import { recordFiles } from './brain-records'
 import { findBrainSources, type BrainScope } from './brain-sources'
+import { ignoredNotes } from './brain-uses'
 import { docSections, hintScore, questionWords, roughTokens } from './brain-words'
 
 export const brainHome = (): string => join(homedir(), '.glidebox', 'brain')
@@ -22,11 +25,15 @@ export const brainHome = (): string => join(homedir(), '.glidebox', 'brain')
 const FRESH_MS = 5_000
 const OLD_NOTE_MS = 90 * 24 * 60 * 60_000
 const MAX_HINTS = 3
+/** Earlier work is history: it may add to what is known, never push it aside. */
+const MAX_RECORDS = 2
+const IGNORED_FRESH_MS = 10 * 60_000
 
 export class Brain {
   readonly notes: BrainNotes
   private readonly index: BrainIndex
   private readonly updates = new Map<string, { at: number; done: Promise<void> }>()
+  private readonly ignored = new Map<string, { at: number; notes: Set<string> }>()
 
   constructor(readonly home = brainHome()) {
     this.index = new BrainIndex(home)
@@ -55,17 +62,54 @@ export class Brain {
     return done
   }
 
+  /** Notes agents here keep passing by. Read now and then: the log can be long, and a hint must be quick. */
+  private passedBy(project: string): Set<string> {
+    const last = this.ignored.get(project)
+    if (last && Date.now() - last.at < IGNORED_FRESH_MS) {
+      return last.notes
+    }
+    const notes = ignoredNotes(this.home, project)
+    this.ignored.set(project, { at: Date.now(), notes })
+    return notes
+  }
+
+  /** The files a note or record rests on that hold something else now. */
+  private changed(ref: string, root: string): string[] {
+    if (ref.startsWith('record:')) {
+      const record = this.notes.records.get(ref.slice('record:'.length))
+      return record ? changedFiles(root, recordFiles(record)) : []
+    }
+    // A note for every project names a file of the project it came from.
+    const note =
+      ref.startsWith('note:') && !ref.startsWith('note:global/')
+        ? this.notes.get(ref.slice('note:'.length))
+        : null
+    const file = note && evidenceFile(note.evidence)
+    const mark = note?.extra.evidenceHash
+    return file && typeof mark === 'string' ? changedFiles(root, { [file]: mark }) : []
+  }
+
+  private marked<T extends BrainItem>(items: readonly T[], root: string): T[] {
+    return items.map((item) => {
+      const changed = this.changed(item.ref, root)
+      return changed.length > 0 ? { ...item, changed } : item
+    })
+  }
+
   /** The best skills, notes and memories, and the best parts of documents. */
   async search(cwd: string, question: string, limit = 8): Promise<BrainHit[]> {
     await this.refresh(cwd)
-    const { scopes } = this.place(cwd)
+    const { scopes, root } = this.place(cwd)
     const cards = this.index.search('cards', question, scopes)
-    const docs = this.index.search('docs', question, scopes)
+    let records = 0
+    const docs = this.index
+      .search('docs', question, scopes)
+      .filter(({ kind }) => kind !== 'record' || ++records <= MAX_RECORDS)
     const forDocs = Math.min(
       docs.length,
       Math.max(Math.floor((limit * 3) / 8), limit - cards.length)
     )
-    return [...cards.slice(0, limit - forDocs), ...docs.slice(0, forDocs)]
+    return this.marked([...cards.slice(0, limit - forDocs), ...docs.slice(0, forDocs)], root)
   }
 
   /** What is worth saying before an agent starts on a prompt: mostly nothing. Reads the index as it is. */
@@ -74,16 +118,29 @@ export class Brain {
     if (/^\s*[/!#]/.test(prompt)) {
       return []
     }
+    const { scopes, root, project } = this.place(cwd)
     const enough = hintScore(questionWords(prompt).length, this.index.cards())
-    return this.index
-      .search('cards', prompt, this.place(cwd).scopes)
-      .filter((hit) => hit.score >= enough && !skip(hit))
-      .slice(0, MAX_HINTS)
+    const passedBy = this.passedBy(project)
+    const hits = this.index
+      .search('cards', prompt, scopes)
+      .filter((hit) => hit.score >= enough && !passedBy.has(hit.ref) && !skip(hit))
+    return this.marked(hits.slice(0, MAX_HINTS), root)
+  }
+
+  /** The one note that may explain an error an agent ran into twice. Reads the index as it is. */
+  helps(cwd: string, question: string, skip: (item: BrainItem) => boolean): BrainHit | null {
+    const { scopes, root } = this.place(cwd)
+    const enough = hintScore(questionWords(question).length, this.index.cards())
+    const hit = this.index.search('cards', question, scopes, 'note').find((one) => {
+      const kind = this.notes.get(one.ref.slice('note:'.length))?.kind
+      return one.score >= enough && (kind === 'pitfall' || kind === 'how-to') && !skip(one)
+    })
+    return hit ? this.marked([hit], root)[0] : null
   }
 
   async read(cwd: string, ref: string): Promise<BrainPage> {
     await this.refresh(cwd)
-    const { scopes } = this.place(cwd)
+    const { scopes, root } = this.place(cwd)
     // A whole document has no entry of its own once it is split; its first part leads to the file.
     const item =
       this.index.find(ref, scopes) ??
@@ -97,12 +154,15 @@ export class Brain {
     const file = readFileSync(item.path, 'utf8')
     const part = ref.split('#')[1]
     const text =
-      item.kind === 'note'
-        ? (this.notes.get(ref.slice('note:'.length))?.body ?? '')
+      item.kind === 'note' || item.kind === 'record'
+        ? ((item.kind === 'note' ? this.notes : this.notes.records).get(
+            ref.slice(item.kind.length + 1)
+          )?.body ?? '')
         : part
           ? (docSections(file).find((section) => section.slug === part)?.text ?? file)
           : file
-    return { ...found, ref, text, tokens: roughTokens(text), folder: dirname(item.path) }
+    const [marked] = this.marked([{ ...found, ref }], root)
+    return { ...marked, text, tokens: roughTokens(text), folder: dirname(item.path) }
   }
 
   /** Saves what an agent learned. Says so when a note like it is already there, unless `anyway`. */
@@ -155,7 +215,9 @@ export class Brain {
       return from && to && from !== to ? [{ from, to }] : []
     })
     const linked = new Set(links.flatMap(({ from, to }) => [from, to]))
-    const nodes = [...nodeOf.values()].filter(({ ref, kind }) => kind !== 'doc' || linked.has(ref))
+    const nodes = [...nodeOf.values()].filter(
+      ({ ref, kind }) => kind !== 'record' && (kind !== 'doc' || linked.has(ref))
+    )
     return { nodes, links }
   }
 
@@ -181,7 +243,7 @@ export class Brain {
         .find(
           (other) => other.note && sameWords(text, `${other.note.title} ${other.note.description}`)
         )
-      const file = note.evidence && /^[\w@./\\-]+\.\w+$/.test(note.evidence) ? note.evidence : null
+      const file = evidenceFile(note.evidence)
       const gone =
         file &&
         !id.startsWith('global/') &&
@@ -191,7 +253,12 @@ export class Brain {
           ? [{ kind: 'old' as const, note: id, about: note.checked }]
           : []),
         ...(twin ? [{ kind: 'twin' as const, note: id, about: twin.id }] : []),
-        ...(gone ? [{ kind: 'evidence-gone' as const, note: id, about: file }] : [])
+        ...(gone ? [{ kind: 'evidence-gone' as const, note: id, about: file }] : []),
+        ...this.changed(`note:${id}`, root).map((about) => ({
+          kind: 'evidence-changed' as const,
+          note: id,
+          about
+        }))
       ]
     })
     return [...broken, ...each]

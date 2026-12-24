@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { parseGlideboxConfig } from '../../../shared/glidebox/glidebox-config'
 import { GLIDEBOX_OPTION_BY_KEY } from '../../../shared/glidebox/glidebox-options'
 
-export type BrainSetting = 'brain.on' | 'brain.hints' | 'brain.shortList'
+export type BrainSetting = 'brain.on' | 'brain.shortList' | 'brain.longChats'
 
 /** Read each time: the file is small, and a switch must work at once. */
 export function brainSetting(key: BrainSetting): boolean {

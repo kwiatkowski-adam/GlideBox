@@ -133,6 +133,7 @@ export function summary(uses: readonly BrainUse[]): string {
     [of('search'), 'searched'],
     [of('read'), 'opened'],
     [of('hint'), 'pointed to'],
+    [of('stuck'), 'pointed to after an error'],
     [of('save'), 'saved']
   ]
     .filter(([n]) => n !== 0)

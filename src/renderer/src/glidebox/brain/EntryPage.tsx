@@ -14,7 +14,9 @@ import {
   choose,
   editNote,
   noteId,
+  recordId,
   removeNote,
+  removeRecord,
   rootOf,
   shareNote,
   stillTrue,
@@ -116,7 +118,7 @@ function NoteButtons({ id }: { id: string }): React.JSX.Element | null {
         type="button"
         className="gbb-do"
         title="Says that this note still holds today"
-        onClick={() => void stillTrue(id)}
+        onClick={() => void stillTrue(id, tab.cwd)}
       >
         Still true
       </button>
@@ -153,6 +155,9 @@ function NoteBody({ id }: { id: string }): React.JSX.Element {
   const asked = useNote(id)
   const links = useBracketLinks(rootOf(id, useOverview().value?.projects))
   const projectName = useProjectName()
+  const changed = useAsk(`check ${tab.cwd}`, () => brain().check(tab.cwd), tab.live)
+    .value?.filter((problem) => problem.kind === 'evidence-changed' && problem.note === id)
+    .map(({ about }) => about)
   return (
     <Answer asked={asked}>
       {(note) =>
@@ -183,6 +188,7 @@ function NoteBody({ id }: { id: string }): React.JSX.Element {
                 </button>
               </p>
             ) : null}
+            <Outdated files={changed} />
             <BrainMarkdown
               text={note.body}
               links={note.status === 'review' ? null : links}
@@ -216,22 +222,43 @@ function NoteBody({ id }: { id: string }): React.JSX.Element {
   )
 }
 
+const Outdated = ({ files }: { files?: readonly string[] }): React.JSX.Element | null =>
+  files?.length ? (
+    <p className="gbb-notice">
+      May be outdated. Changed since:{' '}
+      {files.map((file) => (
+        <code key={file}>{file} </code>
+      ))}
+    </p>
+  ) : null
+
 const usePage = (entry: string) => {
   const { cwd, live } = useTab()
   return useAsk(`read ${cwd} ${entry}`, () => brain().read(cwd, entry), live)
 }
 
 function FileButton({ entry }: { entry: string }): React.JSX.Element | null {
-  const { tabId, worktreeId } = useTab()
+  const tab = useTab()
   const page = usePage(entry).value
   return page ? (
-    <button
-      type="button"
-      className="gbb-do"
-      onClick={() => void openFilesInGlidebox(worktreeId, [page.path], tabId)}
-    >
-      Open file
-    </button>
+    <>
+      <button
+        type="button"
+        className="gbb-do"
+        onClick={() => void openFilesInGlidebox(tab.worktreeId, [page.path], tab.tabId)}
+      >
+        Open file
+      </button>
+      {page.kind === 'record' ? (
+        <button
+          type="button"
+          className="gbb-do"
+          onClick={() => void removeRecord(tab, recordId(entry), page.title)}
+        >
+          Delete
+        </button>
+      ) : null}
+    </>
   ) : null
 }
 
@@ -243,6 +270,7 @@ function FileBody({ entry }: { entry: string }): React.JSX.Element {
       {(page) => (
         <>
           <Heading title={page.title} line={page.line} />
+          <Outdated files={page.changed} />
           <BrainMarkdown text={withoutHeader(page.text)} links={links} />
           <dl className="gbb-facts">
             <Fact name="File">

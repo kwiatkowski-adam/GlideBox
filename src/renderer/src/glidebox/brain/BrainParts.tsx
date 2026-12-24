@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { FileText, History, Loader2, Sparkles, StickyNote } from 'lucide-react'
+import { Archive, FileText, History, Loader2, Sparkles, StickyNote } from 'lucide-react'
 import { getIntlLocale } from '@/i18n/i18n'
 import { formatUiRelativeTime } from '@/i18n/relative-time-format'
 import { useNow } from '@/lib/window-activity/use-now'
@@ -17,15 +17,22 @@ export const KIND_ICONS: Record<BrainItemKind, typeof FileText> = {
   note: StickyNote,
   skill: Sparkles,
   memory: History,
-  doc: FileText
+  doc: FileText,
+  record: Archive
 }
 export const KIND_NAMES: Record<BrainItemKind, string> = {
   note: 'Notes',
   skill: 'Skills',
   memory: 'Memories',
-  doc: 'Docs'
+  doc: 'Docs',
+  record: 'Earlier work'
 }
-export const KINDS: readonly BrainItemKind[] = ['note', 'skill', 'memory', 'doc']
+export const KINDS: readonly BrainItemKind[] = ['note', 'skill', 'memory', 'doc', 'record']
+/** Earlier work has no links, so the graph does without. */
+export const GRAPH_KINDS: readonly BrainItemKind[] = KINDS.filter((kind) => kind !== 'record')
+/** Earlier work is only there for people who keep it. */
+export const kindsIn = (items: Record<BrainItemKind, number> | undefined) =>
+  items?.record ? KINDS : GRAPH_KINDS
 export const NOTE_KINDS: Record<BrainNoteKind, string> = {
   fact: 'Fact',
   'how-to': 'How-to',
@@ -83,7 +90,8 @@ export const VERBS: Record<BrainUse['action'], string> = {
   search: 'Searched for',
   read: 'Opened',
   save: 'Saved',
-  hint: 'Was pointed to'
+  hint: 'Was pointed to',
+  stuck: 'Failed twice and was pointed to'
 }
 
 /** The name of a project's id; the hash at its end is for the disk. */
