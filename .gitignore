@@ -10,6 +10,7 @@ src/**/*.d.ts
 !src/preload/index.d.ts
 !src/renderer/src/env.d.ts
 !src/renderer/src/mermaid.d.ts
+!src/renderer/src/glidebox/brain/d3-force-3d.d.ts
 !src/types/build-constants.d.ts
 
 node_modules/

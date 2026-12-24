@@ -10,7 +10,7 @@ import type {
 import { appBrain } from './brain'
 import { brainChanges } from './brain-history'
 import { brainSetting } from './brain-settings'
-import { brainUses } from './brain-uses'
+import { brainStats, brainUses } from './brain-uses'
 
 const PREFIX = 'glidebox:brain'
 
@@ -111,6 +111,10 @@ export function registerBrain(): void {
   handle('uses', (session) =>
     brainUses(appBrain().home, { session: optional(session), limit: 500 })
   )
+  handle('stats', (cwd) => {
+    const brain = appBrain()
+    return brainStats(brain.home, brain.place(folder(cwd)).project)
+  })
   handle('reveal', (id) => {
     const wanted = optional(id)
     const path = wanted ? notes().path(wanted) : appBrain().home

@@ -1,7 +1,7 @@
 // What each session got from the Brain, so a person can see it. One line a use, one file a month.
 import { appendFileSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
-import type { BrainUse } from '../../../shared/glidebox/brain/brain-types'
+import type { BrainStats, BrainUse } from '../../../shared/glidebox/brain/brain-types'
 
 const KEPT_MONTHS = 3
 
@@ -35,6 +35,20 @@ export function recordBrainUse(home: string, use: Omit<BrainUse, 'at'>): void {
   }
 }
 
+/** Every use on record, newest first; a line cut off by a crash is left out. */
+function* allUses(home: string): Generator<BrainUse> {
+  for (const month of months(home).toReversed()) {
+    const lines = readFileSync(join(folderOf(home), month), 'utf8').split('\n')
+    for (const line of lines.toReversed()) {
+      try {
+        yield JSON.parse(line)
+      } catch {
+        // The empty last line, or one cut off by a crash.
+      }
+    }
+  }
+}
+
 /** Newest first. */
 export function brainUses(
   home: string,
@@ -42,26 +56,51 @@ export function brainUses(
 ): BrainUse[] {
   const limit = wanted.limit ?? 200
   const found: BrainUse[] = []
-  for (const month of months(home).toReversed()) {
-    const lines = readFileSync(join(folderOf(home), month), 'utf8')
-      .split('\n')
-      .toReversed()
-    for (const line of lines) {
-      if (found.length >= limit) {
-        return found
-      }
-      try {
-        const use: BrainUse = JSON.parse(line)
-        if (
-          (wanted.session === undefined || use.session === wanted.session) &&
-          (wanted.project === undefined || use.project === wanted.project)
-        ) {
-          found.push(use)
-        }
-      } catch {
-        // The empty last line, or one cut off by a crash.
-      }
+  for (const use of allUses(home)) {
+    if (found.length >= limit) {
+      break
+    }
+    if (
+      (wanted.session === undefined || use.session === wanted.session) &&
+      (wanted.project === undefined || use.project === wanted.project)
+    ) {
+      found.push(use)
     }
   }
   return found
+}
+
+const localDay = (at: string): string => {
+  const date = new Date(at)
+  const two = (part: number): string => String(part).padStart(2, '0')
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`
+}
+
+/** All uses added up: by day for every project, and by entry for `project`. */
+export function brainStats(home: string, project: string): BrainStats {
+  const days = new Map<string, BrainStats['days'][number]>()
+  const entries = new Map<string, BrainStats['entries'][number]>()
+  for (const use of allUses(home)) {
+    const { agent, action, tokens } = use
+    const day = localDay(use.at)
+    const key = JSON.stringify([day, use.project, agent, action])
+    const row = days.get(key) ?? { day, project: use.project, agent, action, count: 0, tokens: 0 }
+    row.count++
+    row.tokens += tokens
+    days.set(key, row)
+    if (use.project !== project) {
+      continue
+    }
+    for (const ref of use.refs) {
+      // Newest first, so the first time an entry comes up is its last use.
+      const entry = entries.get(ref) ?? { ref, opened: 0, shown: 0, last: use.at }
+      if (action === 'read') {
+        entry.opened++
+      } else if (action !== 'save') {
+        entry.shown++
+      }
+      entries.set(ref, entry)
+    }
+  }
+  return { days: [...days.values()], entries: [...entries.values()] }
 }

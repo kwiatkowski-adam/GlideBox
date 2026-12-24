@@ -10,6 +10,7 @@ import type {
   BrainPage,
   BrainProblem
 } from '../../../shared/glidebox/brain/brain-types'
+import { linkTargets } from '../../../shared/glidebox/brain/brain-links'
 import { BrainIndex, type BrainHit } from './brain-index'
 import { BrainNotes } from './brain-notes'
 import { brainPlace, type BrainPlace } from './brain-place'
@@ -199,30 +200,6 @@ export class Brain {
   close(): void {
     this.index.close()
   }
-}
-
-/** What `[[name]]` means: a ref, a note's id, its file name, a title, or a skill. */
-function linkTargets(
-  items: readonly (BrainItem & { scope: BrainScope })[]
-): (name: string) => string | undefined {
-  const names = new Map<string, string>()
-  for (const { ref, title, kind } of items) {
-    const file = ref.split('#')[0]
-    const bare = file.slice(file.indexOf(':') + 1)
-    for (const name of [
-      file,
-      bare,
-      bare.split('/').at(-1) ?? bare,
-      ...(kind === 'doc' ? [] : [title])
-    ]) {
-      // The first to have a name keeps it, except that notes come before everything.
-      const key = name.toLowerCase().replace(/\.mdx?$/, '')
-      if (!names.has(key) || (kind === 'note' && !names.get(key)?.startsWith('note:'))) {
-        names.set(key, file)
-      }
-    }
-  }
-  return (name) => names.get(name.toLowerCase().replace(/\.mdx?$/, ''))
 }
 
 /** Whether two one-liners say nearly the same: most of the words of both are shared. */

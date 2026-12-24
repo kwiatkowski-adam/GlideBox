@@ -5,6 +5,7 @@ import { isProvenProcessExit } from '../../../../../shared/terminal/pty/lifecycl
 import { RetainedPaneHost } from '../../tab-group/retained-pane/RetainedPaneHost'
 import type { ActivityTerminalPortalTarget } from '../../activity/terminal-portal/activity-terminal-portal'
 import { FileBrowserOr } from '@/glidebox/files/FileBrowser'
+import { BrainTabOr } from '@/glidebox/brain/BrainTabOr'
 import { GitTabOr } from '@/glidebox/git/GitTab'
 import TerminalPane from '../TerminalPane'
 import type { SchedulePanePrewarm } from '@/lib/pane-manager/terminal-rendering/pane-webgl-prewarm'
@@ -118,7 +119,9 @@ export const TerminalOverlaySlot = memo(function TerminalOverlaySlot({
     >
       <FileBrowserOr tabId={terminalTabId} worktreeId={worktreeId} isVisible={isVisible}>
         <GitTabOr tabId={terminalTabId} worktreeId={worktreeId} isVisible={isVisible}>
-          {terminalPane}
+          <BrainTabOr tabId={terminalTabId} worktreeId={worktreeId} isVisible={isVisible}>
+            {terminalPane}
+          </BrainTabOr>
         </GitTabOr>
       </FileBrowserOr>
     </RetainedPaneHost>

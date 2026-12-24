@@ -18,12 +18,21 @@ import { openNewTerminalTabInWorkspace } from '@/store/terminals/tabs/creation/t
 import { fileBrowser } from './files/file-browser-state'
 import { openFileBrowser } from './files/file-browser-tabs'
 import { gitTab } from './git/git-state'
+import { brainIsHere, openBrainTab } from './brain/brain-tabs'
 import { openGitTab, terminalTabKind } from './git/git-tabs'
 import { tabsIn, type Place } from './split-actions'
 
 // Replaces a tab with one of another type, in the same place of the same split.
 
-export type TurnType = 'terminal' | 'agent' | 'browser' | 'files' | 'git' | 'markdown' | 'simulator'
+export type TurnType =
+  | 'terminal'
+  | 'agent'
+  | 'browser'
+  | 'files'
+  | 'git'
+  | 'brain'
+  | 'markdown'
+  | 'simulator'
 
 export const TURN_TYPES: readonly { type: TurnType; label: string }[] = [
   { type: 'terminal', label: 'Terminal' },
@@ -31,6 +40,7 @@ export const TURN_TYPES: readonly { type: TurnType; label: string }[] = [
   { type: 'browser', label: 'Browser' },
   { type: 'files', label: 'File browser' },
   { type: 'git', label: 'Git' },
+  { type: 'brain', label: 'Brain' },
   { type: 'markdown', label: 'Markdown file' },
   { type: 'simulator', label: 'Mobile emulator' }
 ]
@@ -55,6 +65,7 @@ const isType = (worktreeId: string, tab: Tab, type: TurnType): boolean => {
   switch (type) {
     case 'files':
     case 'git':
+    case 'brain':
     case 'terminal':
       return kind === type
     case 'agent':
@@ -73,7 +84,10 @@ export function turnTypes(
   tab: Tab
 ): { type: TurnType; label: string; now: boolean }[] {
   const emulator = useAppStore.getState().settings?.mobileEmulatorEnabled !== false
-  return TURN_TYPES.filter(({ type }) => type !== 'simulator' || emulator).map((row) => ({
+  const offered = TURN_TYPES.filter(
+    ({ type }) => (type !== 'simulator' || emulator) && (type !== 'brain' || brainIsHere())
+  )
+  return offered.map((row) => ({
     ...row,
     now:
       // An open file is an editor too, and can make room for a new note.
@@ -91,7 +105,9 @@ async function folderOf(worktreeId: string, tab: Tab): Promise<string | undefine
     if (kind !== 'terminal') {
       return kind === 'git'
         ? (gitTab(tab.entityId)?.repo ?? undefined)
-        : fileBrowser(tab.entityId)?.folder
+        : kind === 'files'
+          ? fileBrowser(tab.entityId)?.folder
+          : undefined
     }
     const ptyId = state.ptyIdsByTabId[tab.entityId]?.[0]
     return ptyId && (await window.api.pty.getCwd(ptyId).catch(() => undefined))
@@ -114,6 +130,8 @@ async function openIn(place: Place, type: TurnType, folder: string | undefined):
       return openFileBrowser(worktreeId, groupId, { path: folder })
     case 'git':
       return openGitTab(worktreeId, groupId)
+    case 'brain':
+      return openBrainTab(worktreeId, groupId)
     case 'browser':
       return state.openNewBrowserTabInActiveWorkspace(groupId)
     case 'markdown':

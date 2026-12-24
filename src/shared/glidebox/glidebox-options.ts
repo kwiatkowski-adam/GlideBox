@@ -44,6 +44,7 @@ export const GLIDEBOX_TAB_TYPES = [
   ['file', 'File from the file list'],
   ['files', 'File browser'],
   ['git', 'Git'],
+  ['brain', 'Brain'],
   ['simulator', 'Mobile emulator']
 ] as const
 export type GlideboxTabType = (typeof GLIDEBOX_TAB_TYPES)[number][0]
@@ -221,7 +222,8 @@ export const GLIDEBOX_OPTIONS: readonly GlideboxOption[] = [
       ['browser', 'Browser'],
       ['markdown', 'Markdown file'],
       ['files', 'File browser'],
-      ['git', 'Git']
+      ['git', 'Git'],
+      ['brain', 'Brain']
     ],
     fallback: 'auto'
   },

@@ -1,5 +1,6 @@
 import React from 'react'
 import {
+  Brain,
   FilePlus,
   FileText,
   Folder,
@@ -41,6 +42,7 @@ export type TabBarStaticCreateMenuActions = Pick<
   | 'onNewFileTab'
   | 'onNewFileBrowserTab'
   | 'onNewGitTab'
+  | 'onNewBrainTab'
   | 'onOpenFileTab'
 > & {
   /** Which + menu this is; the floating panel leads with Markdown and keeps its own layout. */
@@ -82,6 +84,7 @@ export function TabBarStaticCreateMenu({
     onNewFileTab,
     onNewFileBrowserTab,
     onNewGitTab,
+    onNewBrainTab,
     onOpenFileTab
   } = props
   const pluginNewFiles = usePluginNewFiles()
@@ -152,6 +155,20 @@ export function TabBarStaticCreateMenu({
             run: () => {
               queueNewActiveTerminalFocusAfterNewTabMenuClose()
               onNewGitTab()
+            }
+          }
+        ]
+      : []
+  const brainItems: TabBarCreateRowItem[] =
+    !terminalOnly && onNewBrainTab
+      ? [
+          {
+            id: 'brain',
+            label: 'New Brain Tab',
+            icon: <Brain className={ICON_CLASS} />,
+            run: () => {
+              queueNewActiveTerminalFocusAfterNewTabMenuClose()
+              onNewBrainTab()
             }
           }
         ]
@@ -237,6 +254,7 @@ export function TabBarStaticCreateMenu({
           ...browserItems,
           ...fileBrowserItems,
           ...gitItems,
+          ...brainItems,
           ...markdownItems,
           ...openMarkdownItems,
           ...simulatorItems

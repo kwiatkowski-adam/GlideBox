@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  Brain,
   Columns2,
   FileText,
   Folder,
@@ -18,6 +19,7 @@ import * as Dropdown from '@/components/ui/dropdown-menu'
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { useAppStore } from '@/store/index'
 import type { SplitDirection } from '../../../shared/glidebox/split-layout'
+import { brainIsHere } from './brain/brain-tabs'
 import { hasTerminalPanes, requestPanesToSplits } from './panes-to-splits'
 import { openSplit, tabsIn, type NewSplitContent, type Place } from './split-actions'
 import { canTurn, turnInto, turnTypes } from './turn-into'
@@ -28,6 +30,7 @@ const CONTENT: readonly [NewSplitContent, string, typeof Globe][] = [
   ['browser', 'Browser', Globe],
   ['files', 'File browser', Folder],
   ['git', 'Git', GitBranch],
+  ['brain', 'Brain', Brain],
   ['markdown', 'Markdown file', FileText],
   ['chooser', 'Choose there', LayoutGrid]
 ]
@@ -121,29 +124,31 @@ export function NewTabInSplitMenu({
           New Tab in Split
         </Trigger>
         <Content className="whitespace-nowrap">
-          {CONTENT.map(([content, label, Icon]) => (
-            <Sub key={content}>
-              <Trigger className="[&>svg:last-child]:size-3.5">
-                <Icon className="size-3.5 shrink-0" />
-                {label}
-              </Trigger>
-              <Content>
-                {SIDES.map(([direction, side, Arrow]) => (
-                  <Item
-                    key={direction}
-                    onSelect={() => {
-                      if (place) {
-                        openSplit(place, direction, content)
-                      }
-                    }}
-                  >
-                    <Arrow className="size-3.5 shrink-0" />
-                    {side}
-                  </Item>
-                ))}
-              </Content>
-            </Sub>
-          ))}
+          {CONTENT.filter(([content]) => content !== 'brain' || brainIsHere()).map(
+            ([content, label, Icon]) => (
+              <Sub key={content}>
+                <Trigger className="[&>svg:last-child]:size-3.5">
+                  <Icon className="size-3.5 shrink-0" />
+                  {label}
+                </Trigger>
+                <Content>
+                  {SIDES.map(([direction, side, Arrow]) => (
+                    <Item
+                      key={direction}
+                      onSelect={() => {
+                        if (place) {
+                          openSplit(place, direction, content)
+                        }
+                      }}
+                    >
+                      <Arrow className="size-3.5 shrink-0" />
+                      {side}
+                    </Item>
+                  ))}
+                </Content>
+              </Sub>
+            )
+          )}
         </Content>
       </Sub>
       {place && hasTerminalPanes(place.worktreeId, groupId) ? (

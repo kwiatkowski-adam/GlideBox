@@ -23,6 +23,7 @@ import type {
   BrainOverview,
   BrainPage,
   BrainProblem,
+  BrainStats,
   BrainUse
 } from '../../../shared/glidebox/brain/brain-types'
 import type { GlideboxSnapshot } from '../../../shared/glidebox/glidebox-config'
@@ -107,6 +108,8 @@ const brain = {
   /** What agents got, newest first; of one session when named. */
   uses: (session?: string): Promise<BrainUse[]> =>
     ipcRenderer.invoke('glidebox:brain:uses', session),
+  /** All uses on record added up, by day and by entry. */
+  stats: (cwd: string): Promise<BrainStats> => ipcRenderer.invoke('glidebox:brain:stats', cwd),
   /** Shows a note, or the Brain's folder, in the system's file manager. */
   reveal: (id?: string): Promise<void> => ipcRenderer.invoke('glidebox:brain:reveal', id),
   /** Notes, reviews or uses changed, in this window or anywhere else. */

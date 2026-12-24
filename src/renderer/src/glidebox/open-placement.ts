@@ -16,6 +16,7 @@ const CONTENT: Record<GlideboxTabType, readonly Tab['contentType'][]> = {
   file: ['editor', 'diff'],
   files: ['terminal'],
   git: ['terminal'],
+  brain: ['terminal'],
   simulator: ['simulator']
 }
 
@@ -28,8 +29,8 @@ export function placeNewTab(
   sourceGroupId: string
 ): string {
   const place = glideboxSetting<string>(`open.${type}`)
-  // File browsers and Git tabs are terminal tabs underneath, but never count as one here.
-  const wanted = type === 'files' || type === 'git' ? type : 'terminal'
+  // File browsers, Git tabs and Brain tabs are terminal tabs underneath, but never count as one here.
+  const wanted = type === 'files' || type === 'git' || type === 'brain' ? type : 'terminal'
   const tabs = (state.unifiedTabsByWorktree[worktreeId] ?? []).filter(
     (tab) =>
       tab.contentType !== 'terminal' ||

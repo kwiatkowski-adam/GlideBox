@@ -29,7 +29,8 @@ const RUN: Record<SplitCommand, (direction: SplitDirection) => Run> = {
   newBrowser: (direction) => (place) => openSplit(place, direction, 'browser'),
   newMarkdown: (direction) => (place) => openSplit(place, direction, 'markdown'),
   newFiles: (direction) => (place) => openSplit(place, direction, 'files'),
-  newGit: (direction) => (place) => openSplit(place, direction, 'git')
+  newGit: (direction) => (place) => openSplit(place, direction, 'git'),
+  newBrain: (direction) => (place) => openSplit(place, direction, 'brain')
 }
 
 const ACTIONS: readonly (readonly [SplitActionId, Run])[] = [

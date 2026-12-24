@@ -73,6 +73,21 @@ export type BrainUse = {
   tokens: number
 }
 
+/** Every use the Brain still has on record, added up. */
+export type BrainStats = {
+  /** One row for each day, project, agent and action; `day` is `YYYY-MM-DD` in local time. */
+  days: {
+    day: string
+    project: string
+    agent: string
+    action: BrainUse['action']
+    count: number
+    tokens: number
+  }[]
+  /** What agents in this project opened, or saw in results and hints. */
+  entries: { ref: string; opened: number; shown: number; last: string }[]
+}
+
 export type BrainProblem = {
   kind: 'broken-link' | 'old' | 'twin' | 'evidence-gone' | 'unreadable'
   note: string

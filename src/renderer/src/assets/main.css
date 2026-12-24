@@ -421,6 +421,10 @@
   --chart-3: var(--color-blue-600);
   --chart-4: var(--color-blue-700);
   --chart-5: var(--color-blue-800);
+  /* Kinds of entries in the Brain tab; notes stay neutral. Checked for colour blindness on both backgrounds. */
+  --brain-doc: var(--color-blue-500);
+  --brain-skill: var(--color-orange-600);
+  --brain-memory: var(--color-teal-600);
   --worktree-sidebar: #f5f5f5;
   --worktree-sidebar-foreground: #0a0a0a;
   --worktree-sidebar-accent: #eaeaea;

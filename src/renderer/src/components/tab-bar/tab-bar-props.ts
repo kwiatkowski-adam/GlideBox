@@ -34,6 +34,7 @@ export type TabBarProps = {
   onNewFileTab?: () => void
   onNewFileBrowserTab?: () => void
   onNewGitTab?: () => void
+  onNewBrainTab?: () => void
   onOpenFileTab?: () => void
   onSetCustomTitle: (tabId: string, title: string | null) => void
   onSetTabColor: (tabId: string, color: string | null) => void

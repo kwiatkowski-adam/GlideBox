@@ -5,6 +5,7 @@ import { Fragment, useCallback, useRef, useState } from 'react'
 import { FilePlus, Folder, GitBranch, Globe, Smartphone, TerminalSquare, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { openFileBrowser } from '@/glidebox/files/file-browser-tabs'
+import { brainLanding } from '@/glidebox/brain/brain-tabs'
 import { openGitTab } from '@/glidebox/git/git-tabs'
 import { useAppStore } from '../../../store/index'
 import { useAppStoreEntry } from '@/store/use-app-store-keys'
@@ -161,6 +162,7 @@ export function SplitPaneLanding({
       shortcut: null,
       onSelect: () => openGitTab(worktreeId, groupId)
     },
+    brainLanding(worktreeId, groupId),
     {
       id: 'markdown',
       icon: FilePlus,

@@ -1,6 +1,7 @@
 import React from 'react'
-import { Folder, GitBranch } from 'lucide-react'
+import { Brain, Folder, GitBranch } from 'lucide-react'
 import { isFileBrowserShell } from '../../../../../shared/glidebox/file-browser'
+import { isBrainTabShell } from '../../../../../shared/glidebox/brain/brain-tab'
 import { isGitTabShell } from '../../../../../shared/glidebox/git-tab'
 import { WINDOWS_GIT_BASH_SHELL } from '../../../../../shared/shell/launch/windows-terminal-shell'
 import { useTranslate } from '@/i18n/use-translate'
@@ -127,6 +128,9 @@ export function ShellIcon({
   }
   if (isGitTabShell(shell)) {
     return <GitBranch size={size} aria-hidden />
+  }
+  if (isBrainTabShell(shell)) {
+    return <Brain size={size} aria-hidden />
   }
   const normalized = (shell ?? '').toLowerCase()
   const normalizedName = normalized.replaceAll('\\', '/').split('/').pop()

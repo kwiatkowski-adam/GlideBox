@@ -10,7 +10,8 @@ export const SPLIT_COMMANDS = {
   newBrowser: { title: 'New browser in split', mac: null },
   newMarkdown: { title: 'New markdown file in split', mac: null },
   newFiles: { title: 'New file browser in split', mac: null },
-  newGit: { title: 'New Git tab in split', mac: null }
+  newGit: { title: 'New Git tab in split', mac: null },
+  newBrain: { title: 'New Brain tab in split', mac: null }
 } as const
 export type SplitCommand = keyof typeof SPLIT_COMMANDS
 

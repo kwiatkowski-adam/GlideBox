@@ -10,6 +10,7 @@ export type TabCreateMenuOptionKind =
   | 'new-markdown'
   | 'new-file-browser'
   | 'new-git'
+  | 'new-brain'
   | 'new-simulator'
   | 'new-terminal'
   | 'new-terminal-shell'
@@ -41,6 +42,7 @@ export type TabCreateMenuOptionsContext = {
   hasNewMarkdown: boolean
   hasNewFileBrowser?: boolean
   hasNewGit?: boolean
+  hasNewBrain?: boolean
   hasOpenMarkdown: boolean
   hasSimulator: boolean
   simulatorIsGoTo: boolean
@@ -155,6 +157,15 @@ export function buildTabCreateMenuOptions(
       kind: 'new-git',
       label: 'New Git Tab',
       keywords: ['git', 'github', 'lazygit', 'repos', 'commit', 'push', 'pull', 'branches']
+    })
+  }
+
+  if (context.hasNewBrain) {
+    options.push({
+      id: 'new-brain',
+      kind: 'new-brain',
+      label: 'New Brain Tab',
+      keywords: ['brain', 'notes', 'memory', 'memories', 'skills', 'knowledge', 'graph', 'review']
     })
   }
 

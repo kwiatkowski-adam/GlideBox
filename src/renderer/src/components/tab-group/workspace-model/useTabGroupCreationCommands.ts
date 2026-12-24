@@ -1,4 +1,5 @@
 import { openFileBrowser } from '@/glidebox/files/file-browser-tabs'
+import { brainIsHere, openBrainTab } from '@/glidebox/brain/brain-tabs'
 import { openGitTab } from '@/glidebox/git/git-tabs'
 import { toast } from 'sonner'
 import { placeNewTab } from '@/glidebox/open-placement'
@@ -117,6 +118,7 @@ export function useTabGroupCreationCommands({
     },
     newFileBrowserTab: () => openFileBrowser(worktreeId, placed('files')),
     newGitTab: () => openGitTab(worktreeId, placed('git')),
+    newBrainTab: brainIsHere() ? () => openBrainTab(worktreeId, placed('brain')) : undefined,
     newTerminalTab: () => {
       void openNewTerminalTabInWorkspace(useAppStore.getState, worktreeId, placed('terminal'))
     },
