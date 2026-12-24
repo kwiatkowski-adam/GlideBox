@@ -41,6 +41,7 @@ export const BRAIN_COMMAND_SPECS: CommandSpec[] = [
       'from-outside',
       'anyway'
     ],
+    booleanFlags: ['for-every-project', 'from-outside', 'anyway'],
     notes: [
       HERE,
       'A project note works at once. --for-every-project asks a person to share it; --from-outside holds it back until a person accepts it.'
@@ -54,6 +55,7 @@ export const BRAIN_COMMAND_SPECS: CommandSpec[] = [
     summary: 'List the notes that wait for a person, or decide on one',
     usage: 'orca brain review [<note> --accept|--share|--decline] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'name', 'accept', 'share', 'decline'],
+    booleanFlags: ['accept', 'share', 'decline'],
     positionalArgs: ['name'],
     notes: ['--accept lets agents read it in its project, --share in every project.'],
     examples: [
