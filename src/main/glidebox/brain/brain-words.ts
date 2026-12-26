@@ -50,6 +50,8 @@ const FULL_WEIGHT = Math.log(99.5 / 1.5)
 
 export const roughTokens = (text: string): number => Math.ceil(text.length / 4)
 
+const MAX_HEADING = 500
+
 export type DocSection = { slug: string; title: string; text: string }
 
 /** A document's parts by its headings, so an agent opens the one it needs. */
@@ -61,7 +63,11 @@ export function docSections(text: string): DocSection[] {
     if (mark) {
       fence = fence === null ? mark : mark.startsWith(fence) ? null : fence
     }
-    const heading = fence === null ? /^#{1,3}\s+(.+?)\s*#*$/.exec(line)?.[1] : undefined
+    // The pattern's time grows with the square of the line, so a crafted long one would freeze the app.
+    const heading =
+      fence === null && line.length <= MAX_HEADING
+        ? /^#{1,3}\s+(.+?)\s*#*$/.exec(line)?.[1]
+        : undefined
     if (heading) {
       parts.push({ title: heading, lines: [line] })
     } else {

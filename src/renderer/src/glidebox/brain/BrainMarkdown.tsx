@@ -4,7 +4,8 @@ import type { CommentMarkdownExtension } from '@/components/comment-markdown/Com
 import { CommentMarkdownAsync } from '@/components/comment-markdown/comment-markdown-lazy'
 
 const LINK = '#brain='
-const BRACKETS = /\[\[([^\]|#\n]+)(?:#[^\]|\n]*)?(?:\|([^\]\n]*))?\]\]/g
+// As in brainLinks: no part takes a `[`, or a line of many brackets takes minutes.
+const BRACKETS = /\[\[([^[\]|#\n]+)(?:#[^[\]|\n]*)?(?:\|([^[\]\n]*))?\]\]/g
 
 type Node = { type: string; value?: string; url?: string; children?: Node[] }
 

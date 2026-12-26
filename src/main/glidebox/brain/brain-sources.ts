@@ -1,5 +1,5 @@
 // Everything an agent in a place can know, read where it is: never copied, moved or edited.
-import { readdir, stat } from 'node:fs/promises'
+import { lstat, readdir, realpath, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, join, parse, relative, sep } from 'node:path'
 import { runProcess } from '@orca/process-host'
@@ -36,6 +36,14 @@ type Found = Omit<BrainSource, 'stamp'>
 
 async function stamped(found: Found, maxBytes = Infinity): Promise<BrainSource[]> {
   try {
+    // A repo can hold a link that is named like a doc or skill and leads to a private file. Agents open
+    // entries without asking, so a doc is never a link, and whatever a link leads to is markdown too.
+    if (
+      (found.kind === 'doc' && (await lstat(found.path)).isSymbolicLink()) ||
+      !DOC.test(await realpath(found.path))
+    ) {
+      return []
+    }
     const { mtimeMs, size } = await stat(found.path)
     return size > maxBytes
       ? []

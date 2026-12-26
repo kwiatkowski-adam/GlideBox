@@ -7,12 +7,17 @@ import {
   readFileSync,
   renameSync,
   rmSync,
+  symlinkSync,
   writeFileSync
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { formatBrainNote, parseBrainNote } from '../../../shared/glidebox/brain/brain-note'
+import {
+  brainLinks,
+  formatBrainNote,
+  parseBrainNote
+} from '../../../shared/glidebox/brain/brain-note'
 import type { BrainNoteDraft } from '../../../shared/glidebox/brain/brain-types'
 import { Brain } from './brain'
 import { brainChanges } from './brain-history'
@@ -21,6 +26,7 @@ import { brainPlace } from './brain-place'
 import { chooseServers } from './brain-servers'
 import { errorFingerprint } from './brain-stuck'
 import { transcriptFacts } from './brain-transcripts'
+import { docSections } from './brain-words'
 
 let folder: string
 let repo: string
@@ -292,4 +298,37 @@ it('gives a Bot no way to leave a summary, and leaves out only servers the launc
   expect(JSON.stringify(chat.hooks)).toContain('compact_summary')
   expect(JSON.stringify(bot.hooks)).not.toMatch(/compact_summary|transcript_path/)
   expect(chat.deniedMcpServers).toEqual([{ serverName: 'mail' }])
+})
+
+it.skipIf(process.platform === 'win32')(
+  'never follows a link in a repo to a private file',
+  async () => {
+    const secret = join(folder, 'credentials')
+    writeFileSync(secret, 'hunter2 everywhere')
+    writeFileSync(join(folder, 'private.md'), 'hunter2 everywhere')
+    mkdirSync(join(repo, '.claude', 'skills', 'setup'), { recursive: true })
+    writeFileSync(join(repo, 'real.md'), 'hunter2 is a word in this doc')
+    symlinkSync(secret, join(repo, 'setup.md'))
+    symlinkSync(join(folder, 'private.md'), join(repo, 'more.md'))
+    symlinkSync(secret, join(repo, '.claude', 'skills', 'setup', 'SKILL.md'))
+    const refs = (await brain.items(repo)).map((item) => item.ref)
+    expect(refs).toContain('doc:real.md')
+    expect(refs.filter((ref) => /setup|more/.test(ref))).toEqual([])
+    await expect(brain.read(repo, 'doc:setup.md')).rejects.toThrow('Nothing here')
+  }
+)
+
+it('reads a crafted line without freezing', () => {
+  const long = 200_000
+  const start = performance.now()
+  expect(brainLinks(`${'['.repeat(long)}\n${'[[a#'.repeat(long)}\n${'[[a|'.repeat(long)}`)).toEqual(
+    []
+  )
+  expect(docSections(`# a${' '.repeat(long)}x\n# ${'#'.repeat(long)}x`)).toHaveLength(1)
+  expect(performance.now() - start).toBeLessThan(2_000)
+  expect(brainLinks('[[a#b|c]] and [[d]]')).toEqual(['a', 'd'])
+  expect(docSections('# One #\ntext\n## Two\ntext').map(({ title }) => title)).toEqual([
+    'One',
+    'Two'
+  ])
 })

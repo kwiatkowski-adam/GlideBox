@@ -79,7 +79,8 @@ export function formatBrainNote(note: BrainNote): string {
 /** The targets of `[[links]]`, without aliases, headings, or anything inside code. */
 export function brainLinks(body: string): string[] {
   const prose = body.replace(/```[\s\S]*?(?:```|$)|`[^`\n]*`/g, '')
-  const targets = [...prose.matchAll(/\[\[([^\]|#\n]+)(?:#[^\]|\n]*)?(?:\|[^\]\n]*)?\]\]/g)]
+  // No part takes a `[`: otherwise a line of many brackets takes minutes.
+  const targets = [...prose.matchAll(/\[\[([^[\]|#\n]+)(?:#[^[\]|\n]*)?(?:\|[^[\]\n]*)?\]\]/g)]
   return [...new Set(targets.map((match) => match[1].trim()).filter(Boolean))]
 }
 

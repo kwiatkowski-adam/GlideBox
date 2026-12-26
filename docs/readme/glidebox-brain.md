@@ -1,6 +1,6 @@
 # GlideBox Brain, explained
 
-State: 2026-12-25, in GlideBox Dev.
+State: 2026-12-26.
 
 ## What it is
 
@@ -12,7 +12,7 @@ It is **off** until you turn it on.
 
 ## Turn it on
 
-1. GlideBox Dev → Settings → **Layout & Look** → group **Brain** → "Give agents the Brain".
+1. Settings → **Layout & Look** → group **Brain** → "Give agents the Brain".
 2. Start a new chat or terminal. Sessions that already run don't get it.
 3. Open the Brain tab from the menu where you open Files and Git.
 
@@ -43,14 +43,14 @@ It is **off** until you turn it on.
 
 ## What you decide
 
-| Case                                                        | What happens                                                            |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------- |
-| A note for one project                                      | Works at once                                                           |
-| A note meant for **every** project                          | Works in its own project. You decide about the rest under **Review**    |
-| A note or summary with content from the web or another tool | No agent can read it until you accept it                                |
-| A note whose file has changed                               | Agents see "may be outdated". You click "Still true", edit or delete it |
-| A note shown 8 times and never opened                       | It is no longer suggested. Search still finds it                        |
-| A tool server that a project loads and never uses           | The Overview names it. You choose "Leave out here" or "Keep"            |
+| Case                                                                                          | What happens                                                            |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| A note for one project                                                                        | Works at once                                                           |
+| A note meant for **every** project                                                            | Works in its own project. You decide about the rest under **Review**    |
+| A summary, or a note saved in the same turn, with content from the web or another tool server | No agent can read it until you accept it                                |
+| A note whose file has changed                                                                 | Agents see "may be outdated". You click "Still true", edit or delete it |
+| A note shown 8 times and never opened                                                         | It is no longer suggested. Search still finds it                        |
+| A tool server that a project loads and never uses                                             | The Overview names it. You choose "Leave out here" or "Keep"            |
 
 **Undo:** every change to a note can be undone. A deleted summary of earlier work is gone for good.
 
@@ -65,7 +65,7 @@ It is **off** until you turn it on.
 
 ## Your data
 
-- Everything lies in `~/.glidebox-dev/brain/` as plain markdown. GlideBox itself will use `~/.glidebox/brain/`. **The two don't share notes.**
+- Everything lies in `~/.glidebox/brain/` as plain markdown.
 - There is no account and no upload. But what an agent opens goes to that agent's AI provider, like any file it reads.
 - Your prompts and error texts are never recorded. The agents' searches are, for 3 months.
 - Known kinds of passwords and keys are removed before a note is saved. That filter can miss one, so don't rely on it.
@@ -99,12 +99,13 @@ Your own Claude settings win. If you set a compact size, or start Claude with yo
 
 - **It starts empty.** With fewer than three entries it gives no hints. It gets better as notes collect.
 - **Hints compare words.** Prompts in other languages rarely get one when your skills are in English. Search still works, because agents search in English.
+- **The check for outside content has gaps.** It sees Claude Code's web tools and other tool servers, not what a shell command downloads, and it starts over with each prompt. Other agents have to say so themselves.
 - **Notes can be wrong.** Agents are told to treat them as information, not orders. A look into Review now and then is enough.
 - **Every teammate has their own Brain.** Nothing is shared between computers yet.
 
 ## On the command line
 
-In a terminal inside **GlideBox Dev** (the normal GlideBox has no Brain yet):
+In a terminal inside GlideBox:
 
 ```
 orca brain search "how do we release"

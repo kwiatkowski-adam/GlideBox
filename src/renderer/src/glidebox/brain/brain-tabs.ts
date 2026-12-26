@@ -7,7 +7,7 @@ import { reportFailure } from '../files/file-browser-tabs'
 import { brainTab, showSession } from './brain-state'
 
 /** The web client has no Brain to show. */
-export const brainIsHere = (): boolean => window.api.glidebox?.brain !== undefined
+export const brainIsHere = (): boolean => window.api?.glidebox?.brain !== undefined
 
 /** What an empty split offers, where there is a Brain. */
 export const brainLanding = (worktreeId: string, groupId: string) =>
