@@ -86,6 +86,18 @@ The split of an agent lights up. The gradient means it finished, yellow means it
 <tr>
 <td width="42%" valign="middle">
 
+### The Brain, a memory your agents share
+
+Agents look up the skill, note or project doc that fits, open only that, and save what they learn for the next one. In the Brain tab you search all of it, edit notes, undo any change to them, or see how they connect.<br><br>Notes are plain files on your Mac. It is off until you turn it on in **Settings > Layout & Look**. [How it works](docs/readme/glidebox-brain.md)
+
+</td>
+<td width="58%">
+  <picture><source srcset="docs/assets/glidebox/brain.webp" type="image/webp"><img src="docs/assets/glidebox/brain.poster.jpg" alt="A search in the Brain finds a note Claude saved about the checkout tests, then the graph shows how all notes connect" width="100%" /></picture>
+</td>
+</tr>
+<tr>
+<td width="42%" valign="middle">
+
 ### File browser
 
 Browse in a list, in columns or in a gallery, with previews of code, markdown, pictures, video and PDF. Press <kbd>/</kbd> to search, in the folders below too. Works fully by keyboard or fully by mouse.

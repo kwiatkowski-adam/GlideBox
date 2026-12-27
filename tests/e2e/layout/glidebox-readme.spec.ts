@@ -12,6 +12,7 @@ import { test } from '../desktop/electron-fixtures/orca-app'
 import { waitForActiveWorktree, waitForSessionReady } from '../desktop/renderer-probes/store'
 import { waitForActivePaneHookDescriptor } from '../terminal/input/terminal-active-pane'
 import { waitForActiveTerminalManager } from '../terminal/layout/terminal-pane-operations'
+import { firstNote, makeNotes, makeSkills } from './glidebox-brain-samples'
 import { git, makeGh, makeRepos } from './glidebox-git-samples'
 
 const OUT = process.env.GLIDEBOX_README
@@ -90,6 +91,10 @@ async function stage(page: Page, app: ElectronApplication): Promise<void> {
       characterData: true,
       subtree: true
     })
+    // The app's own announcements would cover the scene.
+    const quiet = document.createElement('style')
+    quiet.textContent = '[role="complementary"] { display: none }'
+    document.head.append(quiet)
     // Screenshots have no pointer, so draw one that follows the mouse.
     const dot = document.createElement('div')
     dot.style.cssText =
@@ -500,5 +505,55 @@ test('git', async ({ orcaPage: page, electronApp }) => {
     await press(tab.getByRole('button', { name: 'Push 2' }).first())
     await expect(tab.getByRole('button', { name: /^Push/ })).toHaveCount(0, { timeout: 15_000 })
     await pause(page, 2000)
+  })
+})
+
+test('brain', async ({ orcaPage: page, electronApp }) => {
+  await stage(page, electronApp)
+  const home = await electronApp.evaluate(() => process.env.HOME!)
+  makeSkills(home)
+  await configure(page, { 'brain.on': true })
+  await page.evaluate(async (note) => {
+    const state = window.__store!.getState()
+    const { path: cwd } = Object.values(state.worktreesByRepo)
+      .flat()
+      .find(({ id }) => id === state.activeWorktreeId)!
+    await window.api.glidebox!.brain.save(cwd, note)
+  }, firstNote)
+  makeNotes(home)
+  await pause(page, 6000) // the Brain looks at its files again after five seconds
+  await say(page, 'agent', AGENT)
+  await page.getByRole('button', { name: 'New tab', exact: true }).first().click()
+  await pause(page, 600) // the menu slides in
+  await page
+    .getByRole('button', { name: 'New Brain Tab' })
+    .or(page.getByRole('menuitem', { name: 'New Brain Tab' }))
+    .first()
+    .click()
+  const tab = page.locator('[data-glidebox-brain]').filter({ visible: true })
+  await expect(tab).toBeFocused()
+  await page.keyboard.press('2')
+  await expect(tab.getByText('Basket survives sign-in')).toBeVisible()
+  await expect(tab.getByRole('radio', { name: /^Skills [1-9]/ })).toBeVisible({ timeout: 30_000 })
+  await pause(page, 1200)
+
+  await film(page, 'brain', async () => {
+    await pause(page, 1300)
+    await page.keyboard.press('/')
+    await page.keyboard.type('checkout', { delay: 110 })
+    const found = tab.locator('.gbb-main [data-ref]', { hasText: 'Checkout tests need' })
+    await expect(found).toBeVisible()
+    await pause(page, 900)
+    const { x, y } = await centre(found)
+    await glide(page, x, y)
+    await found.click()
+    await expect(tab.getByRole('article', { name: 'Entry' })).toContainText('fake bank')
+    await pause(page, 2400)
+    await page.keyboard.press('4')
+    await pause(page, 2400)
+    await page.keyboard.press('Escape')
+    await pause(page, 500)
+    await page.keyboard.press('Escape')
+    await pause(page, 2800)
   })
 })
