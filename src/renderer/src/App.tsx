@@ -51,6 +51,7 @@ import { SpaceWindowStatePublisher } from './components/workspace-space/SpaceWin
 import { PlainSshTerminalPanels } from './components/plain-ssh-terminal/PlainSshTerminalPanels'
 import { PluginShotReplayMount } from './components/plugins/view/PluginShotReplayMount'
 import { FileActionsMenuHost } from './glidebox/files/FileActionsMenuHost'
+import { ShortcutHintHost } from './glidebox/ShortcutHintHost'
 import { TurnIntoPickerHost } from './glidebox/TurnIntoPicker'
 import { AddToChatPointMenuHost } from './components/native-chat/selection-quotes/AddToChatPointMenuHost'
 import { installActiveWorktreeRemovalSuccessor } from './lib/workspace/activation/active-worktree-removal-successor'
@@ -189,6 +190,7 @@ function App(): React.JSX.Element {
               <AddToChatPointMenuHost />
               <FileActionsMenuHost />
               <TurnIntoPickerHost />
+              <ShortcutHintHost />
               <LinkRoutingPreferenceDialogProvider>
                 <AppBackgroundServices />
                 {showsDockBadge && (

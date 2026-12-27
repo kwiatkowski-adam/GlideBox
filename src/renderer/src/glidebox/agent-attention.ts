@@ -9,8 +9,8 @@ import { chatPaneAddressTabId } from '../../../shared/agent-session/view/chat-pa
 import { isStructuredTab } from '../../../shared/agent-session/view/structured-agent-session-tab'
 import type { AgentStatusEntry } from '../../../shared/agent-status/contracts/agent-status-types'
 import type { AgentNeed } from '../../../shared/glidebox/attention-options'
-import type { Tab } from '../../../shared/workspace-layout/tab-groups/tab-types'
-import { glideboxSetting } from './glidebox-store'
+import type { Tab, TabGroup } from '../../../shared/workspace-layout/tab-groups/tab-types'
+import { glideboxSetting, useGlideboxSetting } from './glidebox-store'
 
 /** Agents that want the person, by pane key. Orca's own unread marks do not fit here: they clear
  *  as soon as a split is on screen, and a ring is for a split that is visible but not looked at. */
@@ -30,47 +30,64 @@ export function readAgentNeed(entry: AgentStatusEntry): { need: AgentNeed | null
   return { need: null, turn: 'working' }
 }
 
-/** The pane-key prefixes of the agents in one split. */
-function agentTabsIn(groupId: string, tabs: readonly Tab[] | undefined): Set<string> {
-  return new Set(
-    (tabs ?? [])
-      .filter((tab) => tab.groupId === groupId)
-      .map((tab) => (isStructuredTab(tab) ? chatPaneAddressTabId(tab.entityId) : tab.entityId))
-  )
-}
+/** The pane-key prefix of the agents in a tab. */
+const agentTabId = (tab: Tab): string =>
+  isStructuredTab(tab) ? chatPaneAddressTabId(tab.entityId) : tab.entityId
 
-export function needInSplit(
+/** What the agents in these tabs want most. */
+export function needIn(
   needs: Record<string, AgentNeed>,
-  groupId: string,
-  tabs: readonly Tab[] | undefined
+  agentTabIds: readonly string[]
 ): AgentNeed | null {
-  const keys = Object.keys(needs)
-  if (keys.length === 0) {
-    return null
-  }
-  const agents = agentTabsIn(groupId, tabs)
-  const here = keys.filter((key) => agents.has(paneKeyTabId(key) ?? '')).map((key) => needs[key])
+  const here = Object.keys(needs)
+    .filter((key) => agentTabIds.includes(paneKeyTabId(key) ?? ''))
+    .map((key) => needs[key])
   return here.includes('input') ? 'input' : (here[0] ?? null)
 }
 
-function agentsInFocusedSplit(): Set<string> {
+/** The agents of a split: in the tab on screen, and in the tabs behind it. */
+export function agentTabsIn(
+  group: Pick<TabGroup, 'id' | 'activeTabId'> | undefined,
+  tabs: readonly Tab[] | undefined
+): { shown: string[]; hidden: string[] } {
+  const own = (tabs ?? []).filter((tab) => tab.groupId === group?.id)
+  const isShown = (tab: Tab): boolean => tab.id === group?.activeTabId
+  return {
+    shown: own.filter(isShown).map(agentTabId),
+    hidden: own.filter((tab) => !isShown(tab)).map(agentTabId)
+  }
+}
+
+/** What tabs behind another one light up for, as far as the settings want it. */
+export function useHiddenNeed(agentTabIds: readonly string[]): AgentNeed | undefined {
+  const show = useGlideboxSetting<string>('attention.show')
+  return useAgentNeeds((needs) => {
+    const need = needIn(needs, agentTabIds)
+    return need && (show === 'both' || show === need) ? need : undefined
+  })
+}
+
+function agentsOnFocusedTab(): string[] {
   const state = useAppStore.getState()
   const worktreeId = state.activeWorktreeId
   if (state.activeView !== 'terminal' || !worktreeId) {
-    return new Set()
+    return []
   }
-  const groupId =
-    state.activeGroupIdByWorktree[worktreeId] ?? state.groupsByWorktree[worktreeId]?.[0]?.id
-  return groupId ? agentTabsIn(groupId, state.unifiedTabsByWorktree[worktreeId]) : new Set()
+  const groups = state.groupsByWorktree[worktreeId]
+  const focused = state.activeGroupIdByWorktree[worktreeId]
+  return agentTabsIn(
+    groups?.find((group) => group.id === focused) ?? groups?.[0],
+    state.unifiedTabsByWorktree[worktreeId]
+  ).shown
 }
 
-export function markFocusedSplitSeen(): void {
+export function markFocusedTabSeen(): void {
   const needs = Object.entries(useAgentNeeds.getState())
   if (needs.length === 0) {
     return
   }
-  const seen = agentsInFocusedSplit()
-  const left = needs.filter(([key]) => !seen.has(paneKeyTabId(key) ?? ''))
+  const seen = agentsOnFocusedTab()
+  const left = needs.filter(([key]) => !seen.includes(paneKeyTabId(key) ?? ''))
   if (left.length < needs.length) {
     useAgentNeeds.setState(Object.fromEntries(left), true)
   }
@@ -84,13 +101,13 @@ export function followAgentNeeds(): () => void {
     const state = useAppStore.getState()
     const before = useAgentNeeds.getState()
     const needs = { ...before }
-    let watched: Set<string> | undefined
+    let watched: string[] | undefined
     const isWatched = (paneKey: string): boolean => {
       watched ??=
         isOrcaWindowForegroundFocused() && !glideboxSetting<boolean>('attention.focused')
-          ? agentsInFocusedSplit()
-          : new Set()
-      return watched.has(paneKeyTabId(paneKey) ?? '')
+          ? agentsOnFocusedTab()
+          : []
+      return watched.includes(paneKeyTabId(paneKey) ?? '')
     }
     for (const [paneKey, entry] of state.agentStatusByPaneKey.entries()) {
       // A row restored at launch says nothing until its host confirms it.
@@ -136,16 +153,16 @@ export function followAgentNeeds(): () => void {
 
   const onKey = (event: KeyboardEvent): void => {
     if (!['Meta', 'Control', 'Alt', 'Shift'].includes(event.key)) {
-      markFocusedSplitSeen()
+      markFocusedTabSeen()
     }
   }
   const onPointer = (event: PointerEvent): void => {
-    // A click that moves to another split is noticed by AttentionRing instead.
+    // A click that moves to another split or tab is noticed by AttentionRing instead.
     if (
       event.target instanceof Element &&
       event.target.closest('[data-split-tree], [data-retained-pane-host]')
     ) {
-      markFocusedSplitSeen()
+      markFocusedTabSeen()
     }
   }
   read()
