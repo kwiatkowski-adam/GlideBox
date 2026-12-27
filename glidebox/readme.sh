@@ -1,4 +1,5 @@
 #!/bin/zsh
+# The README now shows the clips of glidebox.app (site-film.sh) as WebP. Running this puts the older films back.
 # Films the README features in the real app and writes docs/assets/glidebox/<feature>.webp. Needs img2webp and ffmpeg.
 # `-g git` films only the tests with that name. GLIDEBOX_README_SAMPLES=<folder> fills the file browser; SKIP_BUILD=1 reuses the last test build.
 cd "${0:A:h:h}" || exit 1

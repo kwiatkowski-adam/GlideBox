@@ -6,7 +6,7 @@ cd "${0:A:h:h}" || exit 1
 out="${1:-dist}"
 app=GlideBox config=config/electron-builder.config.cjs
 [[ "$(git remote get-url origin)" == *GlideBox-Dev* ]] && app="GlideBox Dev" config=glidebox/dev.config.cjs
-source ~/.glidebox/toolchain/activate.sh
+[[ -f ~/.glidebox/toolchain/activate.sh ]] && source ~/.glidebox/toolchain/activate.sh
 for name in ${(k)parameters[(I)ORCA_*]}; do unset "$name"; done
 export ORCA_BACKGROUND_LAUNCH=1
 pnpm run build:desktop:assets || exit 2
