@@ -6,7 +6,7 @@ Found a security problem? Do not open a public issue. Follow [SECURITY.md](SECUR
 
 ## Setup
 
-macOS with Apple silicon, Node 24, pnpm, Bun, Rust and the Xcode command line tools. Then follow [Install](../README.md#install) in the README.
+A Mac with Apple silicon. Clone the repo and follow **Build it by hand, with your own tools** under [Install](../README.md#install) in the README. If you ran the one-line install before, the scripts in `glidebox/` find its tools by themselves.
 
 ## GlideBox Dev
 

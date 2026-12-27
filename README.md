@@ -5,147 +5,240 @@
   </picture>
 </h1>
 
-<p align="center"><b>One workspace. Your terms.</b></p>
+<p align="center">
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/glidebox/hero.poster.jpg"><img src="docs/assets/glidebox/hero.webp" alt="One workspace. Your terms. Shortcuts, a terminal, an agent, a browser and files in splits that keep rearranging" width="100%"></picture>
+</p>
 
 <p align="center">
   Agents, terminals, files, browsers and git side by side in one app.<br />
-  Code and create with AI in the same place, and change the layout, the colours and the shortcuts until it fits how you work.
+  Arrange it, restyle it and make it yours.
 </p>
 
 <p align="center">
-  <a href="https://glidebox.app">Website</a> &nbsp;·&nbsp; <a href="#what-glidebox-adds">Features</a> &nbsp;·&nbsp; <a href="#install">Install</a> &nbsp;·&nbsp; <a href="#make-it-yours">Make it yours</a> &nbsp;·&nbsp; <a href="#shortcuts">Shortcuts</a> &nbsp;·&nbsp; <a href="https://glidebox.app/docs">Docs</a> &nbsp;·&nbsp; <a href="https://glidebox.app/changelog">Changelog</a>
+  <a href="#install"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/glidebox/readme/b-get-dark.svg"><img src="docs/assets/glidebox/readme/b-get-light.svg" alt="Get it for Mac" height="44"></picture></a>&nbsp;
+  <a href="#install-with-an-agent"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/glidebox/readme/b-agent-dark.svg"><img src="docs/assets/glidebox/readme/b-agent-light.svg" alt="Install with an agent" height="44"></picture></a>&nbsp;
+  <a href="https://glidebox.app"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/glidebox/readme/b-site-dark.svg"><img src="docs/assets/glidebox/readme/b-site-light.svg" alt="glidebox.app" height="44"></picture></a>&nbsp;
+  <a href="https://glidebox.app/docs"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/glidebox/readme/b-docs-dark.svg"><img src="docs/assets/glidebox/readme/b-docs-light.svg" alt="Docs" height="44"></picture></a>
 </p>
 
 <p align="center">
-  <img src="docs/assets/glidebox/hero.webp" alt="GlideBox: shortcuts, a terminal, an agent, a browser and files in splits that keep rearranging" width="100%" />
+  <a href="#features">Features</a> &nbsp;·&nbsp; <a href="#agents">Agents</a> &nbsp;·&nbsp; <a href="#make-it-yours">Make it yours</a> &nbsp;·&nbsp; <a href="#shortcuts">Shortcuts</a> &nbsp;·&nbsp; <a href="https://glidebox.app/changelog">Changelog</a>
 </p>
 
-## What GlideBox adds
+<a id="install"></a>
 
-<table>
-<tr>
-<td width="42%" valign="middle">
+<h2><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/glidebox/readme/h-install-dark.svg"><img src="docs/assets/glidebox/readme/h-install-light.svg" alt="Install" height="34"></picture></h2>
+
+For Macs with Apple silicon (M1 or newer). There is no download yet, so your Mac builds the app itself. You need no other tools and no experience: pick one of the two ways, copy the box with the button in its corner, and paste it.
+
+<img src="docs/assets/glidebox/readme/tab-terminal.svg" alt="Way 1: Terminal" height="40">
+
+Open **Terminal** (<kbd>⌘ Space</kbd>, type `Terminal`, <kbd>return</kbd>), paste this line and press <kbd>return</kbd>.
+
+```sh
+/bin/zsh -c "$(curl -fsSL https://raw.githubusercontent.com/kwiatkowski-adam/GlideBox/main/glidebox/setup.sh)"
+```
+
+It took 13 minutes on an M2 Max; a slower Mac or network needs longer. Leave the lid open meanwhile. When it is done, GlideBox opens from your Applications folder. If a window asks to install Apple's command line tools, click **Install**; the rest continues by itself.
+
+<a id="install-with-an-agent"></a>
+
+<img src="docs/assets/glidebox/readme/tab-agent.svg" alt="Way 2: Claude, Codex or another agent" height="40">
+
+Paste this into Claude Code, Codex or any agent that can run commands on your Mac. It downloads, builds and checks everything, and sorts out what goes wrong.
+
+```text
+Install GlideBox on this Mac for me. It is an open source app:
+https://github.com/kwiatkowski-adam/GlideBox
+
+1. Read this script and tell me in two sentences what it does:
+   https://raw.githubusercontent.com/kwiatkowski-adam/GlideBox/main/glidebox/setup.sh
+2. Check that this Mac has Apple silicon and 10 GB of free space,
+   and that GlideBox is not open.
+3. Run this in the background, because it can take longer than your
+   command time limit, and follow ~/.glidebox/setup.log until it ends:
+   /bin/zsh -c "$(curl -fsSL https://raw.githubusercontent.com/kwiatkowski-adam/GlideBox/main/glidebox/setup.sh)"
+   If a window asks to install Apple's command line tools, tell me to
+   click Install, and wait.
+4. If a step fails, read the log, fix the cause and run the command again.
+   Do not use sudo. Do not change my shell files, Homebrew, Node or Rust.
+   Ask me before you touch anything outside ~/.glidebox and /Applications.
+5. Check that /Applications/GlideBox.app exists and opens, then tell me
+   it is ready.
+```
+
+**To update,** quit GlideBox and paste the same line or prompt again.
+
+<details>
+<summary><b>What the line installs, and how to remove it</b></summary>
+
+<br>
+
+[`glidebox/setup.sh`](glidebox/setup.sh) does this, in this order. It never asks for your password, and checks the Node and Rust downloads against their published checksums.
+
+| Step | What                                                    | Where                        |
+| ---- | ------------------------------------------------------- | ---------------------------- |
+| 1    | Apple's command line tools, if they are missing         | macOS installs them          |
+| 2    | Node 24, Rust and pnpm, apart from any you already have | `~/.glidebox/toolchain`      |
+| 3    | GlideBox's source and its packages                      | `~/.glidebox/source`         |
+| 4    | The finished app                                        | `/Applications/GlideBox.app` |
+
+This frees about 3 GB after installing. The next update downloads it again:
+
+```sh
+rm -rf ~/.glidebox/toolchain ~/.glidebox/source
+```
+
+pnpm keeps another 4 GB of downloaded packages in `~/Library/pnpm`. Delete that too if you do not use pnpm for anything else.
+
+To remove GlideBox, also drag the app to the Trash. Your settings stay in `~/.glidebox` and `~/Library/Application Support/glidebox` until you delete them.
+
+</details>
+
+<details>
+<summary><b>Build it by hand, with your own tools</b></summary>
+
+<br>
+
+| You need                   | Get it with                                                       |
+| -------------------------- | ----------------------------------------------------------------- |
+| Apple's command line tools | `xcode-select --install`                                          |
+| Node 24                    | the installer from [nodejs.org](https://nodejs.org/en/download)   |
+| pnpm                       | `npm install -g pnpm`                                             |
+| Rust, through rustup       | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh` |
+
+Then open a new Terminal window and paste all of this:
+
+```sh
+git clone --depth 1 https://github.com/kwiatkowski-adam/GlideBox.git && cd GlideBox &&
+pnpm install --frozen-lockfile &&
+pnpm -C mobile install --frozen-lockfile &&
+pnpm run build:native &&
+glidebox/install.sh
+```
+
+</details>
+
+<details>
+<summary><b>It stopped, or something looks wrong</b></summary>
+
+<br>
+
+- **Run the same line again first.** It keeps the tools it already has. Closing the lid or losing the network stops a build.
+- **"GlideBox is open."** Quit it with <kbd>⌘ Q</kbd>, then paste the line again.
+- **Command line tools too old.** Update them in **System Settings > General > Software Update**.
+- **Anything else.** The full output is in `~/.glidebox/setup.log`. Give it to your agent, or [open an issue](https://github.com/kwiatkowski-adam/GlideBox/issues) with its last lines.
+- **macOS asks for permissions again after an update.** The app is signed only for the Mac that built it, so this is expected.
+
+</details>
+
+GlideBox sends no usage data and does not update itself. It keeps its own settings, so it can run next to Orca. Windows and Linux are untested.
+
+<a id="features"></a>
+
+<h2><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/glidebox/readme/h-film-dark.svg"><img src="docs/assets/glidebox/readme/h-film-light.svg" alt="Filmed in the real app." height="34"></picture></h2>
+
+No mockups. Every clip is the real app, with the waits cut.
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/glidebox/every-tab.poster.jpg"><img src="docs/assets/glidebox/every-tab.webp" alt="Four tabs in one split become four splits by keyboard, then a divider is dragged and everything follows" width="100%"></picture>
 
 ### Every tab, any split
 
-Terminals, agents, browsers, files, git and notes are all equal. Put any of them next to any other, on any side, and nothing running is lost when it moves.<br><br><kbd>⌘ D</kbd> splits right, <kbd>⌘ ⇧ D</kbd> splits below. Move, swap, focus, resize and equalize have shortcuts too.
+Terminals, agents, browsers, files, git and notes are all equal. Put any of them next to any other, on any side, and nothing running is lost when it moves. <kbd>⌘ D</kbd> splits right, <kbd>⌘ ⇧ D</kbd> splits below.
 
-</td>
-<td width="58%">
-  <picture><source srcset="docs/assets/glidebox/every-tab.webp" type="image/webp"><img src="docs/assets/glidebox/every-tab.poster.jpg" alt="A browser, a terminal and a markdown note open in splits beside an agent" width="100%" /></picture>
-</td>
-</tr>
+<table>
 <tr>
-<td width="42%" valign="middle">
+<td width="50%" valign="top">
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/glidebox/drag.poster.jpg"><img src="docs/assets/glidebox/drag.webp" alt="A terminal dragged under an agent, a browser to the whole left side, then the terminal around the agent while the splits make room" width="100%"></picture>
 
 ### Drag it where you want it
 
-Drop a tab on an edge for a new split, or in the middle to join one. The layout shows itself while you drag. Hold a tab at the outer edge of the window and it takes that whole side.
+Drop a tab on an edge for a new split, or in the middle to join one. Hold it at the outer edge of the window and it takes that whole side. With live preview on, the splits make room while you drag.
 
 </td>
-<td width="58%">
-  <picture><source srcset="docs/assets/glidebox/drag.webp" type="image/webp"><img src="docs/assets/glidebox/drag.poster.jpg" alt="A terminal dragged under an agent, then a browser dragged to the whole left side of the workspace" width="100%" /></picture>
-</td>
-</tr>
-<tr>
-<td width="42%" valign="middle">
+<td width="50%" valign="top">
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/glidebox/turn-into.poster.jpg"><img src="docs/assets/glidebox/turn-into.webp" alt="A terminal turned into a file browser, then into a web page, then into a terminal again, in the same split" width="100%"></picture>
 
 ### Turn one tab into another
 
-Press <kbd>⌘ ⌃ T</kbd> and a terminal becomes a file browser, a web page, an agent or a git tab, in the same place. The file browser opens in the folder the terminal was in, and the other way round.
+<kbd>⌘ ⌃ T</kbd> makes a terminal a file browser, a web page, an agent or a git tab, in the same place. The file browser opens in the folder the terminal was in, and the other way round.
 
-</td>
-<td width="58%">
-  <picture><source srcset="docs/assets/glidebox/turn-into.webp" type="image/webp"><img src="docs/assets/glidebox/turn-into.poster.jpg" alt="A terminal turned into a file browser, then into a web page, in the same split" width="100%" /></picture>
 </td>
 </tr>
 <tr>
-<td width="42%" valign="middle">
+<td width="50%" valign="top">
 
-### Layout and Look
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/glidebox/layout-look.poster.jpg"><img src="docs/assets/glidebox/layout-look.webp" alt="The same workspace with new gaps, corners, tab bar sides and colours" width="100%"></picture>
 
-Gaps, corners, tab bar on any side, colours, fonts, drag motion and where new tabs open. Change them in Settings or in one file, <code>~/.glidebox/glidebox.json</code>. The open app follows at once.
+### Change how it looks
+
+Gaps, corners, tab bar on any side, colours, fonts, drag motion and where new tabs open. Change them in Settings or in [one file](#make-it-yours). The open app follows at once.
 
 </td>
-<td width="58%">
-  <picture><source srcset="docs/assets/glidebox/layout-look.webp" type="image/webp"><img src="docs/assets/glidebox/layout-look.poster.jpg" alt="The same workspace with new gaps, corners, tab bar sides and colours" width="100%" /></picture>
-</td>
-</tr>
-<tr>
-<td width="42%" valign="middle">
+<td width="50%" valign="top">
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/glidebox/agent-ring.poster.jpg"><img src="docs/assets/glidebox/agent-ring.webp" alt="A gradient ring around a finished agent, then a yellow ring around one that needs input" width="100%"></picture>
 
 ### A ring when an agent needs you
 
-The split of an agent lights up. The gradient means it finished, yellow means it waits for your answer. Go there and it clears. Colour, width, glow and pulse are yours to set.
+The split of an agent lights up. The gradient means it finished, yellow means it waits for your answer. An agent behind another tab lights only its own tab. Go there and it clears.
 
-</td>
-<td width="58%">
-  <picture><source srcset="docs/assets/glidebox/agent-ring.webp" type="image/webp"><img src="docs/assets/glidebox/agent-ring.poster.jpg" alt="A gradient ring around a finished agent, then a yellow ring around one that needs input" width="100%" /></picture>
 </td>
 </tr>
 <tr>
-<td width="42%" valign="middle">
+<td width="50%" valign="top">
 
-### The Brain, a memory your agents share
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/glidebox/file-browser.poster.jpg"><img src="docs/assets/glidebox/file-browser.webp" alt="One folder as a list, as columns and as a gallery with previews, then a search that finds a file two folders down" width="100%"></picture>
 
-Agents look up the skill, note or project doc that fits, open only that, and save what they learn for the next one. In the Brain tab you search all of it, edit notes, undo any change to them, or see how they connect.<br><br>Notes are plain files on your Mac. It is off until you turn it on in **Settings > Layout & Look**. [How it works](docs/readme/glidebox-brain.md)
+### A file browser that keeps up
 
-</td>
-<td width="58%">
-  <picture><source srcset="docs/assets/glidebox/brain.webp" type="image/webp"><img src="docs/assets/glidebox/brain.poster.jpg" alt="A search in the Brain finds a note Claude saved about the checkout tests, then the graph shows how all notes connect" width="100%" /></picture>
-</td>
-</tr>
-<tr>
-<td width="42%" valign="middle">
-
-### File browser
-
-Browse in a list, in columns or in a gallery, with previews of code, markdown, pictures, video and PDF. Press <kbd>/</kbd> to search, in the folders below too. Works fully by keyboard or fully by mouse.
+List, columns or gallery, with previews of code, markdown, pictures, video and PDF. <kbd>/</kbd> searches the folders below too. Works fully by keyboard or fully by mouse.
 
 </td>
-<td width="58%">
-  <picture><source srcset="docs/assets/glidebox/file-browser.webp" type="image/webp"><img src="docs/assets/glidebox/file-browser.poster.jpg" alt="One folder as a list, as columns and as a gallery with previews, then a search that finds a file two folders down" width="100%" /></picture>
-</td>
-</tr>
-<tr>
-<td width="42%" valign="middle">
+<td width="50%" valign="top">
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/glidebox/file-menu.poster.jpg"><img src="docs/assets/glidebox/file-menu.webp" alt="The file menu opens a note in its own split, then hands a code file to a Claude agent, whose prompt gets the path" width="100%"></picture>
 
 ### From file to agent
 
 Press <kbd>Space</kbd> on a file to open it in its own split, hand it to a Claude agent, show it in Finder, or start a terminal right there.
 
 </td>
-<td width="58%">
-  <picture><source srcset="docs/assets/glidebox/file-menu.webp" type="image/webp"><img src="docs/assets/glidebox/file-menu.poster.jpg" alt="The file menu opening a picture in its own split" width="100%" /></picture>
-</td>
 </tr>
 <tr>
-<td width="42%" valign="middle">
+<td width="50%" valign="top">
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/glidebox/git-tab.poster.jpg"><img src="docs/assets/glidebox/git-tab.webp" alt="All repos as an inbox, as a table and as tracks, then one pulled from GitHub" width="100%"></picture>
 
 ### Every repo, and what it needs
 
-One tab for all your repos, on this Mac and on GitHub. It says in plain words what is not pushed, what is behind and who waits for your review, with the button that fixes it. Read it as an inbox, as a table, or as tracks from changed to GitHub.
+One tab for all your repos, on this Mac and on GitHub. It says in plain words what is not pushed, what is behind and who waits for your review, with the button that fixes it.
 
 </td>
-<td width="58%">
-  <picture><source srcset="docs/assets/glidebox/git-tab.webp" type="image/webp"><img src="docs/assets/glidebox/git-tab.poster.jpg" alt="All repos as an inbox, as a table and as tracks, then one pulled from GitHub" width="100%" /></picture>
-</td>
-</tr>
-<tr>
-<td width="42%" valign="middle">
+<td width="50%" valign="top">
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/glidebox/git-commit.poster.jpg"><img src="docs/assets/glidebox/git-commit.webp" alt="One line staged, a file dragged to Ready to commit, then a commit and a push" width="100%"></picture>
 
 ### From a change to GitHub
 
-Open a repo to stage files, blocks or single lines, commit and push, by mouse or by keyboard. Discarding keeps a copy for 30 days, and a push never overwrites what is on GitHub.
+Stage files, blocks or single lines, commit and push, by mouse or keyboard. Discarding keeps a copy for 30 days, and a push never overwrites what is on GitHub.
 
-</td>
-<td width="58%">
-  <picture><source srcset="docs/assets/glidebox/git-commit.webp" type="image/webp"><img src="docs/assets/glidebox/git-commit.poster.jpg" alt="One line staged, a file dragged to Ready to commit, then a commit and a push" width="100%" /></picture>
 </td>
 </tr>
 </table>
 
-**Also added**
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/glidebox/brain.poster.jpg"><img src="docs/assets/glidebox/brain.webp" alt="A search in the Brain finds a note Claude saved about the checkout tests, then a graph in 2D and 3D shows how all notes connect" width="100%"></picture>
+
+### The Brain, a memory your agents share
+
+Agents look up the skill, note or project doc that fits, open only that, and save what they learn for the next one. You search all of it, edit notes, undo any change to them and see how they connect. Notes are plain files on your Mac. It is off until you turn it on in **Settings > Layout & Look**. [How it works](docs/readme/glidebox-brain.md)
+
+<details>
+<summary><b>More that GlideBox adds</b></summary>
+
+<br>
 
 - **Open where you want.** Choose the side each tab type opens on: terminals, browsers, notes, files, the file browser, git and the emulator. A split that already shows that type keeps getting it.
 - **Your tab bar.** Top, bottom, left, right or hidden, in five shapes, with its own height and width.
@@ -158,135 +251,148 @@ Open a repo to stage files, blocks or single lines, commit and push, by mouse or
 - **Undo for git.** Discarding, amending, deleting a branch and dropping a stash keep a copy for 30 days. Pull only moves forward, and push never forces.
 - **Terminal panes into splits.** Panes from Orca's split terminals become real splits that can hold any tab.
 - **Theme, fonts and CSS from one file.** Any theme colour, the app and code fonts, the app size, Orca's terminal settings, and plain CSS for the rest.
+- **Shortcut hints.** Rest on a button, a tab or a workspace to see the keys that do the same.
 
-## What it builds on
+</details>
 
-GlideBox starts from [Orca](#credits) and keeps its tools for working with agents.
+<a id="built-in"></a>
+
+<h2><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/glidebox/readme/h-rest-dark.svg"><img src="docs/assets/glidebox/readme/h-rest-light.svg" alt="The rest is built in." height="34"></picture></h2>
 
 <table>
 <tr>
-<td width="50%" valign="middle">
+<td width="33%" valign="top">
 
-### Chat or terminal
+### Agents
 
-Run an agent in a chat or as the raw command line, and move a conversation between the two without losing context.
+**Orchestrate**<br>One agent splits a big task and starts workers.
 
-</td>
-<td width="50%">
-  <picture><source srcset="docs/assets/readme-features/chat-or-terminal.webp" type="image/webp"><img src="docs/assets/readme-features/chat-or-terminal.poster.jpg" alt="The same agent conversation as a chat and in the terminal" width="100%" /></picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
+**Run anywhere**<br>This computer, any SSH host or a server that stays on.
 
-### Orchestrate agents
-
-Hand a big task to one agent. It splits the work, starts workers in their own workspaces and brings the results back.
+**Review notes**<br>Notes on exact lines of a diff, sent back to the agent.
 
 </td>
-<td width="50%">
-  <picture><source srcset="docs/assets/readme-features/orchestration.webp" type="image/webp"><img src="docs/assets/readme-features/orchestration.poster.jpg" alt="A coordinator agent splitting a task between two workers" width="100%" /></picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
+<td width="33%" valign="top">
 
-### Parallel worktrees
+### Work
 
-Give every task its own copy of the repo, so several agents work side by side without getting in each other's way.
+**GitHub and Linear**<br>Your issues in one place, a workspace from any of them.
 
-</td>
-<td width="50%">
-  <picture><source srcset="docs/assets/glidebox/parallel-worktrees.webp" type="image/webp"><img src="docs/assets/glidebox/parallel-worktrees.poster.jpg" alt="Creating a worktree with its own agent" width="100%" /></picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
+**Checks**<br>Pull requests drafted from the diff, failing checks sent back.
 
-### Run anywhere
-
-Work on this computer, on any SSH host, or on a paired server. Agents keep running there when your laptop sleeps.
+**Notes**<br>Notes in a tab, beside the work they are about.
 
 </td>
-<td width="50%">
-  <picture><source srcset="docs/assets/glidebox/remote.webp" type="image/webp"><img src="docs/assets/glidebox/remote.poster.jpg" alt="Choosing which machine a new worktree runs on" width="100%" /></picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
+<td width="33%" valign="top">
 
-### Review AI output
+### Extend
 
-Read the diff, leave notes on exact lines, and send them back to the agent.
+**Command line**<br>Agents create worktrees, drive the browser and schedule jobs.
 
-</td>
-<td width="50%">
-  <picture><source srcset="docs/assets/readme-features/annotate-ai-diffs.webp" type="image/webp"><img src="docs/assets/readme-features/annotate-ai-diffs.poster.jpg" alt="A note on a changed line sent back to the agent" width="100%" /></picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
+**Plugins**<br>Themes, editors, languages and panels in a click.
 
-### Commits and pull requests
+**Shortcuts**<br>Every split, move and swap has a key you can change.
 
-Draft commits and pull requests from the diff, then send failing checks or review comments back to an agent.
-
-</td>
-<td width="50%">
-  <picture><source srcset="docs/assets/readme-features/git-integration.webp" type="image/webp"><img src="docs/assets/readme-features/git-integration.poster.jpg" alt="Drafting a commit and a pull request" width="100%" /></picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### Design mode
-
-Click any element in the built-in browser and send its HTML, styles and selector to your agent.
-
-</td>
-<td width="50%">
-  <picture><source srcset="docs/assets/readme-features/design-mode.webp" type="image/webp"><img src="docs/assets/readme-features/design-mode.poster.jpg" alt="Picking a button in the browser and sending it to the agent" width="100%" /></picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### GitHub and Linear
-
-See your issues in one place and start a workspace from any of them.
-
-</td>
-<td width="50%">
-  <picture><source srcset="docs/assets/readme-features/github-linear-tasks.webp" type="image/webp"><img src="docs/assets/readme-features/github-linear-tasks.poster.jpg" alt="Linear issues, with a workspace started from one" width="100%" /></picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### Command line
-
-Agents can do what you can: create worktrees, start workers, drive the browser and schedule jobs. The command is still called <code>orca</code>.
-
-</td>
-<td width="50%">
-  <picture><source srcset="docs/assets/readme-features/orca-cli.webp" type="image/webp"><img src="docs/assets/readme-features/orca-cli.poster.jpg" alt="An agent starting a worker in a new worktree from the command line" width="100%" /></picture>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="middle">
-
-### Plugins
-
-Themes, editors, languages and panels, installed in a click.
-
-</td>
-<td width="50%">
-  <picture><source srcset="docs/assets/readme-features/plugins.webp" type="image/webp"><img src="docs/assets/readme-features/plugins.poster.jpg" alt="Installing a theme from the plugin catalog" width="100%" /></picture>
 </td>
 </tr>
 </table>
 
-**Also inside**
+<details>
+<summary><b>Watch these in action</b></summary>
+
+<br>
+
+These come from [Orca](#credits), which GlideBox is built on.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme-features/chat-or-terminal.poster.jpg"><img src="docs/assets/readme-features/chat-or-terminal.webp" alt="The same agent conversation as a chat and in the terminal" width="100%"></picture>
+
+**Chat or terminal**<br>Move a conversation between a chat and the raw command line without losing context.
+
+</td>
+<td width="50%" valign="top">
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme-features/orchestration.poster.jpg"><img src="docs/assets/readme-features/orchestration.webp" alt="A coordinator agent splitting a task between two workers" width="100%"></picture>
+
+**Orchestrate agents**<br>One agent splits a big task, starts workers in their own workspaces and brings the results back.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/glidebox/parallel-worktrees.poster.jpg"><img src="docs/assets/glidebox/parallel-worktrees.webp" alt="Creating a worktree with its own agent" width="100%"></picture>
+
+**Parallel worktrees**<br>Every task gets its own copy of the repo, so agents never get in each other's way.
+
+</td>
+<td width="50%" valign="top">
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/glidebox/remote.poster.jpg"><img src="docs/assets/glidebox/remote.webp" alt="Choosing which machine a new worktree runs on" width="100%"></picture>
+
+**Run anywhere**<br>On this computer, any SSH host or a paired server, where agents keep running while your laptop sleeps.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme-features/annotate-ai-diffs.poster.jpg"><img src="docs/assets/readme-features/annotate-ai-diffs.webp" alt="A note on a changed line sent back to the agent" width="100%"></picture>
+
+**Review AI output**<br>Leave notes on exact lines of a diff and send them back to the agent.
+
+</td>
+<td width="50%" valign="top">
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme-features/git-integration.poster.jpg"><img src="docs/assets/readme-features/git-integration.webp" alt="Drafting a commit and a pull request" width="100%"></picture>
+
+**Commits and pull requests**<br>Draft both from the diff, then send failing checks or review comments to an agent.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme-features/design-mode.poster.jpg"><img src="docs/assets/readme-features/design-mode.webp" alt="Picking a button in the browser and sending it to the agent" width="100%"></picture>
+
+**Design mode**<br>Click any element in the built-in browser and send its HTML, styles and selector to your agent.
+
+</td>
+<td width="50%" valign="top">
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme-features/github-linear-tasks.poster.jpg"><img src="docs/assets/readme-features/github-linear-tasks.webp" alt="Linear issues, with a workspace started from one" width="100%"></picture>
+
+**GitHub and Linear**<br>See your issues in one place and start a workspace from any of them.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme-features/orca-cli.poster.jpg"><img src="docs/assets/readme-features/orca-cli.webp" alt="An agent starting a worker in a new worktree from the command line" width="100%"></picture>
+
+**Command line**<br>Agents create worktrees, start workers, drive the browser and schedule jobs. The command is still called <code>orca</code>.
+
+</td>
+<td width="50%" valign="top">
+
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme-features/plugins.poster.jpg"><img src="docs/assets/readme-features/plugins.webp" alt="Installing a theme from the plugin catalog" width="100%"></picture>
+
+**Plugins**<br>Themes, editors, languages and panels, installed in a click.
+
+</td>
+</tr>
+</table>
+
+</details>
+
+<details>
+<summary><b>Also inside</b></summary>
+
+<br>
 
 - **Jump anywhere.** One shortcut finds any workspace or tab, across every repo and machine.
 - **Rich previews.** Images, PDFs, notebooks and Markdown open next to the agent that made them.
@@ -299,9 +405,20 @@ Themes, editors, languages and panels, installed in a click.
 
 The code for bots and for the phone app is still here, but neither has been tested in GlideBox.
 
-## Works with any agent
+</details>
 
-If it runs in a terminal, it runs in GlideBox.
+<a id="agents"></a>
+
+<h2><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/glidebox/readme/h-agents-dark.svg"><img src="docs/assets/glidebox/readme/h-agents-light.svg" alt="Works with any agent." height="34"></picture></h2>
+
+If it runs in a terminal, it runs in GlideBox. Run several side by side, each in its own copy of the repo. Install the agents you want and sign in to them as usual; GlideBox needs no account.
+
+<img src="docs/assets/glidebox/readme/agents.webp" alt="Claude Code, Codex, Grok, Cursor, GitHub Copilot, Muse, DeepSeek Harness, ZCode, OpenCode, MiMo Code, Amp, OpenClaude, Antigravity, Pi, oh-my-pi, Hermes Agent, Devin, Goose, Auggie and Autohand Code" width="100%">
+
+<details>
+<summary><b>All agents, with links to install them</b></summary>
+
+<br>
 
 <p>
   <a href="https://docs.anthropic.com/claude/docs/claude-code"><kbd><img src="docs/assets/claude-logo.svg" alt="Claude Code logo" width="16" valign="middle" /> Claude Code</kbd></a> &nbsp;
@@ -341,24 +458,13 @@ If it runs in a terminal, it runs in GlideBox.
   <kbd>+ any CLI agent</kbd>
 </p>
 
-## Install
+</details>
 
-There is no download yet. On a Mac with Apple silicon, build it from this repo. The [website](https://glidebox.app) and the [changelog](https://glidebox.app/changelog) show what is new. You need Node 24, pnpm, Bun, Rust and the Xcode command line tools.
+<a id="make-it-yours"></a>
 
-```sh
-git clone https://github.com/kwiatkowski-adam/GlideBox.git
-cd GlideBox
-pnpm install
-pnpm -C mobile install --frozen-lockfile
-pnpm run build:native
-glidebox/install.sh   # builds it and puts it in Applications
-```
+<h2><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/glidebox/readme/h-terms-dark.svg"><img src="docs/assets/glidebox/readme/h-terms-light.svg" alt="Your terms, in one file." height="34"></picture></h2>
 
-The app is signed only for the Mac that built it, so macOS may ask for permissions again after a rebuild. It does not update itself and sends no usage data. It keeps its own settings, so it can run next to Orca. The split shortcuts are set on macOS only, and Windows and Linux are untested.
-
-## Make it yours
-
-Everything in **Settings > Layout & Look** is also one file. Save it and the open app changes. If the file has a mistake, the last good look stays.
+Everything in **Settings > Layout & Look** is also in `~/.glidebox/glidebox.json`. Save it and the open app changes. If the file has a mistake, the last good look stays.
 
 ```json
 {
@@ -373,9 +479,11 @@ Everything in **Settings > Layout & Look** is also one file. Save it and the ope
 
 The schema beside it lists every option with its range, so an editor or an agent can write the file for you. Every option is also in the [docs](https://glidebox.app/docs#settings).
 
-## Shortcuts
+<a id="shortcuts"></a>
 
-All of them work from every tab type, web pages included, and all can be changed in **Settings > Shortcuts**.
+<h2><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/glidebox/readme/h-keys-dark.svg"><img src="docs/assets/glidebox/readme/h-keys-light.svg" alt="Shortcuts" height="34"></picture></h2>
+
+They work from every tab type, web pages included, and all can be changed in **Settings > Shortcuts**. They are set on macOS only.
 
 | Keys                              | Does                                                                  |
 | --------------------------------- | --------------------------------------------------------------------- |
@@ -390,22 +498,23 @@ All of them work from every tab type, web pages included, and all can be changed
 
 The file browser and the Git tab have their own keys: [file browser](https://glidebox.app/docs#files-keys), [Git tab](https://glidebox.app/docs#git-keys).
 
-## Develop
+<a id="develop"></a>
+
+<h2><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/glidebox/readme/h-develop-dark.svg"><img src="docs/assets/glidebox/readme/h-develop-light.svg" alt="Develop" height="34"></picture></h2>
 
 ```sh
 glidebox/e2e.sh                  # splits, dragging, files, git: in the real app, hidden
 glidebox/test.sh <test files>    # unit tests
 pnpm run typecheck
 node glidebox/icons.mjs          # draws every app icon from resources/glidebox
-glidebox/readme.sh               # films the animations on this page
 ```
 
 GlideBox's own code is in folders named `glidebox`, such as `src/shared/glidebox`. The name and logo are swapped in while building, by [`glidebox-brand.ts`](config/build-plugins/glidebox-brand.ts), so updates from the original project still merge. Found a problem? [Open an issue](https://github.com/kwiatkowski-adam/GlideBox/issues). Want to help? Read [CONTRIBUTING.md](.github/CONTRIBUTING.md). Security problems go through [SECURITY.md](.github/SECURITY.md).
 
-## Credits
+<a id="credits"></a>
 
-GlideBox is a fork of [Orca](https://github.com/stablyai/orca) by Lovecast Inc., used under the MIT License. Most of the code is theirs. GlideBox is a separate project: Orca's makers do not run or support it.
+**Credits.** GlideBox is a fork of [Orca](https://github.com/stablyai/orca) by Lovecast Inc., used under the MIT License. Most of the code is theirs. GlideBox is a separate project: Orca's makers do not run or support it.
 
-## License
+**License.** [MIT](LICENSE)
 
-[MIT](LICENSE)
+<p align="center"><a href="https://glidebox.app"><img src="docs/assets/glidebox/readme/mark.webp" alt="GlideBox, written in code characters" width="100%"></a></p>
