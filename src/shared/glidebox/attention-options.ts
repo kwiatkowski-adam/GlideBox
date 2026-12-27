@@ -14,7 +14,7 @@ export const ATTENTION_OPTIONS: readonly GlideboxOption[] = [
     key: 'attention.show',
     group: ATTENTION_GROUP,
     label: 'Ring around its split',
-    help: 'Goes away when you click, type in or move to that split.',
+    help: 'An agent in a tab behind another one lights only its tab. Goes away when you click, type in or move to that tab.',
     kind: 'choice',
     choices: [
       ['both', 'Finished or needs input'],
@@ -27,8 +27,8 @@ export const ATTENTION_OPTIONS: readonly GlideboxOption[] = [
   {
     key: 'attention.focused',
     group: ATTENTION_GROUP,
-    label: 'Also around the split you are in',
-    help: 'Without this, the split you are in only gets a ring while GlideBox is in the background.',
+    label: 'Also for the tab you are in',
+    help: 'Without this, the tab you are in only gets a ring while GlideBox is in the background.',
     kind: 'switch',
     fallback: false
   },
@@ -115,6 +115,18 @@ export const ATTENTION_OPTIONS: readonly GlideboxOption[] = [
     kind: 'color',
     fallback: '',
     css: '--gb-attention-fill-color'
+  },
+  {
+    key: 'attention.tabFill',
+    group: ATTENTION_GROUP,
+    label: 'Fill strength of a tab',
+    help: 'Tints the tab of an agent behind another tab.',
+    kind: 'number',
+    min: 0,
+    max: 90,
+    unit: '%',
+    fallback: 25,
+    css: '--gb-attention-tab-fill'
   },
   {
     key: 'attention.pulse',

@@ -158,10 +158,14 @@
 }
 
 /* ---- Agent ring: AttentionRing.tsx draws one layer per need over the whole split and lights the one that counts ---- */
-[data-agent-need] {
+[data-agent-need],
+[data-tab-need] {
   --ring-color: var(--gb-attention-done, var(--unread));
   --ring-opacity: var(--gb-attention-opacity, 100%);
   --ring-fill: var(--gb-attention-fill, 0%);
+}
+
+[data-agent-need] {
   position: absolute;
   inset: 0;
   z-index: 13;
@@ -172,7 +176,7 @@
   transition: opacity 250ms ease-out;
 }
 
-[data-agent-need='input'] {
+:is([data-agent-need='input'], [data-tab-need='input']) {
   --ring-color: var(--gb-attention-input, var(--unread-bell));
 }
 
@@ -202,7 +206,7 @@
 /* Finished: the whole brand gradient, still, with a glow of the same colours. A colour from the theme or the settings
    file replaces it. Needing input stays one plain colour, so the two never look alike. */
 :root:not([data-gb-attention-style='theme'], [data-gb-attention-donecolor])
-  [data-agent-need='done'] {
+  :is([data-agent-need='done'], [data-tab-need='done']) {
   --ring-ink: conic-gradient(
     from 225deg,
     #8fe85f 0%,
@@ -287,7 +291,74 @@
   display: none;
 }
 
+/* ---- The same for an agent in a tab behind another one: only its tab lights up. While a tab is dragged, its ::before
+   and ::after are the drop marker. ---- */
+[data-tab-need] [data-tab-id] {
+  isolation: isolate;
+}
+
+[data-tab-need] [data-tab-id]:not([class*='before:'])::before,
+[data-tab-need] [data-tab-id]:not([class*='after:'])::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+[data-tab-need] [data-tab-id]:not([class*='before:'])::before {
+  border: min(var(--gb-attention-width, 3px), 1.5px) solid var(--ring-color);
+  opacity: var(--ring-opacity);
+}
+
+[data-tab-need] [data-tab-id]:not([class*='after:'])::after {
+  z-index: -1;
+  background: var(--ring-ink, var(--gb-attention-fill-color, var(--ring-color)));
+  opacity: var(--gb-attention-tab-fill, 25%);
+}
+
+:root:not([data-gb-attention-style='theme'], [data-gb-attention-donecolor])
+  [data-tab-need='done']
+  [data-tab-id]:not([class*='before:'])::before {
+  border: 0;
+  padding: min(var(--gb-attention-width, 3px), 1.5px);
+  background: var(--ring-ink);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+:root:is([data-gb-attention-pulse='border'], [data-gb-attention-pulse='both'])
+  [data-tab-need]
+  [data-tab-id]:not([class*='before:'])::before,
+:root:is([data-gb-attention-pulse='fill'], [data-gb-attention-pulse='both'])
+  [data-tab-need]
+  [data-tab-id]:not([class*='after:'])::after {
+  animation: gb-attention-pulse var(--gb-attention-speed, 2s) ease-in-out infinite;
+}
+
+:root[data-gb-attention-pulsefor='short'] [data-tab-need] [data-tab-id]::before,
+:root[data-gb-attention-pulsefor='short'] [data-tab-need] [data-tab-id]::after {
+  animation-iteration-count: 3 !important;
+}
+
+/* A lit tab can be scrolled out of a full tab bar, so its arrows light up too.
+   ponytail: both arrows, wherever the tab is; measure the strip if that confuses. */
+[data-tab-group-strip-id]:has(~ [data-hidden-tab-need='done'])
+  [data-gb-strip-part='tabs']
+  > button[aria-disabled='false'] {
+  color: var(--gb-attention-done, var(--unread));
+}
+
+[data-tab-group-strip-id]:has(~ [data-hidden-tab-need='input'])
+  [data-gb-strip-part='tabs']
+  > button[aria-disabled='false'] {
+  color: var(--gb-attention-input, var(--unread-bell));
+}
+
 @media (prefers-reduced-motion: reduce) {
+  [data-tab-need] [data-tab-id]::before,
+  [data-tab-need] [data-tab-id]::after,
   [data-agent-need]::before,
   [data-agent-need] > span,
   [data-agent-need]::after {

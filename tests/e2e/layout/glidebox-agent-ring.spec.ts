@@ -164,3 +164,74 @@ test('rings the split whose agent finished or needs input, until you go there', 
   await width.scrollIntoViewIfNeeded()
   await shoot(page, 'r4-settings')
 })
+
+/** Every lit tab, as "tab:need". */
+const litTabs = (page: Page): Promise<string[]> =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('.tab-group-canvas [data-tab-need]')].map(
+      (slot) => `${slot.dataset.tabStripSlot}:${slot.dataset.tabNeed}`
+    )
+  )
+
+test('lights only the tab of an agent behind another tab', async ({ orcaPage: page }) => {
+  // Starts the whole app, and drives it at a person's pace.
+  test.setTimeout(120_000)
+  await waitForSessionReady(page)
+  await waitForActiveWorktree(page)
+  await waitForActiveTerminalManager(page)
+  const split = await focusedSplit(page)
+  const behind = await waitForActivePaneHookDescriptor(page)
+  const tabOf = (pane: Pane): string => pane.paneKey.split(':')[0]!
+  await page.keyboard.press('Meta+t')
+  await expect
+    .poll(async () => (await waitForActivePaneHookDescriptor(page)).paneKey)
+    .not.toBe(behind.paneKey)
+  const front = await waitForActivePaneHookDescriptor(page)
+
+  await report(page, behind, 'working')
+  await report(page, behind, 'blocked')
+  await expect.poll(() => litTabs(page)).toEqual([`${tabOf(behind)}:input`])
+  expect(await rings(page)).toEqual([])
+  await shoot(page, 't1-tab-needs-input')
+
+  // Typing in the tab in front says nothing about the one behind it.
+  await page.keyboard.press('a')
+  expect(await litTabs(page)).toEqual([`${tabOf(behind)}:input`])
+
+  await configure(page, { 'attention.show': 'done' })
+  await expect.poll(() => litTabs(page)).toEqual([])
+  await configure(page, { 'attention.show': null })
+
+  // Without a tab bar there is no tab to light.
+  await configure(page, { 'tabBar.side': 'hidden' })
+  await expect.poll(() => rings(page)).toEqual([`${split}:input`])
+  await configure(page, { 'tabBar.side': null })
+  await expect.poll(() => rings(page)).toEqual([])
+
+  await report(page, behind, 'working')
+  await report(page, behind, 'done')
+  await expect.poll(() => litTabs(page)).toEqual([`${tabOf(behind)}:done`])
+  await shoot(page, 't2-tab-finished')
+
+  // Going to the tab clears it for good.
+  await page.locator(`[data-tab-id="${tabOf(behind)}"]`).click()
+  await expect.poll(() => litTabs(page)).toEqual([])
+  expect(await rings(page)).toEqual([])
+  await page.locator(`[data-tab-id="${tabOf(front)}"]`).click()
+  expect(await litTabs(page)).toEqual([])
+
+  // Seen from another split: the tab on screen rings its split, the one behind lights its tab.
+  await configure(page, { 'open.newSplit': 'terminal' })
+  await page.keyboard.press('Meta+d')
+  await expect.poll(() => focusedSplit(page)).not.toBe(split)
+  await report(page, front, 'working')
+  await report(page, front, 'blocked')
+  await report(page, behind, 'working')
+  await report(page, behind, 'blocked')
+  await expect.poll(() => rings(page)).toEqual([`${split}:input`])
+  expect(await litTabs(page)).toEqual([`${tabOf(behind)}:input`])
+  await shoot(page, 't3-both')
+  await page.keyboard.press('Meta+Control+ArrowLeft')
+  await expect.poll(() => rings(page)).toEqual([])
+  expect(await litTabs(page)).toEqual([`${tabOf(behind)}:input`])
+})
